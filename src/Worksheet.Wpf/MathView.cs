@@ -1,0 +1,88 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using Worksheet.Core;
+
+namespace Worksheet.Wpf;
+
+internal static class MathView
+{
+    internal static readonly Brush Blue=new SolidColorBrush(Color.FromRgb(15,81,155));
+    internal static TextBlock Label(string text,double size=19,bool unit=false) => new(){
+        Text=text,FontSize=size,FontFamily=new FontFamily("Cambria Math, Segoe UI"),VerticalAlignment=VerticalAlignment.Center,
+        FontWeight=unit?FontWeights.Bold:FontWeights.Normal,Foreground=unit?Blue:Brushes.Black,TextWrapping=TextWrapping.NoWrap};
+    internal static StackPanel Row(params UIElement[] children)
+    {
+        var panel=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
+        foreach(var c in children) panel.Children.Add(c);
+        return panel;
+    }
+    private static FrameworkElement Fence(string open,FrameworkElement body,string close,double size)
+    {
+        var grid=new Grid();
+        grid.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        grid.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        grid.ColumnDefinitions.Add(new(){Width=GridLength.Auto});
+        Grid.SetColumn(body,1); grid.Children.Add(body);
+        FrameworkElement Side(string text)
+        {
+            var box=new Viewbox{Stretch=Stretch.Fill,Width=size*.38};
+            box.Child=Label(text,size);
+            return box;
+        }
+        var a=Side(open); var b=Side(close);
+        Grid.SetColumn(b,2); grid.Children.Add(a);grid.Children.Add(b);
+        return grid;
+    }
+    internal static FrameworkElement Render(Expr root,Action<int[],bool>? pick=null,int[]? selection=null)
+    {
+        FrameworkElement Draw(Expr n,int[] path,double size,int parent=0)
+        {
+            int rank=n.Op switch {":="=>1,"+" or "-"=>2,"*" or "/"=>3,"neg"=>4,"^"=>5,_=>9};
+            FrameworkElement Part(int i,double? smaller=null,int precedence=0)=>Draw(n.Args[i],[..path,i],smaller??size,precedence);
+            FrameworkElement result;
+            switch(n.Op)
+            {
+                case "unit":
+                    var u=Catalog.Get(n.Text);
+                    result=Label(u.Symbol,size,true); result.ToolTip=u.ToString(); break;
+                case "number": case "name": case "variable": result=Label(n.Text,size);break;
+                case "hole": result=Label("□",size);break;
+                case "round": case "brace":
+                    result=Fence(n.Op=="round"?"(":"{",Part(0),n.Op=="round"?")":"}",size);break;
+                case "neg": result=Row(Label("−",size),Part(0,precedence:4));break;
+                case "frac":
+                    var frac=new StackPanel{Margin=new Thickness(2,0,2,0)};
+                    var top=Part(0);var bottom=Part(1);
+                    top.HorizontalAlignment=bottom.HorizontalAlignment=HorizontalAlignment.Center;
+                    frac.Children.Add(top);frac.Children.Add(new Border{Height=1,MinWidth=12,Background=Brushes.Black,Margin=new Thickness(0,1,0,1)});
+                    frac.Children.Add(bottom);result=frac;break;
+                case "^":
+                    var power=Part(1,Math.Max(11,size*.73));
+                    power.VerticalAlignment=VerticalAlignment.Top;
+                    var basis=Part(0,precedence:6);basis.Margin=new Thickness(0,size*.4,0,0);
+                    result=Row(basis,power);break;
+                case "call" when n.Text=="sqrt" && n.Args.Length==1:
+                    result=Row(Label("√",size*1.25),new Border{Child=Part(0),BorderBrush=Brushes.Black,BorderThickness=new Thickness(0,1,0,0)});break;
+                case "call":
+                    var args=Row();
+                    int count=n.Text=="log" && n.Args.Length==2 ? 1 : n.Args.Length;
+                    for(int i=0;i<count;i++){if(i>0) args.Children.Add(Label(", ",size));args.Children.Add(Part(i));}
+                    var fun=Row(Label(n.Text,size));
+                    if(count<n.Args.Length){var sub=Part(1,Math.Max(11,size*.72));sub.Margin=new Thickness(0,size*.55,0,0);fun.Children.Add(sub);}
+                    fun.Children.Add(Fence("(",args,")",size));result=fun;break;
+                default:
+                    var symbol=n.Op switch {"*"=>"·","-"=>"−",":="=>"≔",_=>n.Op};
+                    result=Row(Part(0,precedence:rank),Label(" "+symbol+" ",size),Part(1,precedence:rank+1));break;
+            }
+            if(rank<parent) result=Fence("(",result,")",size);
+            var border=new Border{Tag=path,Child=result,Background=pick!=null && selection!=null && path.SequenceEqual(selection)
+                ? new SolidColorBrush(Color.FromRgb(217,236,248)):Brushes.Transparent,Padding=new Thickness(.5),VerticalAlignment=VerticalAlignment.Center};
+            if(pick!=null) border.MouseLeftButtonDown+=(_,e)=>{e.Handled=true;pick(path,e.ClickCount>=2);};
+            return border;
+        }
+        return Draw(root,[],20);
+    }
+}
