@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     private bool closing;
     private DispatcherTimer? previewTimer;
     private bool previewed;
+    private Region? previewRegion;
+    private bool? activeScript;
     private readonly Dictionary<Guid, Border> cards = [];
     private Region? Current => sheet.Regions.FirstOrDefault(r => r.Id == selected);
     public MainWindow()
@@ -50,19 +52,36 @@ public partial class MainWindow : Window
         Item(edit, "Copy", Copy, "Ctrl+C"); Item(edit, "Paste", Paste, "Ctrl+V"); Item(edit, "Delete", Delete, "Delete");
         Item(edit, "Edit selection", () => Edit(), "F2"); Item(edit, "Select parent", () => Navigate(Key.Left), "Left");
         var ins = Menu("_Insert"); Item(ins, "Math", () => Add("Math")); Item(ins, "Note", () => Add("Note")); Item(ins, "3D Surface", () => Add("Surface"));
+        MenuItem Submenu(MenuItem parent, string label)
+        {
+            var child = new MenuItem { Header = label, Foreground = Brushes.Black };
+            parent.Items.Add(child); return child;
+        }
+        Item(ins, "Power", () => InsertStructure("^"), "^ → Space");
+        Item(ins, "Subscript (variable name)", () => InsertStructure("sub"), "_ → Space");
+        Item(ins, "Superscript and subscript (variable name)", () => InsertStructure("scripts"), "^ → _ → Space");
+        var brackets = Submenu(ins, "Brackets");
+        Item(brackets, "Parentheses", () => InsertStructure("round"), "( )");
+        Item(brackets, "Square brackets", () => InsertStructure("square"), "[ ]");
+        Item(brackets, "Braces", () => InsertStructure("brace"), "{ }");
+        var fractions = Submenu(ins, "Fraction");
+        Item(fractions, "Inline", () => InsertStructure("/"), "a/b · /");
+        Item(fractions, "Skewed", () => InsertStructure("skew"), "ᵃ⁄ᵦ · ///");
+        Item(fractions, "Stacked", () => InsertStructure("frac"), "a over b · //");
         var math = Menu("_Math");
-        Item(math, "Stacked fraction", () => InsertTemplate("frac")); Item(math, "Inline division", () => InsertTemplate("/"));
+        Item(math, "Stacked fraction", () => InsertStructure("frac")); Item(math, "Inline division", () => InsertStructure("/"));
         Item(math, "Group selection", () => InsertTemplate("group"));
-        Item(math, "Exponent", () => InsertTemplate("^")); Item(math, "Square root", () => InsertTemplate("sqrt"));
-        Item(math, "Logarithm with base", () => InsertTemplate("log")); Item(math, "Parentheses", () => InsertTemplate("round")); Item(math, "Braces", () => InsertTemplate("brace"));
+        Item(math, "Exponent", () => InsertStructure("^")); Item(math, "Square root", () => InsertTemplate("sqrt"));
+        Item(math, "Logarithm with base", () => InsertTemplate("log")); Item(math, "Parentheses", () => InsertStructure("round")); Item(math, "Braces", () => InsertStructure("brace"));
         Item(math, "Result unit…", ResultUnit);
         foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" })
             Item(math, mode, () => SetMode(mode));
         var help = Menu("_Help");
         Item(help, "Worksheet controls", () => MessageBox.Show(this,
             "Click the paper to write a formula. Enter applies an edit. Use := to define a variable or a function.\n\n" +
-            "Choose a unit or constant with ↑/↓ and Tab or Enter. Esc keeps a variable. Use $m for a variable and @m for a unit in linear input.\n\n" +
-            "Click any part of a formula to select it. Double-click or press F2 to replace that part. Left selects its parent, Right its first child, Up/Down a sibling. Math inserts fractions, powers, roots and logarithms.\n\n" +
+            "Choose a declared variable, unit or constant with ↑/↓ and Tab or Enter. Esc keeps a variable. Use $m for a variable and @m for a unit in linear input.\n\n" +
+            "Click a formula part to select it. Double-click or press F2 to edit. Insert offers powers, name scripts, brackets and three fraction styles. Type ^ then Space for a power, or ^ between integers for XOR.\n\n" +
+            "Click a name script to edit it. Use ↑/↓ between its upper and lower slots and → at the end to continue on the baseline. Outside an editor, Left selects the parent, Right its first child and Up/Down a sibling.\n\n" +
             "Drag a region by its left handle. For a surface, drag to rotate, Shift-drag to pan and scroll to zoom. Double-click the plot to fit.\n\n" +
             "File → Print / PDF uses the selected Windows printer. Choose Microsoft Print to PDF to save a PDF.", "Worksheet controls"));
         void Tool(string title, Action action)
@@ -71,7 +90,7 @@ public partial class MainWindow : Window
             b.Click += (_, _) => Safe(action); Tools.Children.Add(b);
         }
         Tool("Math", () => Add("Math")); Tool("Note", () => Add("Note")); Tool("3D Surface", () => Add("Surface"));
-        Tool("Fraction", () => InsertTemplate("frac")); Tool("Result unit", ResultUnit);
+        Tool("Fraction", () => InsertStructure("frac")); Tool("Result unit", ResultUnit);
         Tool("Properties", Properties); Tool("Print / PDF", () => Print(false));
         var paperMenu = new ContextMenu();
         foreach (var kind in new[] { "Math", "Note", "Surface" })
@@ -101,7 +120,7 @@ public partial class MainWindow : Window
     {
         previewTimer?.Stop(); previewTimer = null;
         if (editor != null) Paper.Children.Remove(editor);
-        editor = null; finishEdit = null;
+        editor = null; finishEdit = null; previewRegion = null; activeScript = null;
     }
     private void TitleBar() => Title = $"{(file == null ? "Untitled" : Path.GetFileName(file))}{(sheet == saved ? "" : " *")} — Calculation Pad";
     private void Change(Sheet next, bool recalc = true, bool redraw = true)
@@ -144,11 +163,13 @@ public partial class MainWindow : Window
         double width = 900, height = 1150;
         foreach (var r in sheet.Regions)
         {
-            var card = Card(r);
+            var card = Card(previewRegion?.Id == r.Id ? previewRegion : r);
             Panel.SetZIndex(card, r.Id == selected ? 1 : 0);
             Canvas.SetLeft(card, r.X); Canvas.SetTop(card, r.Y);
             cards.Add(r.Id, card); Paper.Children.Add(card);
             card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            if (r.Kind == "Math" && editor != null && selected == r.Id)
+                Canvas.SetTop(editor, r.Y + card.DesiredSize.Height + 2);
             width = Math.Max(width, r.X + card.DesiredSize.Width + 80); height = Math.Max(height, r.Y + card.DesiredSize.Height + 180);
         }
         Paper.Width = width; Paper.Height = height; TitleBar();
@@ -183,7 +204,13 @@ public partial class MainWindow : Window
             var actual = sheet.Regions.FirstOrDefault(region => region.Id == r.Id);
             if (actual != null && actual.Camera != state) Change(sheet.Replace(actual with { Camera = state }), false, false);
         }
-        var content = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), Pick, active ? path : null, Camera,()=>{if(Finish()){selected=r.Id;path=[];ResultUnit();}});
+        void PickScript(int[] at, bool upper)
+        {
+            if (!Finish()) return;
+            selected = r.Id; path = at; Edit(scriptSlot: upper);
+        }
+        var content = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), Pick, active ? path : null, Camera,
+            () => { if (Finish()) { selected = r.Id; path = []; ResultUnit(); } }, sheet: sheet, pickScript: PickScript);
         panel.Children.Add(content);
         border.MouseLeftButtonDown += (_, e) => { Pick([], e.ClickCount >= 2); e.Handled = true; };
         border.PreviewMouseRightButtonDown += (_, _) => { if (Finish()) { selected = r.Id; path = []; } };
@@ -222,24 +249,44 @@ public partial class MainWindow : Window
         }
         Render();
     }
-    private void Edit(string? seed = null)
+    private void Edit(string? seed = null, bool? scriptSlot = null, bool atEnd = false)
     {
         if (!Finish() || Current is not { } r) return;
         if (r.Kind == "Surface") { Properties(); return; }
         if (r.Kind is not ("Math" or "Note")) return;
         bool note = r.Kind == "Note";
         var node = note ? null : ExpressionEdit.At(r.Formula, path);
-        var source = seed ?? (note ? r.Text : node!.Op == "hole" ? "" : node.Source());
+        ScriptedName? scripted = null;
+        if (scriptSlot.HasValue && (node == null || !ScriptedName.TryParse(node.Text, out scripted))) return;
+        activeScript = scriptSlot;
+        var source = seed ?? (scripted != null ? (scriptSlot == true ? scripted.Upper ?? "" : scripted.Lower) :
+            note ? r.Text : node!.Op == "hole" ? "" : node.Source());
         TextBox box = note ? new TextBox { Text = source, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinWidth = 200, FontSize = 16 } :
-            new EntryBox(source);
+            scripted != null ? new TextBox { Text = source, MinWidth = 70, FontSize = 17, Padding = new Thickness(3) } :
+            new EntryBox(source, variables: prefix => ExpressionEdit.VisibleVariables(sheet, r, prefix));
         editor = box; box.MaxWidth = 720; Panel.SetZIndex(box, 10);
         Point location = new(r.X + 9, r.Y);
-        if (!note && path.Length != 0 && cards.TryGetValue(r.Id, out var card) && FindNode(card, path) is { } element)
-            location = element.TranslatePoint(new Point(), Paper);
+        if (!note && cards.TryGetValue(r.Id, out var card))
+        {
+            location.Y += card.DesiredSize.Height + 2;
+            if (path.Length != 0 && FindNode(card, path) is { } element)
+                location.X = element.TranslatePoint(new Point(), Paper).X;
+        }
         Canvas.SetLeft(box, location.X); Canvas.SetTop(box, location.Y); Paper.Children.Add(box);
-        box.Focus(); if (seed == null) box.SelectAll(); else box.CaretIndex = box.Text.Length;
+        box.Focus(); if (seed == null && !atEnd) box.SelectAll(); else box.CaretIndex = box.Text.Length;
         previewed = false;
-        Expr Parsed() => string.IsNullOrWhiteSpace(box.Text) ? new Expr("hole", "?") : ExpressionEdit.Bind(sheet, r, path, FormulaParser.Parse(box.Text));
+        Expr Parsed()
+        {
+            if (scripted != null)
+            {
+                var changed = scriptSlot == true ? scripted with { Upper = box.Text } : scripted with { Lower = box.Text };
+                if (!ScriptedName.TryParse(changed.Key, out var check) || check != changed)
+                    throw new MathError("Use letters, digits or underscores in a name script.");
+                return node! with { Text = changed.Key };
+            }
+            return string.IsNullOrWhiteSpace(box.Text) ? new Expr("hole", "?") :
+                ExpressionEdit.Bind(sheet, r, path, FormulaParser.ParseInteractive(box.Text));
+        }
         if (!note)
         {
             previewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
@@ -254,7 +301,8 @@ public partial class MainWindow : Window
                     value = new("hole", "?");
                     if (path.Length == 0 && r.Formula.Op == ":=") value = Expr.Bin(":=", r.Formula.A, value);
                 }
-                previewed = true; Recalculate(sheet.Replace(r with { Formula = ExpressionEdit.Replace(r.Formula, path, value) })); Render();
+                previewRegion = r with { Formula = ExpressionEdit.Replace(r.Formula, path, value) };
+                previewed = true; Recalculate(sheet.Replace(previewRegion)); Render();
             };
             box.TextChanged += (_, _) => { previewTimer?.Stop(); previewTimer?.Start(); };
         }
@@ -281,6 +329,35 @@ public partial class MainWindow : Window
             if (e.Key == Key.Enter && (!note || Keyboard.Modifiers.HasFlag(ModifierKeys.Control))) { Finish(); e.Handled = true; }
             if (e.Key == Key.Escape) { EndEditor(); if (previewed) Recalculate(); Render(); Paper.Focus(); e.Handled = true; }
         };
+        if (!note) box.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Handled || Keyboard.Modifiers != ModifierKeys.None) return;
+            if (scripted == null && e.Key == Key.Space && box.SelectionLength == 0)
+            {
+                int end = box.CaretIndex;
+                string before = box.Text[..end];
+                var (length, command) = before.EndsWith("^_", StringComparison.Ordinal) ? (2, "scripts") :
+                    before.EndsWith('^') ? (1, "^") : before.EndsWith('_') ? (1, "sub") : (0, "");
+                if (length != 0)
+                {
+                    e.Handled = true;
+                    InsertStructure(command, box.Text.Remove(end - length, length), end - length, 0);
+                }
+            }
+            else if (e.Key == Key.Right && box.SelectionLength == 0 && box.CaretIndex == box.Text.Length &&
+                (scripted != null || path.Length > 0))
+            {
+                e.Handled = true;
+                if (!Finish()) return;
+                if (scripted == null) path = path[..^1];
+                Edit(atEnd: true);
+            }
+            else if (scripted?.Upper != null && (scriptSlot == true && e.Key == Key.Down || scriptSlot == false && e.Key == Key.Up))
+            {
+                e.Handled = true;
+                if (Finish()) Edit(scriptSlot: !scriptSlot);
+            }
+        };
         Status.Text = note ? "Ctrl+Enter to apply note" : "Enter to apply expression";
     }
     private static FrameworkElement? FindNode(DependencyObject parent, int[] key)
@@ -290,7 +367,48 @@ public partial class MainWindow : Window
             if (FindNode(VisualTreeHelper.GetChild(parent, i), key) is { } child) return child;
         return null;
     }
-    private static bool ContainsGroup(Expr n) => n.Op is "round" or "brace" || n.Args.Any(ContainsGroup);
+    private void InsertStructure(string command, string? input = null, int start = 0, int length = 0)
+    {
+        if (Current == null) Add("Math");
+        if (activeScript.HasValue && !Finish()) return;
+        if (Current is not { Kind: "Math" } r) return;
+        if (input == null)
+        {
+            if (editor is { } box) { input = box.Text; start = box.SelectionStart; length = box.SelectionLength; }
+            else { input = ExpressionEdit.At(r.Formula, path).Source(); length = input.Length; }
+        }
+        try
+        {
+            var result = ExpressionEdit.Insert(input, start, length, command);
+            var expression = ExpressionEdit.Bind(sheet, r, path, FormulaParser.ParseInteractive(result.Source));
+            string marker = "EditorSlot" + Guid.NewGuid().ToString("N");
+            var probe = FormulaParser.ParseInteractive(result.Source.Remove(result.Start, result.Length).Insert(result.Start, marker));
+            var slot = FindSlot(probe, marker, path);
+            var updated = r with { Formula = ExpressionEdit.Replace(r.Formula, path, expression) };
+            EndEditor();
+            path = slot.Path;
+            Change(sheet.Replace(updated));
+            Edit(scriptSlot: slot.Script);
+        }
+        catch (MathError ex) { Status.Text = ex.Message; editor?.Focus(); }
+    }
+    private static (int[] Path, bool? Script) FindSlot(Expr node, string marker, int[] root)
+    {
+        (int[] Path, bool? Script)? Visit(Expr n, int[] at)
+        {
+            if (n.Text == marker) return (at, null);
+            if (ScriptedName.TryParse(n.Text, out var name))
+            {
+                if (name.Upper == marker) return (at, true);
+                if (name.Lower == marker) return (at, false);
+            }
+            for (int i = 0; i < n.Args.Length; i++)
+                if (Visit(n.Args[i], [.. at, i]) is { } found) return found;
+            return null;
+        }
+        return Visit(node, root) ?? (root, null);
+    }
+    private static bool ContainsGroup(Expr n) => n.Op is "round" or "brace" or "square" || n.Args.Any(ContainsGroup);
     private void InsertTemplate(string kind)
     {
         if (!Finish() || Current is not { Kind: "Math" } r) return;
@@ -355,7 +473,7 @@ public partial class MainWindow : Window
         if (values == null) return;
         if (!int.TryParse(values[8], out var count) || count is < 2 or > 256) throw new MathError("Choose 2 to 256 samples per axis.");
         var settings = new SurfaceSettings(values[1], values[2], values[4], values[5], values[3], values[6], values[7], count);
-        Change(sheet.Replace(r with { Formula = FormulaParser.Parse(values[0]), Surface = settings }));
+        Change(sheet.Replace(r with { Formula = FormulaParser.ParseInteractive(values[0]), Surface = settings }));
     }
     private string[]? Fields(string title, (string Label, string Value)[] values, bool units = false)
     {
@@ -457,12 +575,12 @@ public partial class MainWindow : Window
             string text = Clipboard.GetText();
             if (Current is { Kind: "Math" } target && path.Length > 0)
             {
-                var value = ExpressionEdit.Bind(sheet, target, path, FormulaParser.Parse(text));
+                var value = ExpressionEdit.Bind(sheet, target, path, FormulaParser.ParseInteractive(text));
                 var formula = ExpressionEdit.Replace(target.Formula, path, value);
                 Change(sheet.Replace(target with { Formula = formula }));
                 return;
             }
-            try { r = new() { Formula = FormulaParser.Parse(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
+            try { r = new() { Formula = FormulaParser.ParseInteractive(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
         }
         else return;
         r = r with { Id = Guid.NewGuid(), X = insert.X, Y = insert.Y };
@@ -534,7 +652,11 @@ public partial class MainWindow : Window
     {
         base.OnTextInput(e);
         if (e.Handled || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
-        if(e.Text is "+" or "-" or "*" or "/" or "^" && ExpressionEdit.At(Current.Formula, path).Op!="hole")
+        if(e.Text is "^" or "_" && ExpressionEdit.At(Current.Formula, path).Op != "hole")
+        {
+            Edit(ExpressionEdit.At(Current.Formula, path).Source() + e.Text);
+        }
+        else if(e.Text is "+" or "-" or "*" or "/" && ExpressionEdit.At(Current.Formula, path).Op!="hole")
         {
             InsertTemplate(e.Text);
             if(ExpressionEdit.At(Current.Formula, path).Op=="hole")Edit();

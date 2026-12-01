@@ -2,7 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Shapes;
+using System.Windows.Automation;
 using Worksheet.Core;
 
 namespace Worksheet.Wpf;
@@ -43,34 +43,111 @@ internal static class MathView
         Grid.SetColumn(b, 2); grid.Children.Add(a); grid.Children.Add(b);
         return grid;
     }
-    internal static FrameworkElement Render(Expr root, Action<int[], bool>? pick = null, int[]? selection = null)
+    internal static FrameworkElement Name(string key, double size = 19, bool declared = true, Action<bool>? pickScript = null)
+    {
+        TextBlock Segment(string text, double fontSize)
+        {
+            var label = Label(text, fontSize);
+            if (declared)
+            {
+                label.Foreground = Brushes.SaddleBrown;
+                label.FontStyle = FontStyles.Italic;
+            }
+            return label;
+        }
+
+        if (!ScriptedName.TryParse(key, out var name)) return Segment(key, size);
+        var scripts = new Grid();
+        double small = Math.Max(10, size * .65);
+        scripts.RowDefinitions.Add(new() { Height = GridLength.Auto, MinHeight = small });
+        scripts.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        void Slot(string text, bool upper)
+        {
+            var slot = new Border
+            {
+                Child = Segment(text, small),
+                MinWidth = small * .55,
+                MinHeight = small,
+                Background = Brushes.Transparent,
+                BorderBrush = Brushes.LightGray,
+                BorderThickness = text.Length == 0 && pickScript != null ? new Thickness(0, 0, 0, 1) : new Thickness(0)
+            };
+            AutomationProperties.SetName(slot, upper ? "Upper name script" : "Lower name script");
+            if (pickScript != null) slot.MouseLeftButtonDown += (_, e) => { e.Handled = true; pickScript(upper); };
+            Grid.SetRow(slot, upper ? 0 : 1);
+            scripts.Children.Add(slot);
+        }
+        if (name.Upper != null) Slot(name.Upper, true);
+        Slot(name.Lower, false);
+        var row = Row(Segment(name.Base, size), scripts);
+        if (name.Tail.Length != 0) row.Children.Add(Segment(name.Tail, size));
+        return row;
+    }
+
+    private static FrameworkElement Stacked(FrameworkElement numerator, FrameworkElement denominator)
+    {
+        var grid = new Grid { HorizontalAlignment = HorizontalAlignment.Left };
+        for (int i = 0; i < 3; i++) grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        foreach (var part in new[] { numerator, denominator })
+        {
+            part.Margin = new Thickness(2, 0, 2, 0);
+            part.HorizontalAlignment = HorizontalAlignment.Center;
+            grid.Children.Add(part);
+        }
+        var bar = new Border { Height = 1, Background = Brushes.Black, Margin = new Thickness(0, 1, 0, 1) };
+        AutomationProperties.SetName(bar, "Fraction bar");
+        Grid.SetRow(bar, 1);
+        Grid.SetRow(denominator, 2);
+        grid.Children.Add(bar);
+        return grid;
+    }
+
+    internal static FrameworkElement Render(Expr root, Action<int[], bool>? pick = null, int[]? selection = null,
+        IReadOnlySet<string>? declarations = null, Action<int[], bool>? pickScript = null)
     {
         FrameworkElement Draw(Expr n, int[] path, double size, int parent = 0)
         {
-            int rank = n.Op switch { ":=" => 1, "+" or "-" => 2, "*" or "/" => 3, "neg" => 4, "^" => 5, _ => 9 };
+            int rank = n.Op switch
+            {
+                ":=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" or "skew" => 4,
+                "neg" => 5, "number" when n.Text.StartsWith('-') => 5, "^" => 6, _ => 9
+            };
             FrameworkElement Part(int i, double? smaller = null, int precedence = 0) => Draw(n.Args[i], [.. path, i], smaller ?? size, precedence);
             FrameworkElement result;
             switch (n.Op)
             {
                 case "unit":
-                    var u = Catalog.Get(n.Text);
-                    result = Label(u.Symbol, size, true); result.ToolTip = u.ToString(); break;
-                case "number": case "name": case "variable": result = Label(n.Text, size); break;
+                    var u = Catalog.Lookup(n.Text);
+                    result = Label(u?.Symbol ?? n.Text, size, true); result.ToolTip = u?.ToString(); break;
+                case "number": result = Label(n.Text, size); break;
+                case "name": case "variable":
+                    bool declared = declarations?.Contains(n.Text) == true || (root.Op == ":=" && path is [0]);
+                    if (!declared && n.Op == "name" && Catalog.Lookup(n.Text) is { } builtin)
+                    {
+                        result = Label(builtin.Symbol, size, true);
+                        result.ToolTip = builtin.ToString();
+                    }
+                    else result = Name(n.Text, size, declared, pickScript == null ? null : upper => pickScript(path, upper));
+                    break;
                 case "hole": result = Label("□", size); break;
                 case "round":
                 case "brace":
-                    result = Fence(n.Op == "round" ? "(" : "{", Part(0), n.Op == "round" ? ")" : "}", size); break;
-                case "neg": result = Row(Label("−", size), Part(0, precedence: 4)); break;
+                case "square":
+                    var (opening, closing) = n.Op switch { "round" => ("(", ")"), "square" => ("[", "]"), _ => ("{", "}") };
+                    result = Fence(opening, Part(0), closing, size); break;
+                case "neg": result = Row(Label("−", size), Part(0, precedence: 5)); break;
                 case "frac":
-                    var frac = new StackPanel { Margin = new Thickness(2, 0, 2, 0) };
-                    var top = Part(0); var bottom = Part(1);
-                    top.HorizontalAlignment = bottom.HorizontalAlignment = HorizontalAlignment.Center;
-                    frac.Children.Add(top); frac.Children.Add(new Border { Height = 1, MinWidth = 12, Background = Brushes.Black, Margin = new Thickness(0, 1, 0, 1) });
-                    frac.Children.Add(bottom); result = frac; break;
+                    result = Stacked(Part(0), Part(1)); break;
+                case "skew":
+                    var numerator = Part(0, precedence: 5);
+                    var denominator = Part(1, precedence: 5);
+                    numerator.Margin = new Thickness(0, 0, 0, size * .45);
+                    denominator.Margin = new Thickness(0, size * .45, 0, 0);
+                    result = Row(numerator, Label("⁄", size * 1.2), denominator); break;
                 case "^":
                     var power = Part(1, Math.Max(11, size * .73));
                     power.VerticalAlignment = VerticalAlignment.Top;
-                    var basis = Part(0, precedence: 6); basis.Margin = new Thickness(0, size * .4, 0, 0);
+                    var basis = Part(0, precedence: 7); basis.Margin = new Thickness(0, size * .4, 0, 0);
                     result = Row(basis, power); break;
                 case "call" when n.Text == "sqrt" && n.Args.Length == 1:
                     result = Row(Label("√", size * 1.25), new Border { Child = Part(0), BorderBrush = Brushes.Black, BorderThickness = new Thickness(0, 1, 0, 0) }); break;
@@ -82,7 +159,7 @@ internal static class MathView
                     if (count < n.Args.Length) { var sub = Part(1, Math.Max(11, size * .72)); sub.Margin = new Thickness(0, size * .55, 0, 0); fun.Children.Add(sub); }
                     fun.Children.Add(Fence("(", args, ")", size)); result = fun; break;
                 default:
-                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", _ => n.Op };
+                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", "xor" => "^", _ => n.Op };
                     result = Row(Part(0, precedence: rank), Label(" " + symbol + " ", size), Part(1, precedence: rank + 1)); break;
             }
             if (rank < parent) result = Fence("(", result, ")", size);

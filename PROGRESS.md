@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.1.0에서 영어 WPF 계산지를 실행할 수 있다.** GitHub Windows 빌드에서 `Calculation-Pad-Windows`를 내려받아 압축을 풀고 `Worksheet.Wpf.exe`를 실행한다. `Examples/Pressure.sm`을 열면 면적과 압력을 바로 편집할 수 있다. [실행 안내](README.md) · [0.1.0 실행 파일 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46608259088/artifacts/15466882750) · [Windows 검사 로그](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46608259088)
+**브라우저에서 계산지를 바로 열 수 있다.** **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46633674587) · [Windows 실행·빌드 안내](README.md#run-on-windows)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,10 +10,10 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 단일 식 계산 구현 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 13/13, [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46623779683). [브라우저 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46624054719)에서 저장소 하위 경로로 앱을 열어 오프라인 계산, 차원·구문 오류와 복구를 확인했다. |
-| 22 | **수식 편집 1순위** · 첨자 3종 삽입·선언 변수 | 구현 예정 | 구현 · 브라우저 검사 | 키 안내가 있는 메뉴 또는 키보드로 거듭제곱·이름용 아래첨자·이름용 위아래첨자(양쪽 공란 허용)를 삽입한다. 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
-| 23 | **수식 편집 1순위** · 기준선 XOR와 비트 연산 표시 | 구현 예정 | 구현 · 브라우저 검사 | 5³ = 125, `5^3` = 6. 비트 연산을 포함한 식에 왼쪽 위 `BIT_OPERATION` 태그·필수 테두리·옅은 노란 내부 배경을 표시한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#bit-operation) |
-| 24 | Insert의 괄호·분수 및 가변 분수선 | 기존 두 분수·두 괄호 확장 예정 | 구현 · 브라우저 검사 | 소·대·중괄호 및 좌/우형·사선형·상하형 분수를 선택한다. 상하형 선이 긴 분자·분모를 따라 늘고 줄어야 한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#brackets-and-fractions) |
+| 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 공통 엔진에서 다중 영역 계산 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 13/13, [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46623779683). [브라우저 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46624054719)에서 저장소 하위 경로로 앱을 열어 오프라인 계산, 차원·구문 오류와 복구를 확인했다. |
+| 22 | **수식 편집 1순위** · 첨자 3종 삽입·선언 변수 | 구현 · Windows 검증 대기 | 구현 · 브라우저 검사 | 키 안내가 있는 메뉴 또는 키보드로 거듭제곱·이름용 아래첨자·이름용 위아래첨자(양쪽 공란 허용)를 삽입한다. 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
+| 23 | **수식 편집 1순위** · 기준선 XOR와 비트 연산 표시 | 구현 · Windows 검증 대기 | 구현 · 브라우저 검사 | 5³ = 125, `5^3` = 6. 비트 연산을 포함한 식에 왼쪽 위 `BIT_OPERATION` 태그·필수 테두리·옅은 노란 내부 배경을 표시한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#bit-operation) |
+| 24 | Insert의 괄호·분수 및 가변 분수선 | 구현 · Windows 검증 대기 | 구현 · 브라우저 검사 | 소·대·중괄호 및 좌/우형·사선형·상하형 분수를 선택한다. 상하형 분수선의 너비는 긴 분자·분모에 맞추고 괄호 높이는 중첩된 내용의 높이에 맞춘다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#brackets-and-fractions) |
 | 20 | 문서 호환과 웹 스크래치패드 | 기존 편집·파일 기능 유지 | 구현 · 로컬 파일 왕복 검사 | 다중 영역, 위치 기반 재계산, SMath 압력 예제 편집, 실행 취소와 .wmws 재열기를 검사한다. |
 | 21 | 표면·인쇄·GitHub Pages | 기존 그래프·인쇄 유지 | [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · 표면·페이지 인쇄 구현 | main의 브라우저 검사를 통과한 정적 파일을 Pages에 배포한다. 이후 표면 값·시점·페이지 경계의 호환성을 검사한다. |
 

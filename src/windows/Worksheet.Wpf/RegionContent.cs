@@ -19,7 +19,8 @@ internal static class RegionContent
         Foreground = error ? Brushes.Firebrick : Brushes.Black,
         VerticalAlignment = VerticalAlignment.Center
     };
-    public static FrameworkElement Build(Region r, Answer? answer, Action<int[], bool>? select = null, int[]? path = null, Action<CameraState>? camera = null,Action? editUnit=null)
+    public static FrameworkElement Build(Region r, Answer? answer, Action<int[], bool>? select = null, int[]? path = null, Action<CameraState>? camera = null,Action? editUnit=null,
+        Sheet? sheet = null, Action<int[], bool>? pickScript = null)
     {
         if (r.Kind == "Note") return Text(r.Text);
         if (r.Kind == "Picture")
@@ -35,7 +36,8 @@ internal static class RegionContent
         }
         if (r.Kind == "Unsupported") return Text(r.Text, true);
         if (r.Kind == "Surface" && answer?.Mesh is { } mesh) return new SurfaceView(r, mesh, camera);
-        var formula = MathView.Render(r.Formula, select, path);
+        var formula = MathView.Render(r.Formula, select, path,
+            sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript);
         var row = MathView.Row(formula);
         if (answer != null && answer.Display.Length != 0)
         {
@@ -49,7 +51,19 @@ internal static class RegionContent
             }
             row.Children.Add(value);
         }
+        if (r.Formula.HasBitOperation)
+        {
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock { Text = "BIT_OPERATION", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brushes.SaddleBrown });
+            panel.Children.Add(row);
+            if (r.Text.Length != 0) panel.Children.Add(Text(r.Text));
+            return new Border
+            {
+                BorderBrush = Brushes.DarkGoldenrod, BorderThickness = new Thickness(1),
+                Background = Brushes.LightYellow, Padding = new Thickness(4, 2, 4, 2), Child = panel
+            };
+        }
         if (r.Text.Length == 0) return row;
-        var panel = new StackPanel(); panel.Children.Add(row); panel.Children.Add(Text(r.Text)); return panel;
+        var annotated = new StackPanel(); annotated.Children.Add(row); annotated.Children.Add(Text(r.Text)); return annotated;
     }
 }

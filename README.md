@@ -32,9 +32,9 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 | [Worksheet.Web](src/web/Worksheet.Web) | Standalone Blazor WebAssembly worksheet editor, local file import/export, surface viewport and paginated printing | Worksheet.Core |
 | [Checks](checks) | Shared engine, Windows UI/print and published browser checks | Respective project |
 
-## Try the browser calculator
+## Try the browser worksheet
 
-[Open the browser calculator](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
+[Open the browser worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
 
 - Choose **Add math**, **Add note**, or **Add surface**, or double-click blank paper for a math region. Drag a region by its left handle. Click a subexpression on the paper to edit that slot in the side panel.
 - In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.
@@ -42,7 +42,7 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 The [web workflow](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/web.yml) tests and publishes the browser app on web changes to `main`, then tests the public URL. You can also select **Run workflow** on `main` to publish the current build.
 
-## Build the browser calculator
+## Build the browser worksheet
 
 From the same source root, use the .NET 10 SDK. The web project has a separate NuGet configuration for the WebAssembly build dependencies.
 
@@ -71,7 +71,9 @@ Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm
 |---|---|
 | Add an expression | Click blank paper. Type a value, a definition such as `L := 1 m`, or a function such as `p(F,A) := F/A`. Enter applies the edit. |
 | Select or replace a subexpression | Click a number, operator or fraction bar. Double-click or press F2 to edit the selection. Left selects its parent, Right its first child, and Up/Down an adjacent slot. |
-| Change notation | Select a division, then choose **Math → Stacked fraction** or **Inline division**. The same menu inserts powers, square roots, logarithms, parentheses and braces. Use `?` for an empty slot. |
+| Insert a power or scripted name | Choose **Insert → Power**, **Subscript (variable name)** or **Superscript and subscript (variable name)**. Their typing sequences are `^` then Space, `_` then Space, and `^_` then Space. Use Right at the end of a slot to return to the baseline. |
+| Use a declared variable | Type the start of its name, move through matches with Up/Down and select with Tab or Enter. Declared names appear in brown italics. For a cube, insert **Power** after the name and type `3`. A literal `5^3` evaluates to XOR (6) and displays a yellow **BIT_OPERATION** frame. |
+| Change brackets or fractions | Under **Insert → Brackets**, select parentheses, square brackets or braces. Under **Insert → Fraction**, select inline, skewed or stacked. The brackets fit their contents and the stacked bar fits the longer operand. **Math** also offers square roots and logarithms. |
 | Choose a unit or constant | Type its first letters. Move with Up/Down and choose with Tab or Enter. Esc keeps the typed name as a variable. In linear input, `@m` specifies meters and `$m` specifies a variable. |
 | Choose output units | Select a formula and click **Result unit**. Enter a unit or product such as `N/mm²`. Clear the field to use the default SI display. |
 | Apply symbolic algebra | Select an expression and use **Math → Simplify**, **Expand**, **Factor** or **Differentiate**. Differentiation asks for the variable. The input expression remains editable. |

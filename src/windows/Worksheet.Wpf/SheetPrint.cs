@@ -12,12 +12,12 @@ internal static class SheetPrint
 {
     public static FixedDocument Pages(Sheet sheet, IReadOnlyDictionary<Guid, Answer> answers, double width, double height)
     {
-        double margin = Math.Min(sheet.Page.Margin, (Math.Min(width, height) - 1) / 2);
+        double margin = sheet.Page.Margin;
         var output = new FixedDocument();
         output.DocumentPaginator.PageSize = new(width, height);
         var items = sheet.Ordered().Select(r =>
         {
-            FrameworkElement visual = RegionContent.Build(r, answers.GetValueOrDefault(r.Id));
+            FrameworkElement visual = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), sheet: sheet);
             visual.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             if (r.Kind == "Surface" && visual is SurfaceView)
             {
@@ -31,27 +31,27 @@ internal static class SheetPrint
             }
             return (region: r, visual);
         }).ToList();
-        double wide = items.Select(i => i.region.X + i.visual.DesiredSize.Width).DefaultIfEmpty(1).Max();
-        double scale = Math.Min(1, (width - margin * 2) / Math.Max(1, wide));
-        var page = new FixedPage { Width = width, Height = height, Background = Brushes.White };
-        void Finish()
+        var measures = items.Select(item => new MeasuredRegion(item.region.Id, item.region.X, item.region.Y,
+            item.visual.DesiredSize.Width, item.visual.DesiredSize.Height));
+        var visuals = items.ToDictionary(item => item.region.Id, item => item.visual);
+        FixedPage NewPage()
         {
-            var part = new PageContent(); ((IAddChild)part).AddChild(page); output.Pages.Add(part);
-            page = new FixedPage { Width = width, Height = height, Background = Brushes.White };
+            var page = new FixedPage { Width = width, Height = height, Background = Brushes.White };
+            var part = new PageContent();
+            ((IAddChild)part).AddChild(page);
+            output.Pages.Add(part);
+            return page;
         }
-        double start = 0, available = height - margin * 2;
-        foreach (var row in items.GroupBy(i => i.region.Y))
+        var current = NewPage();
+        foreach (var placement in PrintLayout.Arrange(measures, width, height, margin))
         {
-            double y = row.Key * scale, rowHeight = row.Max(i => i.visual.DesiredSize.Height) * scale;
-            if (page.Children.Count != 0 && y - start + rowHeight > available) { Finish(); start = y; }
-            if (y - start + rowHeight > available) start = y;
-            double fit = Math.Min(scale, available / Math.Max(1, row.Max(i => i.visual.DesiredSize.Height)));
-            foreach (var (r, v) in row)
-            {
-                v.LayoutTransform = new ScaleTransform(fit, fit); FixedPage.SetLeft(v, margin + r.X * scale); FixedPage.SetTop(v, margin + y - start);
-                page.Children.Add(v);
-            }
+            if (placement.Page >= output.Pages.Count) current = NewPage();
+            var visual = visuals[placement.Id];
+            visual.LayoutTransform = new ScaleTransform(placement.Scale, placement.Scale);
+            FixedPage.SetLeft(visual, placement.Left);
+            FixedPage.SetTop(visual, placement.Top);
+            current.Children.Add(visual);
         }
-        Finish(); return output;
+        return output;
     }
 }

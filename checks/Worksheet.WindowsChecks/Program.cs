@@ -102,6 +102,8 @@ internal static class Program
             if (paginator.PageCount != 2) throw new Exception("XPS did not preserve both pages.");
         }
         Console.WriteLine("PASS  Two-page WPF print document with a rotated surface");
+        WpfRenderChecks.Run();
+        WpfEditorChecks.Run();
         if (args.Length > 1)
         {
             PdfSpool.Print(output, args[1]);
