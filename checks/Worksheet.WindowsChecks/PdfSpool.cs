@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 internal static class PdfSpool
 {
-    [ComImport,Guid("7a77dc5f-45d6-4dff-9307-d8cb846347ca"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport,Guid("5ab89b06-8194-425f-ab3b-d7a96e350161"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IJob
     {
         void Cancel();
@@ -11,7 +11,7 @@ internal static class PdfSpool
     }
     [StructLayout(LayoutKind.Sequential)]
     private struct JobStatus {public uint JobId,CurrentDocument,CurrentPage,CurrentPageTotal,Completion;public int HResult;}
-    [ComImport,Guid("7a77dc5f-45d6-4dff-9307-d8cb846347cb"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [ComImport,Guid("7a77dc5f-45d6-4dff-9307-d8cb846347ca"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IStream
     {
         void Read(IntPtr buffer,uint count,out uint read);
