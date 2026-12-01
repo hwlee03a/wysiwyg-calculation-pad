@@ -1,6 +1,6 @@
 # 행렬·벡터 입력 및 계산 계획
 
-현재 웹과 WPF의 계산 엔진은 수치 결과와 변수 값을 스칼라 `Quantity`로 보관한다. 3D 그래프의 좌표 배열은 계산지 수식에서 사용할 수 없다. 행렬·벡터 리터럴, 행렬 곱, Excel 범위 붙여넣기는 후속 개발 항목이다. [계산 엔진](../src/shared/Worksheet.Core/Math/Evaluator.cs) · [진행표](../PROGRESS.md)
+0.3.0에서 웹과 WPF가 행 우선 배열인 `MatrixValue(Rows, Columns, Cells)`를 공유한다. 스칼라 셀에는 단위와 차원이 있다. 저장 파일은 `matrix(rows,columns,...)`와 `vec(...)` 수식 트리를 보관하며 결과는 재계산한다. [연산 구현](../src/shared/Worksheet.Core/Math/MatrixMath.cs) · [입력 및 연산 예제](USER_MANUAL.ko.md)
 
 ## 1. 공통 엔진과 저장
 

@@ -1,10 +1,20 @@
 # WYSIWYG Calculation Pad
 
-An engineering scratchpad with Windows and browser worksheet editors. Both run the same C# engine on your device. Place equations, notes and interactive 3D surfaces on a worksheet. Definitions are evaluated from top to bottom, then left to right at the same height.
-Note1: Still under construction... trying to move on web version...
-Note2:If you build on this project, I’d appreciate a link back to the original repository.
+An engineering worksheet for the browser and Windows. Write equations on the page, define quantities with units, and plot measured data or computed solutions. Both editors use the same C# engine on your device. The browser app runs on GitHub Pages and performs calculations and file operations locally.
 
-[Open the web worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Download the Windows app ZIP for 0.2.6](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749/artifacts/15493606190)
+**[Open Calculation Pad](https://hwlee03a.github.io/wysiwyg-calculation-pad/)** · **[User manual (English)](docs/USER_MANUAL.en.md)** · **[사용자 매뉴얼 (한국어)](docs/USER_MANUAL.ko.md)** · **[Windows downloads](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml)**
+
+## What you can calculate
+
+| Worksheet task | Example |
+|---|---|
+| Show a substitution or define a piecewise function | Define `load := 2 kN` and `area := 20 cm²`. Enter `load/area`, request `MPa` and enable **Show substitution** to see how the result reaches **1 MPa**. |
+| Solve an equation | `solve(x**4 - 5*x**2 + 4, x)` returns **−2, −1, 1, 2**. Automatic solving uses analytic rules where available. Choose **Newton** for a nearby root or **Graph (bracketed)** to search an interval. |
+| Solve a system, minimize an objective, integrate an ODE | Under **Insert**, enter the unknowns and their initial values. ODE results are a table with time in its first column. |
+| Integrate and differentiate | **Insert → Integral** places the integral and its editable differential on the page. **Integral settings** offers automatic, analytic, numerical and indefinite methods. `ndiff(x*x,x,3 m)` gives **6 m**. |
+| Work with measured data | Paste a rectangular Excel range into the matrix grid or import a CSV. Plot X and Y from vectors or table columns, add Z for 3D and optionally map a fourth column to a color scale. |
+
+The solvers work in the finite real domain. An equation system or optimization can return different local solutions for different starting points. The manuals include method selection, output interpretation and recovery from convergence errors.
 
 ## Run on Windows
 
@@ -91,3 +101,7 @@ Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm
 | Reopen or print | Ctrl+O opens native worksheets and SMath `.sm` / `.smz` files. Ctrl+S saves the worksheet and camera in native format. Print Preview and Ctrl+P use the worksheet layout and current graph view. |
 
 The SMath importer recalculates supported scalar expressions, including groups in formulas and requested units. A definition with no requested result or unit still supplies its value to later formulas. If an imported display unit cannot be used, the result appears in automatic units with a warning. You can choose a replacement result unit in either editor. It keeps original region XML and marks unsupported content, including matrix operations and external plug-ins. Check any worksheets used for engineering work against their SMath reference results. The [development tracker](PROGRESS.md) records the tested files and remaining acceptance checks.
+
+## License and attribution
+
+If you build on Calculation Pad, a link back to this repository is appreciated. [MIT License](LICENSE)

@@ -54,12 +54,12 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 | 세션 ↔ 표면 뷰 | `regionId: Guid`, `mesh: SurfaceMesh`, `surface: SurfaceSettings`, `camera: CameraState`, `widthCssPx,heightCssPx,devicePixelRatio: double` | WebGL은 픽셀 버퍼 크기에만 기기 배율을 적용한다. 축·눈금과 시점을 WPF와 맞춘다. 제스처 완료 시 변경된 camera와 Id를 반환한다. 카메라 변경은 기존 mesh를 다시 그린다. |
 | 뷰 → 공통 페이지 배치 → 인쇄 | `sheet.Page`, `regions: (id,x,y,measuredWidth,measuredHeight)[]` 전부 DIP(키는 Guid), 고정된 `answers`와 카메라 | 공통 출력은 `IReadOnlyList<PrintPlacement>`이며 각 항목은 Id, 0부터 시작하는 Page, Left, Top, Scale을 갖는다. WPF의 같은 Y 행 묶기·가로 맞춤·행 단위 페이지 나눔을 공유한다. 웹은 확정된 배치와 그래프 스냅샷을 인쇄 DOM에 그린 뒤 브라우저 인쇄를 연다. |
 
-표면이 있거나 영역 수가 32개 이상이면 Web Worker에서 같은 계산 엔진을 실행한다. 작은 문서와 worker를 시작할 수 없는 브라우저는 UI의 WASM 런타임에서 계산한다. 아래 메시지는 같은 탭 내부에서 전달한다. [WorkerCalculator](../src/web/Worksheet.Web/WorkerCalculator.cs) · [메시지 처리](../src/web/Worksheet.Web/wwwroot/workerEngine.js)
+표면·데이터 그래프·행렬·고급 수치 계산이 있거나 영역 수가 32개 이상이면 Web Worker에서 같은 계산 엔진을 실행한다. 작은 문서와 worker를 시작할 수 없는 브라우저는 UI의 WASM 런타임에서 계산한다. 아래 메시지는 같은 탭 내부에서 전달한다. [WorkerCalculator](../src/web/Worksheet.Web/WorkerCalculator.cs) · [메시지 처리](../src/web/Worksheet.Web/wwwroot/workerEngine.js)
 
 | 방향 | 변수와 전송 형식 | 처리 규칙 |
 |---|---|---|
 | UI → worker | `kind: "calculate"`, `documentId: string`(GUID), `revision: number`(안전한 정수), `sheetJson: string`(공통 스키마의 스냅샷) | UI가 요청 번호를 증가시킨다. 밀린 작업은 최신 스냅샷 하나만 예약한다. 실행 중인 동기 WASM이 메시지를 받을 수 없을 때는 worker를 종료·교체해서 중단한다. |
-| worker → UI | `kind: "result"`, 동일한 documentId·revision, `rows: {id,display,failed,warning,value,mesh}[]` | id/display는 string, failed는 bool, warning은 null 또는 재계산된 단위 경고다. value는 null 또는 `{value: number, powers: int[7], absolute: bool, informationPower: int, preferred: string?}`. mesh는 null 또는 `{vertices: Float64Array, indices: Uint32Array}`. 정점은 XYZ 순서, 인덱스는 0 기반이다. 버퍼를 이전한 뒤 소비자가 소유한다. |
+| worker → UI | `kind: "result"`, 동일한 documentId·revision, `rows: {id,display,failed,warning,value,mesh,plot,matrix,primitive}[]` | id/display는 string, failed는 bool, warning은 null 또는 재계산된 단위 경고다. value는 null 또는 `{value: number, powers: int[7], absolute: bool, informationPower: int, preferred: string?}`. mesh는 null 또는 `{vertices: Float64Array, indices: Uint32Array}`. 정점은 XYZ 순서, 인덱스는 0 기반이다. 버퍼를 이전한 뒤 소비자가 소유한다. |
 | worker → UI | `kind: "error"`, 같은 식별자, `message: string` | 요청 전체 실패를 표시한다. 식 하나의 오류는 해당 행의 failed/display로 전달한다. 현재 문서·세대가 일치하는 응답만 적용해 이전 계산이나 취소된 결과가 최근 편집을 덮지 못하게 한다. |
 
 ## 4. 구현 순서와 인수 기준
@@ -74,6 +74,12 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 | 2b · 스크래치패드 편집 | [Insert의 괄호·분수 3종과 가변 분수선](../DETAILED_IMPLEMENTATION_SPEC.md#brackets-and-fractions), 영역 배치, 수식 슬롯, 메모, 자동완성, 단축키, undo/redo, 영어 UI, 재계산 예약 | 두 앱에서 Pressure.sm을 열어 면적 20 → 40 → 실행 취소한다. 압력은 1 → 0.5 → 1 MPa, 40일 때 보조 결과는 (500/m²) · kN. 이름 충돌·함수·기호 모드·오류 전파·IME도 같은 사례로 검사한다. |
 | 3 · 3D와 응답성 | 로컬 worker, 표면 렌더링, 회전·이동·줌·축 단위 | 같은 65×65 격자에서 삼각형 8,192개와 중심 높이를 비교한다. 편집 중 이전 계산이 늦게 끝나도 최신 결과와 시점만 표시한다. |
 | 4 · 인쇄와 정식 배포 | 페이지 배치 공통화, 브라우저 인쇄/PDF | WPF와 웹에서 두 페이지의 수식·메모·표면 경계를 비교한다. 브라우저 검사를 통과한 wwwroot를 Pages 아티팩트로 배포하고, Windows 인수 검사 결과도 같은 버전으로 기록한다. 저장소 경로 아래에서 _framework 자산까지 로드되는지, 편집·열기·저장 중 데이터 요청이 없는지 확인한다. |
-| 후속 계산 | 부정/정적분, 라플라스·푸리에 변환 | 스크래치패드 완료 후 공통 엔진에서 구현한다. 알려진 원시함수가 있는 정적분은 해석/수치 선택을 제공한다. 두 UI의 노출·검사를 같은 기능 작업에서 추적한다. |
+| 5 · 고급 계산 | 실수 방정식·최적화·ODE, 적분·미분, 데이터 그래프 및 행렬 | 두 호스트의 Insert, 편집·저장·재계산과 출력의 검사 사례는 0.3.0 사용자 매뉴얼과 진행표에서 확인한다. 라플라스·푸리에 변환은 후속 개발 대상이다. |
 
 공통 프로젝트가 바뀌면 [Windows 인수 검사](../.github/workflows/windows.yml)와 [웹 인수 검사](../.github/workflows/web.yml)가 모두 실행된다. 저장 형식을 확장할 때는 두 호스트에서 이전 버전 파일을 여는 예제를 함께 추가한다. 동작이 바뀌는 기능은 [진행표](../PROGRESS.md)에 호스트별 상태와 확인한 예제를 기록한다. 배포 버전은 검증한 동일 커밋으로 추적한다.
+
+## 0.3.0 공통 계약
+
+- 수식의 `call` 노드는 `Text`에 함수명, `Args`에 순서가 있는 부분식을 보관한다. `AdvancedEvaluation.Locals(call, childIndex)`가 식의 로컬 기호를 정의한다. 적분의 경계, solver 추정값과 ODE 초기 상태는 바깥 계산지의 값을 사용한다. `piecewise`는 처음으로 참인 조건의 식만 계산한다.
+- `Region.ShowSubstitution`, `ResultFormat` 및 `Digits`는 셀별 설정이다. 예전 문서를 읽을 때 기본값은 각각 false, General, 6이다. `Answer.Value`는 표시하기 전의 스칼라이고, 배열은 `MatrixValue(Rows,Columns,Cells)`에 행 우선으로 보관한다. 확정된 부정적분은 `Answer.Primitive`에 수식 트리를 넣어 양쪽 화면에서 수식으로 그린다.
+- `Region.Kind="DataPlot"`의 `Plot`에 Source, Table, X, Y, Z, Color, Minimum, Maximum, Samples, Style, Palette를 저장한다. 결과 X/Y 및 선택적인 Z/Color는 같은 길이의 배열이다. 축별 단위와 시점까지 인쇄에 반영한다. 행렬·계산 결과·그래프 점은 저장 파일을 열 때 다시 구한다.
