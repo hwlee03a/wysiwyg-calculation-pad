@@ -24,9 +24,25 @@ internal static class CalculusChecks
         Require(Substitution.Step(P("k^2"), current.Set("k", new(new Quantity(-2)))) == "(-2) ^ 2");
     }
 
+    private static void DoubleIntegrals()
+    {
+        Quantity Evaluate(string formula) =>
+            new Evaluator().Value(FormulaParser.ParseInteractive(formula), Scope.Empty);
+        Close(Evaluate("integral(integral(x+y,y,0,3),x,0,2)").Value, 15);
+        Close(Evaluate("integral(integral(x+y,y,0,x),x,0,1)").Value, 0.5);
+        Close(Evaluate("integral(integral(x+y,x,y,1),y,0,1)").Value, 0.5);
+        Close(Evaluate("integral(integral(x+y,y,0,x),x,1,0)").Value, -0.5);
+        Close(Evaluate("quad(quad(x+y,y,0,x),x,0,1)").Value, 0.5);
+        Close(Evaluate("quad(exactint(x+y,y,0,x),x,0,1)").Value, 0.5);
+        var area = Evaluate("integral(integral(1,y,0 m,3 m),x,0 m,2 m)");
+        Require(area.Dim == Dimension.LengthBase.Pow(2));
+        Close(area.Value, 6);
+    }
+
     public static void Run()
     {
         SubstitutionCases();
+        DoubleIntegrals();
         var empty = Scope.Empty;
         Quantity Integral(string f, double a, double b, string method = "Analytic") =>
             WorksheetCalculus.Integrate(P(f), "x", new(a), new(b), empty, method, default);
