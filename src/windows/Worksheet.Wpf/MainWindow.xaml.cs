@@ -144,8 +144,8 @@ public partial class MainWindow : Window
             foreach (var row in snapshot.Regions)
             {
                 var live = draft == null && snapshot != sheet ? sheet.Regions.FirstOrDefault(r => r.Id == row.Id) : null;
-                if (live != null && live.Unit != row.Unit && answers.TryGetValue(row.Id, out var a) && a.Value is { } q)
-                    answers[row.Id] = Calculation.Display(q, live.Unit);
+                if (live != null && (live.Unit != row.Unit || live.ImportDisplay != row.ImportDisplay) && answers.TryGetValue(row.Id, out var a) && a.Value is { } q)
+                    answers[row.Id] = Calculation.Display(q, live);
             }
             int errors = result.Values.Count(a => a.Failed);
             Status.Text = errors == 0 ? "Ready" : $"{errors} region(s) need attention.";
@@ -446,8 +446,10 @@ public partial class MainWindow : Window
         var fields = Fields("Result unit", [("Unit", r.Unit)], true);
         if (fields != null)
         {
-            if (answers.GetValueOrDefault(r.Id)?.Value is { } q) answers[r.Id] = Calculation.Display(q, fields[0]);
-            Change(sheet.Replace(r with { Unit = fields[0] }), false);
+            var updated = r.WithUnit(fields[0]);
+            if (r == updated) return;
+            if (answers.GetValueOrDefault(r.Id)?.Value is { } q) answers[r.Id] = Calculation.Display(q, updated);
+            Change(sheet.Replace(updated), false);
         }
     }
     private void SetMode(string mode)

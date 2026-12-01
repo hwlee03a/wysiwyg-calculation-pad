@@ -13,10 +13,12 @@ public partial class App
     private Task ChangeResultUnit(Guid id, string text)
     {
         var region = sheet.Regions.FirstOrDefault(r => r.Id == id);
-        if (region == null || region.Unit == text) return Task.CompletedTask;
-        var next = sheet.Replace(region with { Unit = text });
+        if (region == null) return Task.CompletedTask;
+        var updated = region.WithUnit(text);
+        if (region == updated) return Task.CompletedTask;
+        var next = sheet.Replace(updated);
         if (answers.GetValueOrDefault(id)?.Value is not { } value) return Change(next);
-        answers[id] = Calculation.Display(value, text);
+        answers[id] = Calculation.Display(value, updated);
         return Change(next, calculate: false);
     }
 }

@@ -71,3 +71,5 @@ summary { cursor: pointer; font-size:.87rem; }
 .worksheet-files input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 .worksheet-files label:has(+input:focus-visible) { outline:2px solid #167c67; }
 .worksheet-files [role=status]:empty { display:none; }
+
+.import-unit-warning { max-width: 36rem; color: #794711; font: .85rem/1.4 system-ui, sans-serif; overflow-wrap: anywhere; white-space: pre-wrap; }

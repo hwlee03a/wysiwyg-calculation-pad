@@ -68,7 +68,7 @@ public static partial class WorkerEngine
                 ? new WorkerValue(q.Value, Catalog.Powers(q.Dim), q.Absolute, q.InformationPower, q.Preferred)
                 : null;
             var mesh = answer.Mesh;
-            return new WorkerRow(item.Key, answer.Display, answer.Failed, value,
+            return new WorkerRow(item.Key, answer.Display, answer.Failed, answer.Warning, value,
                 mesh is null ? null : new WorkerMesh(mesh.Vertices, mesh.TriangleIndices));
         }).ToArray();
         return JsonSerializer.Serialize(rows, WorkerJson.Default.WorkerRowArray);
@@ -81,11 +81,11 @@ public sealed record WorkerValue(double Value, int[] Powers, bool Absolute, int 
         Powers[4], Powers[5], Powers[6]), Absolute, InformationPower, Preferred);
 }
 
-internal sealed record WorkerRow(Guid Id, string Display, bool Failed, WorkerValue? Value, WorkerMesh? Mesh);
+internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, WorkerMesh? Mesh);
 internal sealed record WorkerMesh(IReadOnlyList<SurfacePoint> Vertices, IReadOnlyList<int> Indices);
 
 // Blazor's optimized byte-array interop carries the typed mesh buffers into the UI runtime.
-public sealed record WorkerResult(Guid Id, string Display, bool Failed, WorkerValue? Value, byte[]? Vertices, byte[]? Indices)
+public sealed record WorkerResult(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, byte[]? Vertices, byte[]? Indices)
 {
     public Answer ToAnswer()
     {
@@ -98,7 +98,7 @@ public sealed record WorkerResult(Guid Id, string Display, bool Failed, WorkerVa
                 vertices.Add(new(coords[i], coords[i + 1], coords[i + 2]));
             mesh = new(vertices, [.. MemoryMarshal.Cast<byte, int>(Indices)]);
         }
-        return new(Display, Failed, Value?.ToQuantity(), mesh);
+        return new(Display, Failed, Value?.ToQuantity(), mesh, Warning: Warning);
     }
 }
 

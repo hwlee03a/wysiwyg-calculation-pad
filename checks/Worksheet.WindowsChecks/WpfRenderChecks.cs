@@ -1,8 +1,10 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Worksheet.Core;
 using Worksheet.Wpf;
 
@@ -33,6 +35,7 @@ internal static class WpfRenderChecks
         CheckNames();
         CheckFractionsAndFences();
         CheckBitRegion();
+        CheckImportedDisplay();
         Console.WriteLine("PASS  WPF bound names and script hit targets, fraction and fence metrics, persistent bit-operation chrome");
     }
 
@@ -108,6 +111,88 @@ internal static class WpfRenderChecks
             Require(op switch { "/" => Math.Abs(delta) < .1, "skew" => delta > 2, _ => delta < -2 },
                 "Operand placement did not match " + op);
         }
+    }
+
+    private static void CheckImportedDisplay()
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "Fixtures", "grouped-units.sm");
+        var imported = SheetFile.Read(source);
+        var distance = imported.Regions.Single(r => r.Kind == "Math" && r.Formula.Op == ":=" && r.Formula.A.Text == "distance");
+        var fallback = imported.Regions.Single(r => r.ImportDisplay?.UnitWarning != null);
+        var firstAnswers = Calculation.Run(imported);
+        Require(!Visuals<TextBlock>(Layout(RegionContent.Build(distance, firstAnswers[distance.Id], sheet: imported)))
+            .Any(t => t.Text.Trim() == "="), "A definition acquired an unrequested result.");
+        var automatic = distance.WithUnit("");
+        Require(Visuals<TextBlock>(Layout(RegionContent.Build(automatic, firstAnswers[distance.Id]))).Any(t => t.Text == "24 m"),
+            "Explicitly selecting automatic units did not expose the value.");
+        var corrected = fallback.WithUnit("km/h");
+        var correctedAnswer = Calculation.Display(firstAnswers[fallback.Id].Value!.Value, corrected);
+        var correctedText = Visuals<TextBlock>(Layout(RegionContent.Build(corrected, correctedAnswer))).Select(t => t.Text).ToArray();
+        Require(correctedText.Any(t => t.StartsWith("21.6 ", StringComparison.Ordinal)) &&
+            correctedText.All(t => !t.Contains("unlistedUnit")), "Changing the unit did not replace the import warning.");
+
+        var incompatible = distance with
+        {
+            Unit = "°C",
+            ImportDisplay = distance.ImportDisplay! with { RequestedUnit = "°C", UnitExpression = new Expr("unit", "°C") }
+        };
+        var fallbackAnswer = Calculation.Display(firstAnswers[distance.Id].Value!.Value, incompatible);
+        var runtimeText = Visuals<TextBlock>(Layout(RegionContent.Build(incompatible, fallbackAnswer))).Select(t => t.Text).ToArray();
+        Require(runtimeText.Contains("24 m") && runtimeText.Any(t => t.StartsWith("Requested unit “°C”")),
+            "An incompatible imported display unit hid the fallback value or diagnostic.");
+
+        // Start with a native copy so File > Save uses a known local path.
+        string file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.wmws");
+        try
+        {
+            SheetFile.Save(imported, file);
+            var window = new MainWindow();
+            window.Show();
+            window.OpenPath(file);
+            var paper = (Canvas)window.FindName("Paper");
+            void WaitForText(string prefix)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                while (!Visuals<TextBlock>(paper).Any(t => t.Text.StartsWith(prefix, StringComparison.Ordinal)))
+                {
+                    if (watch.Elapsed.TotalSeconds > 15) throw new InvalidOperationException("Missing WPF result: " + prefix);
+                    window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Thread.Sleep(10);
+                }
+            }
+            WaitForText("21.6 ");
+            WaitForText("6 m/s");
+            WaitForText("Requested unit “unlistedUnit”");
+            var number = Visuals<TextBlock>(paper).Single(t => t.Text == "24");
+            ((Border)number.Parent).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+            window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), Environment.TickCount, Key.F2)
+                { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            var box = paper.Children.OfType<TextBox>().Single();
+            box.Text = "48";
+            box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), Environment.TickCount, Key.Enter)
+                { RoutedEvent = Keyboard.KeyDownEvent });
+            WaitForText("43.2 ");
+            WaitForText("12 m/s");
+
+            var menu = ((Menu)window.FindName("Menus")).Items.OfType<MenuItem>().Single(m => Equals(m.Header, "_File"));
+            menu.Items.OfType<MenuItem>().Single(m => Equals(m.Header, "Save")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            window.OpenPath(file);
+            WaitForText("43.2 ");
+            window.Close();
+
+            var reopened = SheetFile.Read(file);
+            var doc = SheetPrint.Pages(reopened, Calculation.Run(reopened), 794, 1123);
+            Require(doc.Pages.Count == 1, "Imported worksheet unexpectedly split across pages.");
+            var printed = Visuals<TextBlock>(Layout(doc.Pages[0].Child)).Select(t => t.Text).ToArray();
+            var displayed = printed.Single(t => t.StartsWith("43.2 ", StringComparison.Ordinal));
+            Require(displayed.Contains("km") && displayed.Contains("rad") && displayed.Contains("h") && !displayed.Contains("//")
+                && printed.Contains("12 m/s") && printed.Any(t => t.StartsWith("Requested unit “unlistedUnit”"))
+                && printed.All(t => t != "99999" && t != "43210") && !printed.Contains("48 m"),
+                "Printed imported result, warning, or result visibility differs from the worksheet.");
+        }
+        finally { File.Delete(file); }
+        Console.WriteLine("PASS  WPF grouped SMath units, hidden definition, warning, live edit, native round trip and print");
     }
 
     private static void CheckBitRegion()

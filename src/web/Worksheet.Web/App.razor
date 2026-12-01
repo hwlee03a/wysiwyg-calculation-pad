@@ -51,7 +51,7 @@
                             <div class="math-region-body">
                                 <div class="math-line">
                                     <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
-                                    @if (answer is { Display.Length: > 0 })
+                                    @if (answer is { Display.Length: > 0 } && item.ShouldShowResult(answer))
                                     {
                                         <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span>
                                         @if (answer.Value is not null)
@@ -62,6 +62,10 @@
                                         else { <output class="@(answer.Failed ? "error" : "")">@answer.Display</output> }
                                     }
                                 </div>
+                                @if (item.ImportDisplay is { } imported && (imported.UnitWarning ?? answer?.Warning) is { Length: > 0 } warning)
+                                {
+                                    <div class="import-unit-warning">Requested unit “@imported.RequestedUnit”. @warning</div>
+                                }
                                 @if (item.Text.Length > 0) { <div class="note-content">@item.Text</div> }
                             </div>
                         }

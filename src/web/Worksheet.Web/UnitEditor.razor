@@ -87,7 +87,7 @@
         }
         if (choices.Length == 0)
         {
-            if (!Inline || key != "Enter") return false;
+            if (key != "Enter") return false;
             _ = ValueChanged.InvokeAsync(text.Trim());
             return true;
         }

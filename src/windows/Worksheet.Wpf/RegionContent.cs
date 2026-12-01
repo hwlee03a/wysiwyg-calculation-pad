@@ -39,7 +39,7 @@ internal static class RegionContent
         var formula = MathView.Render(r.Formula, select, path,
             sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript);
         var row = MathView.Row(formula);
-        if (answer != null && answer.Display.Length != 0)
+        if (answer is { Display.Length: > 0 } && r.ShouldShowResult(answer))
         {
             row.Children.Add(MathView.Label(r.Mode == "Numeric" ? "  =  " : "  →  "));
             var value = Text(answer.Display, answer.Failed);
@@ -51,19 +51,28 @@ internal static class RegionContent
             }
             row.Children.Add(value);
         }
-        if (r.Formula.HasBitOperation)
-        {
-            var panel = new StackPanel();
+        bool bit = r.Formula.HasBitOperation;
+        var warning = r.ImportDisplay?.UnitWarning ?? answer?.Warning;
+        if (!bit && string.IsNullOrEmpty(warning) && r.Text.Length == 0) return row;
+
+        var panel = new StackPanel();
+        if (bit)
             panel.Children.Add(new TextBlock { Text = "BIT_OPERATION", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brushes.SaddleBrown });
-            panel.Children.Add(row);
-            if (r.Text.Length != 0) panel.Children.Add(Text(r.Text));
-            return new Border
-            {
-                BorderBrush = Brushes.DarkGoldenrod, BorderThickness = new Thickness(1),
-                Background = Brushes.LightYellow, Padding = new Thickness(4, 2, 4, 2), Child = panel
-            };
+        panel.Children.Add(row);
+        if (!string.IsNullOrEmpty(warning))
+        {
+            var notice = Text($"Requested unit “{r.ImportDisplay?.RequestedUnit}”. {warning}");
+            notice.FontSize = 13;
+            notice.Foreground = Brushes.SaddleBrown;
+            notice.MaxWidth = 576;
+            panel.Children.Add(notice);
         }
-        if (r.Text.Length == 0) return row;
-        var annotated = new StackPanel(); annotated.Children.Add(row); annotated.Children.Add(Text(r.Text)); return annotated;
+        if (r.Text.Length != 0) panel.Children.Add(Text(r.Text));
+        if (!bit) return panel;
+        return new Border
+        {
+            BorderBrush = Brushes.DarkGoldenrod, BorderThickness = new Thickness(1),
+            Background = Brushes.LightYellow, Padding = new Thickness(4, 2, 4, 2), Child = panel
+        };
     }
 }

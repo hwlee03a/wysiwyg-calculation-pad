@@ -2,9 +2,9 @@ name: Browser worksheet and GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
+    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'checks/fixtures/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
   pull_request:
-    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
+    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'checks/fixtures/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
   workflow_dispatch:
 concurrency:
   group: worksheet-web-${{ github.ref }}
