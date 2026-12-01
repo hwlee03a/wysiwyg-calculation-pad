@@ -31,14 +31,14 @@ public sealed record Expr(string Op, string Text, params Expr[] Args)
 public sealed class FormulaParser
 {
     private static readonly Regex Lex = new(@"\G\s*(?:(?<n>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|(?<id>[@$]?[\p{L}_°Ω%µ][\p{L}\p{Nd}_°₀-₉.ₜₕ]*)|(?<op>:=|//|[+\-*/^(){},=?]))", RegexOptions.CultureInvariant);
-    private readonly List<(string Kind,string Value)> tokens = [];
+    private readonly List<(string Kind, string Value)> tokens = [];
     private int pos, depth;
     private string Current => pos < tokens.Count ? tokens[pos].Value : "";
     private FormulaParser(string source)
     {
-        if (source.Length>16384) throw new MathError("Expression exceeds the input size limit.");
-        source = source.Trim().Replace('−','-').Replace('×','*').Replace('·','*')
-            .Replace("⁻¹","^(-1)").Replace("²","^2").Replace("³","^3").Replace("⁴","^4");
+        if (source.Length > 16384) throw new MathError("Expression exceeds the input size limit.");
+        source = source.Trim().Replace('−', '-').Replace('×', '*').Replace('·', '*')
+            .Replace("⁻¹", "^(-1)").Replace("²", "^2").Replace("³", "^3").Replace("⁴", "^4");
         for (int i = 0; i < source.Length;)
         {
             var m = Lex.Match(source, i);
@@ -72,7 +72,7 @@ public sealed class FormulaParser
     {
         if (++depth > 64) throw new MathError("Expression nesting exceeds 64 levels.");
         Expr left;
-        if (Take("-")) left = new("neg","",Read(30));
+        if (Take("-")) left = new("neg", "", Read(30));
         else if (Take("+")) left = Read(30);
         else if (Current is "(" or "{")
         {
@@ -81,13 +81,13 @@ public sealed class FormulaParser
             left = new(round ? "round" : "brace", "", Read(0));
             Need(round ? ")" : "}");
         }
-        else if (Take("?")) left = new("hole","?");
+        else if (Take("?")) left = new("hole", "?");
         else if (pos < tokens.Count && tokens[pos].Kind == "n") left = Expr.Num(tokens[pos++].Value);
         else if (pos < tokens.Count && tokens[pos].Kind == "id")
         {
             var name = tokens[pos++].Value;
             var kind = name[0] switch { '@' => "unit", '$' => "variable", _ => "name" };
-            name = name.TrimStart('@','$');
+            name = name.TrimStart('@', '$');
             if (kind != "unit" && Take("("))
             {
                 var args = new List<Expr>();
