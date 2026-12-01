@@ -10,4 +10,5 @@
   <ItemGroup>
     <ProjectReference Include="../Worksheet.Core/Worksheet.Core.csproj" />
   </ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="Worksheet.WindowsChecks" /></ItemGroup>
 </Project>

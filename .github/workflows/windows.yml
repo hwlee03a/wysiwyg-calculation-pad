@@ -1,0 +1,35 @@
+name: Windows worksheet acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'checks/**', '*.sln', 'global.json', 'NuGet.Config', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  worksheet:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore from installed SDK packs
+        run: dotnet restore WisywigMath.sln --packages "$env:RUNNER_TEMP/empty-cache"
+      - name: Build
+        run: dotnet build WisywigMath.sln -c Release --no-restore -warnaserror
+      - name: Exercise worksheet engine
+        run: dotnet run --project checks/Worksheet.Checks -c Release --no-build
+      - name: Exercise Windows editor and printer layout
+        run: dotnet run --project checks/Worksheet.WindowsChecks -c Release --no-build -- worksheet.xps
+      - name: Package Windows application
+        run: dotnet publish src/Worksheet.Wpf -c Release --no-restore -o dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Calculation-Pad-Windows
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Print-acceptance
+          path: worksheet.xps

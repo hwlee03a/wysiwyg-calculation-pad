@@ -13,6 +13,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{36CBE0
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worksheet.Checks", "checks\Worksheet.Checks\Worksheet.Checks.csproj", "{8823E5F5-2126-44CC-B323-B0457B8C7A9F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Worksheet.WindowsChecks", "checks\Worksheet.WindowsChecks\Worksheet.WindowsChecks.csproj", "{95569A32-3210-47EA-AC61-BD7B6B427BEC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,6 +61,18 @@ Global
 		{8823E5F5-2126-44CC-B323-B0457B8C7A9F}.Release|x64.Build.0 = Release|Any CPU
 		{8823E5F5-2126-44CC-B323-B0457B8C7A9F}.Release|x86.ActiveCfg = Release|Any CPU
 		{8823E5F5-2126-44CC-B323-B0457B8C7A9F}.Release|x86.Build.0 = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|x64.Build.0 = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Debug|x86.Build.0 = Debug|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|x64.ActiveCfg = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|x64.Build.0 = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|x86.ActiveCfg = Release|Any CPU
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -67,5 +81,6 @@ Global
 		{FBACE6F8-C816-43EF-806B-A89203B1FF38} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{1783C641-4E64-49FC-BDFC-ABD2A9CF6847} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{8823E5F5-2126-44CC-B323-B0457B8C7A9F} = {36CBE016-26E7-D9D2-6ED5-AE44737356E1}
+		{95569A32-3210-47EA-AC61-BD7B6B427BEC} = {36CBE016-26E7-D9D2-6ED5-AE44737356E1}
 	EndGlobalSection
 EndGlobal
