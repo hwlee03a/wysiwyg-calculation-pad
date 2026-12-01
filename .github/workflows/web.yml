@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +23,7 @@ jobs:
         run: dotnet publish src/web/Worksheet.Web -c Release --no-restore -warnaserror -o "$RUNNER_TEMP/web"
       - name: Install browser test tools
         run: |
-          python -m pip install playwright==1.56.0
-          python -m playwright install --with-deps chromium
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps --only-shell chromium
       - name: Test the published site with the network disconnected after startup
         run: python checks/web/browser_check.py "$RUNNER_TEMP/web/wwwroot"
