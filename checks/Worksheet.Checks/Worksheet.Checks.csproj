@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../fixtures/grouped-units.sm" Link="Fixtures/grouped-units.sm" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/shared/Worksheet.Core/Worksheet.Core.csproj" />
   </ItemGroup>
 </Project>

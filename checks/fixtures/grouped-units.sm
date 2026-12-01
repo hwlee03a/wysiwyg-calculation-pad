@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<worksheet xmlns="http://smath.info/schemas/worksheet/1.0">
+  <regions type="content">
+    <region left="24" top="24"><text lang="eng"><content><p>Conveyor test</p></content></text></region>
+    <region left="24" top="68"><math><input>
+      <e type="operand">distance</e><e type="operand">24</e><e type="operand" style="unit">m</e>
+      <e type="operator" args="2">*</e><e type="operator" args="2">:</e>
+    </input></math></region>
+    <region left="24" top="120"><math><input>
+      <e type="operand">pace</e><e type="operand">distance</e><e type="operand">2</e>
+      <e type="operand" style="unit">s</e><e type="operator" args="2">*</e>
+      <e type="operand">2</e><e type="operator" args="2">*</e><e type="bracket">(</e>
+      <e type="operator" args="2">/</e><e type="operator" args="2">:</e>
+    </input><contract>
+      <e type="operand" style="unit">km</e><e type="operand" style="unit">h</e>
+      <e type="operand" style="unit">rad</e><e type="operator" args="2">/</e>
+      <e type="bracket">(</e><e type="operator" args="2">/</e>
+    </contract><result action="numeric"><e type="operand">99999</e></result></math></region>
+    <region left="24" top="184"><math><input><e type="operand">pace</e></input>
+      <contract><e type="operand" style="unit">unlistedUnit</e></contract>
+    </math></region>
+    <region left="24" top="244"><math><input><e type="operand">missingInput</e></input>
+      <result action="numeric"><e type="operand">43210</e></result>
+    </math></region>
+    <region left="24" top="304"><customPlugin /></region>
+  </regions>
+</worksheet>

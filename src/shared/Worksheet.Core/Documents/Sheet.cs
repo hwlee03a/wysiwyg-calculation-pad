@@ -6,6 +6,20 @@ namespace Worksheet.Core;
 public record CameraState(double Yaw = -45, double Pitch = 30, double Width = 3.8, double PanX = 0, double PanY = 0);
 public record SurfaceSettings(string XMin = "-1", string XMax = "1", string YMin = "-1", string YMax = "1",
     string XUnit = "1", string YUnit = "1", string ZUnit = "1", int Samples = 65, string XDisplay = "", string YDisplay = "", string ZDisplay = "");
+public sealed record SMathDisplay
+{
+    // null means no <result>; an empty string preserves a present result without an action.
+    public string? ResultAction { get; init; }
+    public int? Precision { get; init; }
+    public int? ExponentialThreshold { get; init; }
+    public bool TrailingZeros { get; init; }
+    public bool SignificantDigits { get; init; }
+    public Expr? UnitExpression { get; init; }
+    public string? RequestedUnit { get; init; }
+    public string? UnitWarning { get; init; }
+    public bool ShowResult { get; init; }
+}
+
 public sealed record Region
 {
     public Guid Id { get; init; } = Guid.NewGuid();
@@ -20,6 +34,22 @@ public sealed record Region
     public string Mode { get; init; } = "Numeric";
     public string Variable { get; init; } = "x";
     public string? ImportedXml { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SMathDisplay? ImportDisplay { get; init; }
+
+    public bool ShouldShowResult(Answer answer) =>
+        answer.Failed || Formula.Op != ":=" || ImportDisplay == null || ImportDisplay.ShowResult ||
+        ImportDisplay.ResultAction != null || ImportDisplay.RequestedUnit != null || Unit.Length != 0;
+
+    public Region WithUnit(string unit) => this with
+    {
+        Unit = unit,
+        ImportDisplay = ImportDisplay is null ? null : ImportDisplay with
+        {
+            ShowResult = true, RequestedUnit = null, UnitWarning = null, UnitExpression = null
+        }
+    };
+
     public SurfaceSettings Surface { get; init; } = new();
     public CameraState Camera { get; init; } = new();
 }
@@ -111,10 +141,16 @@ public static class SheetFile
                 foreach(var (source,target) in new[]{(s.XUnit,s.XDisplay),(s.YUnit,s.YDisplay),(s.ZUnit,s.ZDisplay)})
                     if(target.Length>0) UnitDisplay.AxisValue(0,source,target);
             }
-            Check(r.Formula, 0);
+            if (r.ImportDisplay is { } display)
+            {
+                if (display.Precision is < 0 or > 15 || display.ExponentialThreshold is < 0 or > 308)
+                    throw new InvalidDataException("Invalid SMath result format.");
+                if (display.UnitExpression is { } unitExpression) ValidateExpression(unitExpression);
+            }
+            ValidateExpression(r.Formula);
         }
     }
-    private static void Check(Expr e, int depth)
+    internal static void ValidateExpression(Expr e, int depth = 0)
     {
         if (depth > 80 || e == null || e.Args == null || e.Text == null) throw new InvalidDataException("Invalid expression tree.");
         int arity = e.Op switch
@@ -128,7 +164,7 @@ public static class SheetFile
         if (arity != e.Args.Length) throw new InvalidDataException("Unknown expression or missing operand.");
         if (e.Op == "unit") Catalog.Get(e.Text);
         if (e.Op == "number" && !double.TryParse(e.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)) throw new InvalidDataException("Invalid numeric literal.");
-        foreach (var a in e.Args) Check(a, depth + 1);
+        foreach (var a in e.Args) ValidateExpression(a, depth + 1);
     }
     public static void Save(Sheet sheet, string path)
     {

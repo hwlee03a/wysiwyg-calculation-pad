@@ -3,7 +3,8 @@ using System.Globalization;
 
 namespace Worksheet.Core;
 
-public record Answer(string Display = "", bool Failed = false, Quantity? Value = null, SurfaceMesh? Mesh = null);
+public record Answer(string Display = "", bool Failed = false, Quantity? Value = null, SurfaceMesh? Mesh = null,
+    string? Warning = null);
 public static class Calculation
 {
     public static Dictionary<Guid, Answer> Run(Sheet sheet, CancellationToken token = default)
@@ -38,13 +39,13 @@ public static class Calculation
                     var value = evaluator.Value(n.B, scope);
                     scope = scope.Set(defining, new(value));
                     defining = null; // A display error must not invalidate the binding.
-                    output[r.Id] = Display(value, r.Unit);
+                    output[r.Id] = Display(value, r);
                 }
                 else if (r.Mode != "Numeric") output[r.Id] = new(Symbolics.Run(n, r.Mode, r.Variable, scope, token));
                 else
                 {
                     var value = evaluator.Value(n, scope);
-                    output[r.Id] = Display(value, r.Unit);
+                    output[r.Id] = Display(value, r);
                 }
             }
             catch (Exception ex) when (ex is MathError or OverflowException or ArgumentException or FormatException)
@@ -56,9 +57,15 @@ public static class Calculation
         }
         return output;
     }
-    public static Answer Display(Quantity value, string unit)
+    public static Answer Display(Quantity value, Region region)
     {
-        try { return new(UnitDisplay.Format(value, unit), Value: value); }
+        var answer = Display(value, region.Unit, region.ImportDisplay);
+        if (!answer.Failed || region.ImportDisplay?.UnitExpression == null) return answer;
+        return Display(value, "", region.ImportDisplay) with { Warning = answer.Display };
+    }
+    public static Answer Display(Quantity value, string unit, SMathDisplay? style = null)
+    {
+        try { return new(UnitDisplay.Format(value, unit, style), Value: value); }
         catch (Exception e) when (e is MathError or OverflowException) { return new(e.Message, true, value); }
     }
     private static SurfaceMesh Sample(Region r, Scope scope, CancellationToken token)

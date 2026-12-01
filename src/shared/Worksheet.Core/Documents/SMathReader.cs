@@ -62,9 +62,11 @@ public static class SMathReader
     {
         using var reader = XmlReader.Create(stream, new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Limit });
         var root = XDocument.Load(reader).Root;
+        var settings = root == null ? null : Child(root, "settings");
+        var format = ReadFormat(settings == null ? null : Child(settings, "calculation"), null);
         if (root?.Name.LocalName == "worksheet") root = root.Elements().FirstOrDefault(e => e.Name.LocalName == "regions" && ((string?)e.Attribute("type") is null or "content"));
         if (root?.Name.LocalName != "regions") throw new InvalidDataException("Unrecognized SMath worksheet.");
-        var regions = root.Elements().Where(e => e.Name.LocalName == "region").Select(ConvertRegion).ToArray();
+        var regions = root.Elements().Where(e => e.Name.LocalName == "region").Select(e => ConvertRegion(e, format)).ToArray();
         var sheet = Sheet.Blank() with { Regions = regions };
         SheetFile.Validate(sheet);
         return sheet;
@@ -72,8 +74,39 @@ public static class SMathReader
     private static XElement? Child(XElement e, string tag) => e.Elements().FirstOrDefault(x => x.Name.LocalName == tag);
     private static XElement? English(XElement e, string tag) => e.Elements().Where(x => x.Name.LocalName == tag)
         .OrderByDescending(x => (string?)x.Attribute("lang") == "eng").FirstOrDefault();
-    private static string Paragraphs(XElement? e) => e == null ? "" : string.Join("\n", e.Elements().Select(p => p.Value));
-    private static Region ConvertRegion(XElement e)
+    private static string Paragraphs(XElement? e)
+    {
+        if (e == null) return "";
+        var content = Child(e, "content") ?? e;
+        if (!content.HasElements) return content.Value;
+        return string.Join("\n", content.Elements().Select(paragraph =>
+            string.Concat(paragraph.DescendantNodes().Select(n => n switch
+            {
+                XText text => text.Value,
+                XElement lineBreak when lineBreak.Name.LocalName == "br" => "\n",
+                _ => ""
+            }))));
+    }
+    private static SMathDisplay ReadFormat(XElement? settings, XElement? math, SMathDisplay? defaults = null)
+    {
+        string? Setting(string local, string global) =>
+            (string?)math?.Attribute(local) ?? (settings == null ? null : Child(settings, global)?.Value);
+        int? Number(string local, string global, int max, int? fallback) =>
+            int.TryParse(Setting(local, global), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) &&
+            value >= 0 && value <= max ? value : fallback;
+        bool Flag(string name, bool fallback) =>
+            bool.TryParse(Setting(name, name), out bool value) ? value : fallback;
+        return new()
+        {
+            Precision = Number("decimalPlaces", "precision", 15, defaults?.Precision),
+            ExponentialThreshold = Number("exponentialThreshold", "exponentialThreshold", 308, defaults?.ExponentialThreshold),
+            SignificantDigits = Flag("significantDigitsMode", defaults?.SignificantDigits ?? false),
+            TrailingZeros = Flag("trailingZeros", defaults?.TrailingZeros ?? false),
+            ResultAction = math != null && Child(math, "result") is { } result ? (string?)result.Attribute("action") ?? "" : null
+        };
+    }
+
+    private static Region ConvertRegion(XElement e, SMathDisplay defaults)
     {
         double Coordinate(string name) => double.Parse((string?)e.Attribute(name) ?? "0", CultureInfo.InvariantCulture);
         var r = new Region { X = Coordinate("left"), Y = Coordinate("top"), Width = Coordinate("width"), Height = Coordinate("height"), ImportedXml = e.ToString(SaveOptions.DisableFormatting) };
@@ -82,28 +115,61 @@ public static class SMathReader
             return r with { Kind = "Picture", Text = raw.Value };
         if (Child(e, "math") is { } math && Child(math, "input") is { } input)
         {
+            var display = ReadFormat(null, math, defaults);
             try
             {
-                var formula = Postfix(input);
-                string unit = "";
-                if ((Child(math, "contract") ?? Child(math, "unit")) is { } u && u.HasElements)
-                {
-                    var requested = Postfix(u);
-                    unit = requested.Source().Replace("**", "^").Replace("@", "").Replace("$", "");
-                    UnitDisplay.Resolve(unit);
-                }
-                return r with { Formula = formula, Unit = unit, Text = Paragraphs(English(math, "description")) };
+                r = r with { Formula = Postfix(input), Text = Paragraphs(English(math, "description")), ImportDisplay = display };
             }
-            catch (MathError ex)
+            catch (Exception ex) when (ex is MathError or InvalidDataException)
             {
-                // A failed imported definition shadows any earlier value with the same name.
-                var tokens = input.Elements().ToArray();
-                var lhs = tokens.Length > 1 && tokens[^1].Value == ":" ? Expr.Bin(":=", Expr.Name(tokens[0].Value), new("hole", "?")) : r.Formula;
-                return r with { Kind = "Unsupported", Text = ex.Message, Formula = lhs };
+                // Retain the name of a failed definition so its dependents receive the same diagnostic.
+                return r with
+                {
+                    Kind = "Unsupported", Text = ex.Message, Formula = FailedDefinition(input, r.Formula),
+                    ImportDisplay = display
+                };
+            }
+
+            var contract = Child(math, "contract") ?? Child(math, "unit");
+            if (contract == null || !contract.HasElements) return r;
+            string requestedText = string.Join(" ", contract.Elements().Select(token => token.Value));
+            try
+            {
+                var expression = Postfix(contract);
+                return r with
+                {
+                    Unit = UnitDisplay.FromExpression(expression),
+                    ImportDisplay = display with { UnitExpression = expression, RequestedUnit = requestedText }
+                };
+            }
+            catch (Exception ex) when (ex is MathError or InvalidDataException or OverflowException or ArgumentException or FormatException)
+            {
+                return r with
+                {
+                    ImportDisplay = display with
+                    {
+                        RequestedUnit = requestedText, UnitWarning = $"Could not use the requested unit: {ex.Message}"
+                    }
+                };
             }
         }
         return r with { Kind = "Unsupported", Text = $"Unsupported SMath region: {e.Elements().FirstOrDefault()?.Name.LocalName}." };
     }
+    private static Expr FailedDefinition(XElement input, Expr fallback)
+    {
+        var tokens = input.Elements().ToArray();
+        if (tokens.Length < 2 || (string?)tokens[^1].Attribute("type") != "operator" || tokens[^1].Value != ":" ||
+            (string?)tokens[0].Attribute("type") != "operand") return fallback;
+        // A function definition starts with its parameters followed by its function token.
+        int count = 0;
+        while (count < tokens.Length && (string?)tokens[count].Attribute("type") == "operand") count++;
+        var lhs = Expr.Name(tokens[0].Value);
+        if (count < tokens.Length && (string?)tokens[count].Attribute("type") == "function" &&
+            int.TryParse((string?)tokens[count].Attribute("args"), out int arity) && arity == count && arity <= 32)
+            lhs = new("call", tokens[count].Value, tokens.Take(count).Select(t => Expr.Name(t.Value)).ToArray());
+        return Expr.Bin(":=", lhs, new("hole", "?"));
+    }
+
     private static Expr Postfix(XElement container)
     {
         var stack = new Stack<Expr>();
@@ -120,17 +186,25 @@ public static class SMathReader
                 else stack.Push(val is "π" or "pi" or "e" ? new("unit", Catalog.Get(val).Id) : new("variable", val));
                 continue;
             }
-            if (!int.TryParse((string?)token.Attribute("args"), out var count) || count < 1 || count > 32 || count > stack.Count)
+            string? declared = (string?)token.Attribute("args");
+            int count;
+            if (type == "bracket" && val == "(" && declared == null) count = 1;
+            else if (!int.TryParse(declared, NumberStyles.Integer, CultureInfo.InvariantCulture, out count))
+                throw new MathError("Invalid SMath operand count.");
+            if (count < 1 || count > 32 || count > stack.Count || (type == "bracket" && count != 1))
                 throw new MathError("Invalid SMath operand count.");
             var args = new Expr[count];
             for (int i = count - 1; i >= 0; i--) args[i] = stack.Pop();
             if (type == "function") stack.Push(new("call", val, args));
-            else if (type == "bracket" && count == 1) stack.Push(new("round", "", args));
+            else if (type == "bracket") stack.Push(new(val switch { "[" => "square", "{" => "brace", _ => "round" }, "", args));
             else if (type == "operator" && val == "-" && count == 1) stack.Push(new("neg", "", args));
             else if (type == "operator" && count == 2 && val is "+" or "-" or "*" or "/" or "^" or ":")
                 stack.Push(Expr.Bin(val switch { ":" => ":=", "/" => "frac", _ => val }, args[0], args[1]));
             else throw new MathError($"Unsupported SMath operation '{val}'.");
         }
-        return stack.Count == 1 ? stack.Pop() : throw new MathError("Invalid SMath expression.");
+        if (stack.Count != 1) throw new MathError("Invalid SMath expression.");
+        var expression = stack.Pop();
+        SheetFile.ValidateExpression(expression);
+        return expression;
     }
 }

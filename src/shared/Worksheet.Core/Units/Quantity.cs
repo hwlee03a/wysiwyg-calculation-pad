@@ -52,7 +52,7 @@ public readonly record struct Quantity
     public static double Scalar(Quantity q) => q.Dim == default && q.InformationPower == 0 ? q.Value : throw new MathError("Expected a dimensionless argument.");
 }
 
-public static class UnitDisplay
+public static partial class UnitDisplay
 {
     public static Unit Resolve(string text)
     {
@@ -61,10 +61,10 @@ public static class UnitDisplay
         var expr = FormulaParser.Parse(text);
         Quantity Visit(Expr n)
         {
-            if (n.Op is "brace" or "round") return Visit(n.A);
+            if (n.Op is "brace" or "round" or "square") return Visit(n.A);
             if (n.Op == "number" && n.Text == "1") return new(1);
             if (n.Op == "^") return Visit(n.A).Power(new(Exponent(n.B)));
-            if (n.Op is "*" or "/" or "frac") return Visit(n.A).Product(Visit(n.B), n.Op != "*");
+            if (n.Op is "*" or "/" or "frac" or "skew") return Visit(n.A).Product(Visit(n.B), n.Op != "*");
             if (n.Op is "name" or "unit")
             {
                 var u = Catalog.Get(n.Text);
@@ -90,7 +90,7 @@ public static class UnitDisplay
             throw new MathError($"Axis units {source} and {target} are incompatible.");
         return (value*from.Scale + (from.Offset-to.Offset))/to.Scale;
     }
-    public static string Format(Quantity q, string requested)
+    public static string Format(Quantity q, string requested, SMathDisplay? style = null)
     {
         Unit u;
         if (string.IsNullOrWhiteSpace(requested))
@@ -115,19 +115,18 @@ public static class UnitDisplay
         var residual = q.Dim / u.Dim;
         double value = (q.Value - u.Offset) / u.Scale;
         if (!double.IsFinite(value)) throw new MathError("Value exceeds display range.");
-        string number = value.ToString("G6", CultureInfo.InvariantCulture);
-        double rounded=double.Parse(number,CultureInfo.InvariantCulture);
-        if(Math.Abs(value) is >=1e6 and <1e12 && Math.Truncate(value)==value)
-        {
-            number=value.ToString("#,0",CultureInfo.InvariantCulture).Replace(',',' ');
-            rounded=value;
-        }
-        if (residual == default)
-        {
-            if (Math.Abs(rounded-value)>Math.Abs(value)*2e-15) number = "≈ " + number;
-            return (number + " " + u.Symbol).Trim();
-        }
+        string number = ImportedNumber.HasSettings(style) ? ImportedNumber.Format(value, style!) :
+            DefaultNumber(value, residual == default);
+        if (residual == default) return (number + " " + u.Symbol).Trim();
         string symbol = Catalog.DimensionText(residual);
         return (symbol.StartsWith("1/") ? "(" + number + symbol[1..] + ")" : "(" + number + " " + symbol + ")") + " · " + u.Symbol;
+    }
+    private static string DefaultNumber(double value, bool markRounding)
+    {
+        if (Math.Abs(value) is >= 1e6 and < 1e12 && Math.Truncate(value) == value)
+            return value.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ');
+        string number = value.ToString("G6", CultureInfo.InvariantCulture);
+        double rounded = double.Parse(number, CultureInfo.InvariantCulture);
+        return markRounding && Math.Abs(rounded - value) > Math.Abs(value) * 2e-15 ? "≈ " + number : number;
     }
 }

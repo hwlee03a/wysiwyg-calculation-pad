@@ -55,6 +55,11 @@ var checks = new (string Name, Action Run)[]
     ("Shared insert commands retain operands and select editable slots", InteractiveMathChecks.Commands),
     ("Exact symbolic operations and domain preservation", WorksheetCases.Symbolic),
     ("Worksheet and camera round trip with recalculated surface", WorksheetCases.SurfaceAndFile),
+    ("Cross-host grouped-unit worksheet imports, reopens and recalculates", SMathImportChecks.SharedFixture),
+    ("SMath postfix groups in inputs and contracts enforce valid arities", SMathImportChecks.Brackets),
+    ("SMath contract warnings preserve quantities and broken definitions shadow earlier bindings", SMathImportChecks.FailedContractAndInput),
+    ("Valid SMath display units are retried when dependent dimensions change", SMathImportChecks.RetryDisplayUnit),
+    ("SMath result references and display settings survive native round trips and recalculate", SMathImportChecks.ReferencesAndDisplay),
     ("SMath XML, packed LZW and ZIP import, edits and unsupported regions", WorksheetCases.Import),
 };
 
