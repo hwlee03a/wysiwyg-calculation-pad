@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.2.5 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115851) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115806/artifacts/15491620640) · [Windows 실행·빌드 안내](README.md#run-on-windows)
+**0.2.6 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749/artifacts/15493606190) · [Windows 실행·빌드 안내](README.md#run-on-windows)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,8 +10,8 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 31 | SMath Area 가져오기·생성·접기/펼치기 | Release 빌드 · Windows 실행 검사 대기 | 오프라인 브라우저·원본 문서 검증 | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
-| 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115806) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115851) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
+| 31 | SMath Area 가져오기·생성·접기/펼치기 | [Windows 편집·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
+| 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
 | 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
 | 27 | SMath의 암묵적 단항 괄호와 결과 단위 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523) | 원본 재현 및 [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
 | 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
