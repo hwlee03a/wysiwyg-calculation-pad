@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Worksheet.Core;
 
 public record Answer(string Display = "", bool Failed = false, Quantity? Value = null, SurfaceMesh? Mesh = null,
-    string? Warning = null);
+    string? Warning = null, DataPlotData? Plot = null, MatrixValue? Matrix = null, Expr? Primitive = null);
 public static class Calculation
 {
     public static Dictionary<Guid, Answer> Run(Sheet sheet, CancellationToken token = default)
@@ -18,9 +18,9 @@ public static class Calculation
             string? defining = null;
             try
             {
-                var evaluator = new Evaluator(token);
                 if (r.Kind == "Unsupported") throw new MathError(r.Text);
                 if (r.Kind == "Surface") { output[r.Id] = new(Mesh: Sample(r, scope, token)); continue; }
+                if (r.Kind == "DataPlot") { output[r.Id] = new(Plot: DataPlots.Calculate(r, scope, token)); continue; }
                 if (r.Kind != "Math") continue;
                 if (n.Op == ":=")
                 {
@@ -36,17 +36,42 @@ public static class Calculation
                         output[r.Id] = new();
                         continue;
                     }
-                    var value = evaluator.Value(n.B, scope);
-                    scope = scope.Set(defining, new(value));
-                    defining = null; // A display error must not invalidate the binding.
-                    output[r.Id] = Display(value, r);
                 }
-                else if (r.Mode != "Numeric") output[r.Id] = new(Symbolics.Run(n, r.Mode, r.Variable, scope, token));
-                else
+                else if (r.Mode != "Numeric")
                 {
-                    var value = evaluator.Value(n, scope);
-                    output[r.Id] = Display(value, r);
+                    output[r.Id] = new(Symbolics.Run(n, r.Mode, r.Variable, scope, token));
+                    continue;
                 }
+                var expression = defining == null ? n : n.B;
+                if (expression.Op == "call" && expression.Text == "primitive" && !scope.Items.ContainsKey("primitive") && defining == null)
+                {
+                    var primitive = AdvancedEvaluation.Antiderivative(expression, scope, token);
+                    output[r.Id] = new(primitive.Source().Replace("$", "").Replace("@", "") + " + C", Primitive: primitive);
+                    continue;
+                }
+                if (!MatrixMath.TryEvaluate(expression, scope, token, out var matrix, out var scalar))
+                    scalar = new Evaluator(token).Value(expression, scope);
+                var previous = scope;
+                if (defining != null)
+                {
+                    var binding = matrix != null ? new Binding(Matrix: matrix) :
+                        new Binding(scalar, Substitution: Substitution.Definition(expression, scalar!.Value, r));
+                    scope = scope.Set(defining, binding);
+                    defining = null; // A display error must not invalidate the binding.
+                }
+                var answer = matrix != null ? new Answer(matrix.Format(r.Unit, r.ResultFormat, r.Digits), Matrix: matrix) : Display(scalar!.Value, r);
+                if (matrix != null && expression.Op == "call" && expression.Text == "minimize" && !previous.Items.ContainsKey("minimize"))
+                {
+                    var minimum = AdvancedEvaluation.ObjectiveAt(expression, matrix, previous, token);
+                    answer = answer with { Display = answer.Display + "\nMinimum value = " + UnitDisplay.Format(minimum, "", null, r.ResultFormat, r.Digits) };
+                }
+                if (!answer.Failed && r.ResultFormat == "General" && r.Digits == 6 && r.Unit.Length == 0 &&
+                    expression.Op == "call" && expression.Text == "exactint" &&
+                    WorksheetCalculus.ExactFraction(expression, previous, token) is { } fraction)
+                    answer = answer with { Display = fraction };
+                if (r.ShowSubstitution && !answer.Failed && Substitution.Step(expression, previous) is { } step)
+                    answer = answer with { Display = step + " = " + answer.Display };
+                output[r.Id] = answer;
             }
             catch (Exception ex) when (ex is MathError or OverflowException or ArgumentException or FormatException)
             {
@@ -59,13 +84,13 @@ public static class Calculation
     }
     public static Answer Display(Quantity value, Region region)
     {
-        var answer = Display(value, region.Unit, region.ImportDisplay);
+        var answer = Display(value, region.Unit, region.ImportDisplay, region.ResultFormat, region.Digits);
         if (!answer.Failed || region.ImportDisplay?.UnitExpression == null) return answer;
-        return Display(value, "", region.ImportDisplay) with { Warning = answer.Display };
+        return Display(value, "", region.ImportDisplay, region.ResultFormat, region.Digits) with { Warning = answer.Display };
     }
-    public static Answer Display(Quantity value, string unit, SMathDisplay? style = null)
+    public static Answer Display(Quantity value, string unit, SMathDisplay? style = null, string format = "General", int digits = 6)
     {
-        try { return new(UnitDisplay.Format(value, unit, style), Value: value); }
+        try { return new(UnitDisplay.Format(value, unit, style, format, digits), Value: value); }
         catch (Exception e) when (e is MathError or OverflowException) { return new(e.Message, true, value); }
     }
     private static SurfaceMesh Sample(Region r, Scope scope, CancellationToken token)

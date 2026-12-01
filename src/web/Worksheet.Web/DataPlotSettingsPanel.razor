@@ -1,0 +1,45 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Worksheet.Core
+<form class="plot-properties" @onsubmit="Apply" @onsubmit:preventDefault>
+    <label>Plot source <select value="@source" @onchange="SourceChanged">
+        <option value="Sample">Sample expressions in t</option><option value="Vectors">Coordinate vectors</option><option value="Columns">Matrix columns</option>
+    </select></label>
+    @if (source == "Columns") { <label>Data matrix <input @bind="table" placeholder="data" /></label> }
+    @foreach (var (axis, index) in new[] { ("X",0), ("Y",1), ("Z",2), ("Color",3) })
+    {
+        <label>@axis @(source == "Columns" ? "column (1-based)" : source == "Vectors" ? "vector" : "expression") @(index >= 2 ? "(optional)" : "")
+            <input @bind="axes[index]" required="@(index < 2)" />
+        </label>
+    }
+    @if (source == "Sample")
+    {
+        <label>t minimum <input @bind="minimum" required /></label><label>t maximum <input @bind="maximum" required /></label>
+        <label>Plot samples <input type="number" min="2" max="4096" @bind="samples" required /></label>
+    }
+    <label>Plot style <select @bind="style">@foreach(var option in DataPlots.Styles) { <option>@option</option> }</select></label>
+    <label>Color scale <select @bind="palette">@foreach(var option in DataPlots.Palettes) { <option>@option</option> }</select></label>
+    <button type="submit">Apply plot settings</button>
+</form>
+@code {
+    [Parameter, EditorRequired] public Region Region { get; set; } = default!;
+    [Parameter] public EventCallback<Region> RegionChanged { get; set; }
+    private DataPlotSettings? loaded;
+    private string source="", table="", minimum="", maximum="", style="", palette="";
+    private string[] axes = [];
+    private int samples;
+    protected override void OnParametersSet()
+    {
+        var p = Region.Plot;
+        if(loaded == p) return;
+        loaded=p; source=p.Source; table=p.Table; axes=[p.X,p.Y,p.Z,p.Color]; minimum=p.Minimum; maximum=p.Maximum;
+        samples=p.Samples; style=p.Style; palette=p.Palette;
+    }
+    private void SourceChanged(ChangeEventArgs e)
+    {
+        source = e.Value?.ToString() ?? source;
+        axes = source switch { "Columns" => ["1","2","",""], "Vectors" => ["x","y","",""], _ => ["t","sin(t)","",""] };
+    }
+    private Task Apply() => RegionChanged.InvokeAsync(Region with { Plot = new() { Source=source, Table=table.Trim(), X=axes[0].Trim(), Y=axes[1].Trim(),
+        Z=axes[2].Trim(), Color=axes[3].Trim(), Minimum=minimum.Trim(), Maximum=maximum.Trim(), Samples=samples, Style=style, Palette=palette } });
+}

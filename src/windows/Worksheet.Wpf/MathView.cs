@@ -105,14 +105,14 @@ internal static class MathView
     internal static FrameworkElement Render(Expr root, Action<int[], bool>? pick = null, int[]? selection = null,
         IReadOnlySet<string>? declarations = null, Action<int[], bool>? pickScript = null)
     {
-        FrameworkElement Draw(Expr n, int[] path, double size, int parent = 0)
+        FrameworkElement Draw(Expr n, int[] path, double size, int parent = 0, string holeText = "□")
         {
             int rank = n.Op switch
             {
-                ":=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" or "skew" => 4,
+                ":=" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" or "skew" => 4,
                 "neg" => 5, "number" when n.Text.StartsWith('-') => 5, "^" => 6, _ => 9
             };
-            FrameworkElement Part(int i, double? smaller = null, int precedence = 0) => Draw(n.Args[i], [.. path, i], smaller ?? size, precedence);
+            FrameworkElement Part(int i, double? smaller = null, int precedence = 0, string placeholder = "□") => Draw(n.Args[i], [.. path, i], smaller ?? size, precedence, placeholder);
             FrameworkElement result;
             switch (n.Op)
             {
@@ -129,7 +129,7 @@ internal static class MathView
                     }
                     else result = Name(n.Text, size, declared, pickScript == null ? null : upper => pickScript(path, upper));
                     break;
-                case "hole": result = Label("□", size); break;
+                case "hole": result = Label(holeText, size); break;
                 case "round":
                 case "brace":
                 case "square":
@@ -149,6 +149,43 @@ internal static class MathView
                     power.VerticalAlignment = VerticalAlignment.Top;
                     var basis = Part(0, precedence: 7); basis.Margin = new Thickness(0, size * .4, 0, 0);
                     result = Row(basis, power); break;
+                case "call" when (n.Text is "integral" or "quad" or "exactint") && n.Args.Length == 4 || n.Text == "primitive" && n.Args.Length == 2:
+                    var bounds = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                    if (n.Args.Length == 4) bounds.Children.Add(Part(3, size * .68));
+                    bounds.Children.Add(Label("∫", size * 1.55));
+                    if (n.Args.Length == 4) bounds.Children.Add(Part(2, size * .68));
+                    result = Row(bounds, Part(0), Label(" d(", size), Part(1, placeholder: "?"), Label(")", size)); break;
+                case "call" when n.Text == "piecewise" && n.Args.Length >= 3 && n.Args.Length % 2 == 1:
+                    var cases = new StackPanel();
+                    for (int i = 0; i < n.Args.Length - 1; i += 2)
+                        cases.Children.Add(Row(Part(i + 1), Label("   if ", size), Part(i)));
+                    cases.Children.Add(Row(Part(n.Args.Length - 1), Label("   otherwise", size)));
+                    var brace = new Viewbox { Stretch = Stretch.Fill, Width = size * .6, Child = Label("{", size) };
+                    result = Row(brace, cases); break;
+                case "call" when MatrixGrid.Shape(n, out int matrixRows, out int matrixColumns):
+                    var matrixGrid = new Grid();
+                    int shownRows = Math.Min(matrixRows, MatrixGrid.PreviewRows), shownCols = Math.Min(matrixColumns, MatrixGrid.PreviewColumns);
+                    for (int c = 0; c < shownCols; c++) matrixGrid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+                    for (int r = 0; r < shownRows; r++)
+                    {
+                        matrixGrid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+                        for (int c = 0; c < shownCols; c++)
+                        {
+                            var cell = Part(MatrixGrid.CellOffset(n) + r * matrixColumns + c);
+                            cell.HorizontalAlignment = HorizontalAlignment.Center;
+                            var frame = new Border { Child = cell, BorderBrush = Brushes.LightSlateGray,
+                                BorderThickness = new Thickness(.4), Padding = new Thickness(4,1,4,1) };
+                            Grid.SetRow(frame,r); Grid.SetColumn(frame,c); matrixGrid.Children.Add(frame);
+                        }
+                    }
+                    if (matrixRows != shownRows || matrixColumns != shownCols)
+                    {
+                        matrixGrid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+                        var caption = Label($"… {matrixRows} × {matrixColumns}", size * .72);
+                        caption.HorizontalAlignment = HorizontalAlignment.Center;
+                        Grid.SetRow(caption,shownRows); Grid.SetColumnSpan(caption,shownCols); matrixGrid.Children.Add(caption);
+                    }
+                    result = Fence("[", matrixGrid, "]", size); break;
                 case "call" when n.Text == "sqrt" && n.Args.Length == 1:
                     result = Row(Label("√", size * 1.25), new Border { Child = Part(0), BorderBrush = Brushes.Black, BorderThickness = new Thickness(0, 1, 0, 0) }); break;
                 case "call":
@@ -159,7 +196,7 @@ internal static class MathView
                     if (count < n.Args.Length) { var sub = Part(1, Math.Max(11, size * .72)); sub.Margin = new Thickness(0, size * .55, 0, 0); fun.Children.Add(sub); }
                     fun.Children.Add(Fence("(", args, ")", size)); result = fun; break;
                 default:
-                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", "xor" => "^", _ => n.Op };
+                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "==" => "=", _ => n.Op };
                     result = Row(Part(0, precedence: rank), Label(" " + symbol + " ", size), Part(1, precedence: rank + 1)); break;
             }
             if (rank < parent) result = Fence("(", result, ")", size);

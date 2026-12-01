@@ -81,3 +81,21 @@ summary { cursor: pointer; font-size:.87rem; }
 .worksheet-files input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 .worksheet-files label:has(+input:focus-visible) { outline:2px solid #167c67; }
 .worksheet-files [role=status]:empty { display:none; }
+
+.data-plot { background:#fafcfc; max-width:100%; }
+.data-plot svg { width:100%; height:100%; display:block; }
+.data-plot[data-xyz=true] svg { cursor:grab; touch-action:none; }
+.plot-properties { display:grid; gap:.45rem; }
+
+.matrix-layout { display:inline-grid; padding:.12em .2em; }
+.matrix-display-cell { display:grid; place-items:center; padding:.13em .4em; border: .5px solid #c7cfcf; }
+.matrix-dimensions { grid-column:1 / -1; text-align:center; font: .7em system-ui; }
+.matrix-scroll { overflow:auto; max-height:19rem; }
+.matrix-panel table { border-collapse:collapse; }
+.matrix-panel td { padding:.1rem; }
+.inspector .matrix-panel td input { width:5rem; padding:.28rem; font: .9rem monospace; }
+.paper output { white-space:pre-line; }
+
+.cell-diagnostics.solver-diagnostics { align-self:flex-end; text-align:right; }
+
+.greek-letters { display:grid; grid-template-columns:repeat(6,1fr); }

@@ -39,6 +39,7 @@ internal static class WpfRenderChecks
         CheckImportedDisplay();
         CheckWarningLayout();
         CheckAreaControls();
+        CheckDataPlot();
         Console.WriteLine("PASS  WPF bound names and script hit targets, fraction and fence metrics, persistent bit-operation chrome");
     }
 
@@ -196,6 +197,54 @@ internal static class WpfRenderChecks
         }
         finally { File.Delete(file); }
         Console.WriteLine("PASS  WPF grouped SMath units, hidden definition, warning, live edit, native round trip and print");
+    }
+
+    private static void CheckDataPlot()
+    {
+        var region = new Region { Kind = "DataPlot", Plot = new() { Source = "Columns", Table = "matrix(3,4,1,4,2,9,2,0,3,1,3,2,1,5)",
+            X = "1", Y = "2", Z = "3", Color = "4", Style = "Both", Palette = "CoolWarm" }, Camera = new CameraState(Yaw: 20) };
+        var sheet = Sheet.Blank() with { Regions = [region] };
+        var results = Calculation.Run(sheet);
+        var visual = Layout(RegionContent.Build(region, results[region.Id], sheet: sheet));
+        static IEnumerable<GeometryDrawing> Geometry(Drawing drawing) => drawing switch
+        {
+            GeometryDrawing geometry => [geometry],
+            DrawingGroup group => group.Children.SelectMany(Geometry),
+            _ => []
+        };
+        Require(visual is DataPlotView { Source: DrawingImage { Drawing: DrawingGroup screen } } && Geometry(screen).Count() > 30,
+            "The WPF plot is missing its vector drawing or color legend.");
+        var doc = SheetPrint.Pages(sheet, results, 794, 1123);
+        var printed = Visuals<DataPlotView>(Layout(doc.Pages[0].Child)).Single();
+        Require(printed.Source is DrawingImage { Drawing: DrawingGroup drawing } && Geometry(drawing).Count() > 30 &&
+            Geometry(drawing).Count(g => g.Geometry is EllipseGeometry) == 3,
+            "The printed XYZ plot lost ordered markers or the color scale.");
+
+        string file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.wmws");
+        try
+        {
+            SheetFile.Save(sheet, file);
+            var window = new MainWindow();
+            window.Show();
+            window.OpenPath(file);
+            var paper = (Canvas)window.FindName("Paper");
+            var toolbar = (WrapPanel)window.FindName("Tools");
+            toolbar.Children.OfType<Button>().Single(b => Equals(b.Content, "Data plot")).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            var timeout = System.Diagnostics.Stopwatch.StartNew();
+            while (Visuals<DataPlotView>(paper).Count() != 2)
+            {
+                if (timeout.Elapsed.TotalSeconds > 15) throw new Exception("Adding a WPF data plot did not render the second plot.");
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                Thread.Sleep(10);
+            }
+            var menu = ((Menu)window.FindName("Menus")).Items.OfType<MenuItem>().Single(m => Equals(m.Header, "_File"));
+            menu.Items.OfType<MenuItem>().Single(m => Equals(m.Header, "Save")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            var saved = SheetFile.Read(file);
+            Require(saved.Regions.Count(r => r.Kind == "DataPlot") == 2 && saved.Regions[0].Plot == region.Plot &&
+                saved.Regions[0].Camera == region.Camera, "Saving through WPF changed plot inputs or camera.");
+            window.Close();
+        }
+        finally { File.Delete(file); }
     }
 
     private static void CheckAreaControls()

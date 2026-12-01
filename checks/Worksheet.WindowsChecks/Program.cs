@@ -110,6 +110,8 @@ internal static class Program
         Console.WriteLine("PASS  Two-page WPF print document with a rotated surface");
         WpfRenderChecks.Run();
         WpfEditorChecks.Run();
+        WpfMatrixChecks.Run();
+        WpfEditorChecks.RunAdvanced();
         if (args.Length > 1)
         {
             PdfSpool.Print(output, args[1]);

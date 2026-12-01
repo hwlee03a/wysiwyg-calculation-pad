@@ -3,7 +3,7 @@ using System.Globalization;
 
 namespace Worksheet.Core;
 
-public record Binding(Quantity? Value = null, Function? Function = null, string? Error = null);
+public record Binding(Quantity? Value = null, Function? Function = null, string? Error = null, MatrixValue? Matrix = null, string? Substitution = null);
 public record Function(string[] Parameters, Expr Body, Scope Closure);
 public sealed record Scope(ImmutableDictionary<string, Binding> Items)
 {
@@ -27,7 +27,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
         {
             if (closure.Items.TryGetValue(n.Text, out var binding))
             {
-                if (binding.Value == null) throw new MathError(binding.Error ?? $"Expected a value for '{n.Text}'.");
+                if (binding.Value == null && binding.Matrix == null) throw new MathError(binding.Error ?? $"Expected a value for '{n.Text}'.");
             }
             else if (n.Op == "variable" || Catalog.Lookup(n.Text) == null) throw new MathError($"Undefined variable '{n.Text}'.");
         }
@@ -38,11 +38,35 @@ public sealed class Evaluator(CancellationToken cancel = default)
             {
                 if (binding.Function?.Parameters.Length != n.Args.Length) throw new MathError(binding.Error ?? $"Invalid call to '{n.Text}'.");
             }
-            else if (!(n.Args.Length == 1 && n.Text is "sin" or "cos" or "tan" or "abs" or "exp" or "sqrt" or "ln" or "log") && !(n.Args.Length == 2 && n.Text == "log"))
+            else if (!Elementary(n.Text, n.Args.Length) && !AdvancedEvaluation.Accepts(n.Text, n.Args.Length) &&
+                !MatrixMath.Accepts(n.Text, n.Args.Length))
                 throw new MathError($"Unknown function or wrong argument count: {n.Text}.");
         }
-        foreach (var child in n.Args) CheckFunction(child, parameters, closure, name);
+        for (int i = 0; i < n.Args.Length; i++)
+        {
+            var child = n.Args[i];
+            bool builtIn = n.Op == "call" && !closure.Items.ContainsKey(n.Text);
+            if (builtIn && n.Text == "map" && i == 0)
+            {
+                if (child.Text == name) throw new MathError("Recursive calls are unsupported.");
+                MatrixMath.MapFunction(child, closure);
+                continue;
+            }
+            var locals = builtIn ? AdvancedEvaluation.Locals(n, i) : [];
+            var visible = locals.Any() ? parameters.Concat(locals).Distinct().ToArray() : parameters;
+            // These vec nodes are lists of expressions, including empty constraint lists.
+            if (builtIn && child.Op == "call" && child.Text == "vec" &&
+                (n.Text == "system" || n.Text == "minimize" && i >= 1 || n.Text == "ode" && i is 0 or 2 or 3))
+            {
+                foreach (var entry in child.Args) CheckFunction(entry, visible, closure, name);
+            }
+            else CheckFunction(child, visible, closure, name);
+        }
     }
+    internal static bool Elementary(string name, int count) => count == 1 && name is
+        "sin" or "cos" or "tan" or "asin" or "acos" or "atan" or "sinh" or "cosh" or "tanh" or "abs" or
+        "exp" or "sqrt" or "ln" or "log" || count == 2 && name == "log";
+
     private static int BitOperand(Quantity q)
     {
         if (q.Dim != default || q.InformationPower != 0 || q.Absolute || q.Value != Math.Truncate(q.Value) || q.Value < int.MinValue || q.Value > int.MaxValue)
@@ -68,6 +92,8 @@ public sealed class Evaluator(CancellationToken cancel = default)
         }
         if (n.Op == "call")
         {
+            if (MatrixMath.TryEvaluate(n, env, cancel, out var matrix, out var result))
+                return result ?? throw new MathError($"Expected a scalar. Select an element of the {matrix!.Rows} × {matrix.Columns} matrix.");
             var args = n.Args.Select(Child).ToArray();
             if (env.Items.TryGetValue(n.Text, out var b))
             {
@@ -85,6 +111,12 @@ public sealed class Evaluator(CancellationToken cancel = default)
                 ("sin", 1) => Math.Sin(a[0]),
                 ("cos", 1) => Math.Cos(a[0]),
                 ("tan", 1) => Math.Tan(a[0]),
+                ("asin", 1) => Math.Asin(a[0]),
+                ("acos", 1) => Math.Acos(a[0]),
+                ("atan", 1) => Math.Atan(a[0]),
+                ("sinh", 1) => Math.Sinh(a[0]),
+                ("cosh", 1) => Math.Cosh(a[0]),
+                ("tanh", 1) => Math.Tanh(a[0]),
                 ("exp", 1) => Math.Exp(a[0]),
                 ("ln", 1) => Math.Log(a[0]),
                 ("log", 1) => Math.Log10(a[0]),
@@ -100,6 +132,18 @@ public sealed class Evaluator(CancellationToken cancel = default)
             Catalog.Lookup(n.B.Text) is { Absolute: true } t && left.Dim == default)
             return new(left.Value * t.Scale + t.Offset, t.Dim, true);
         var right = Child(n.B);
+        if (n.Op is "==" or "!=" or "<" or "<=" or ">" or ">=")
+        {
+            if (left.Dim != right.Dim || left.InformationPower != right.InformationPower || left.Absolute != right.Absolute)
+                throw new MathError("Compare quantities with compatible units and temperature roles.");
+            bool truth = n.Op switch
+            {
+                "==" => left.Value == right.Value, "!=" => left.Value != right.Value,
+                "<" => left.Value < right.Value, "<=" => left.Value <= right.Value,
+                ">" => left.Value > right.Value, _ => left.Value >= right.Value
+            };
+            return new(truth ? 1 : 0);
+        }
         return n.Op switch
         {
             "+" => left.Add(right, false),

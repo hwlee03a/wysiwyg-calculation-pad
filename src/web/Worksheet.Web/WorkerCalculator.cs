@@ -24,7 +24,7 @@ public sealed class WorkerCalculator(IJSRuntime js) : IAsyncDisposable
         try
         {
             current.Token.ThrowIfCancellationRequested();
-            if (sheet.Regions.Length < 32 && !sheet.Regions.Any(r => r.Kind == "Surface"))
+            if (sheet.Regions.Length < 32 && !sheet.Regions.Any(r => r.Kind is "Surface" or "DataPlot" || Expensive(r.Formula)))
                 return Calculation.Run(sheet, current.Token);
 
             if (initialization == null || !await initialization.WaitAsync(current.Token))
@@ -45,6 +45,10 @@ public sealed class WorkerCalculator(IJSRuntime js) : IAsyncDisposable
         }
     }
 
+    private static bool Expensive(Expr node) =>
+        node.Op == "call" && (MatrixMath.IsFunction(node.Text) || AdvancedEvaluation.IsOperation(node.Text)) ||
+        node.Args.Any(Expensive);
+
     public async ValueTask DisposeAsync()
     {
         active?.Cancel();
@@ -64,12 +68,11 @@ public static partial class WorkerEngine
         var rows = Calculation.Run(sheet).Select(item =>
         {
             var answer = item.Value;
-            var value = answer.Value is Quantity q
-                ? new WorkerValue(q.Value, Catalog.Powers(q.Dim), q.Absolute, q.InformationPower, q.Preferred)
-                : null;
+            var value = answer.Value is Quantity q ? WorkerValue.From(q) : null;
+            var matrix = answer.Matrix is { } m ? new WorkerMatrix(m.Rows, m.Columns, m.Cells.Select(WorkerValue.From).ToArray()) : null;
             var mesh = answer.Mesh;
             return new WorkerRow(item.Key, answer.Display, answer.Failed, answer.Warning, value,
-                mesh is null ? null : new WorkerMesh(mesh.Vertices, mesh.TriangleIndices));
+                mesh is null ? null : new WorkerMesh(mesh.Vertices, mesh.TriangleIndices), answer.Plot, matrix, answer.Primitive);
         }).ToArray();
         return JsonSerializer.Serialize(rows, WorkerJson.Default.WorkerRowArray);
     }
@@ -77,15 +80,17 @@ public static partial class WorkerEngine
 
 public sealed record WorkerValue(double Value, int[] Powers, bool Absolute, int InformationPower, string? Preferred)
 {
+    public static WorkerValue From(Quantity q) => new(q.Value, Catalog.Powers(q.Dim), q.Absolute, q.InformationPower, q.Preferred);
+
     public Quantity ToQuantity() => new(Value, new Dimension(Powers[0], Powers[1], Powers[2], Powers[3],
         Powers[4], Powers[5], Powers[6]), Absolute, InformationPower, Preferred);
 }
 
-internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, WorkerMesh? Mesh);
+internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, WorkerMesh? Mesh, DataPlotData? Plot, WorkerMatrix? Matrix, Expr? Primitive);
 internal sealed record WorkerMesh(IReadOnlyList<SurfacePoint> Vertices, IReadOnlyList<int> Indices);
 
 // Blazor's optimized byte-array interop carries the typed mesh buffers into the UI runtime.
-public sealed record WorkerResult(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, byte[]? Vertices, byte[]? Indices)
+public sealed record WorkerResult(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, byte[]? Vertices, byte[]? Indices, WorkerPlot? Plot, WorkerMatrix? Matrix, Expr? Primitive)
 {
     public Answer ToAnswer()
     {
@@ -98,8 +103,19 @@ public sealed record WorkerResult(Guid Id, string Display, bool Failed, string? 
                 vertices.Add(new(coords[i], coords[i + 1], coords[i + 2]));
             mesh = new(vertices, [.. MemoryMarshal.Cast<byte, int>(Indices)]);
         }
-        return new(Display, Failed, Value?.ToQuantity(), mesh, Warning: Warning);
+        return new(Display, Failed, Value?.ToQuantity(), mesh, Warning: Warning, Plot: Plot?.ToData(), Matrix: Matrix?.ToMatrix(), Primitive: Primitive);
     }
+}
+
+public sealed record WorkerMatrix(int Rows, int Columns, WorkerValue[] Cells)
+{
+    public MatrixValue ToMatrix() => new(Rows, Columns, Cells.Select(cell => cell.ToQuantity()).ToArray());
+}
+
+public sealed record WorkerPlot(byte[] X, byte[] Y, byte[]? Z, byte[]? Color, string[] Units)
+{
+    private static double[] Decode(byte[] data) => MemoryMarshal.Cast<byte, double>(data).ToArray();
+    public DataPlotData ToData() => new(Decode(X), Decode(Y), Z == null ? null : Decode(Z), Color == null ? null : Decode(Color), Units);
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, MaxDepth = 200)]

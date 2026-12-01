@@ -5,6 +5,9 @@
       <WrapPanel x:Name="Tools"/>
     </Border>
     <StatusBar DockPanel.Dock="Bottom" Background="#F5F7F8" Padding="10,3"><TextBlock x:Name="Status" Text="Ready"/></StatusBar>
+    <ScrollViewer x:Name="MatrixDock" DockPanel.Dock="Right" Width="275" Visibility="Collapsed" Background="White" VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="MatrixTools" Margin="10"/>
+    </ScrollViewer>
     <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
       <Border Margin="24" HorizontalAlignment="Left" VerticalAlignment="Top" BorderBrush="#C3CCD0" BorderThickness="1" Background="White">
         <Canvas x:Name="Paper" Background="White" Width="900" Height="1150" Focusable="True" ClipToBounds="False"/>

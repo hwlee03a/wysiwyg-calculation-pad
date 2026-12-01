@@ -21,6 +21,7 @@ else
     [Parameter] public EventCallback<int[]> SelectedPathChanged { get; set; }
     [Parameter] public EventCallback<MathScriptSelection> SelectedScriptChanged { get; set; }
     [Parameter] public int Minimum { get; set; }
+    [Parameter] public string HoleText { get; set; } = "□";
     [Parameter] public IReadOnlySet<string>? Declarations { get; set; }
 
     IReadOnlySet<string> declared = new HashSet<string>();
@@ -29,20 +30,20 @@ else
         declared = Declarations ?? (Sheet is not null && Region is not null
             ? ExpressionEdit.VisibleVariables(Sheet, Region).ToHashSet() : new HashSet<string>());
     }
-    int Rank => Node.Op switch { ":=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" => 4, "neg" => 5, "^" => 6, _ => 10 };
+    int Rank => Node.Op switch { ":=" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" => 4, "neg" => 5, "^" => 6, _ => 10 };
     bool IsDeclared => declared.Contains(Node.Text) || (Region?.Formula.Op == ":=" && Path.SequenceEqual(new[] { 0 }));
     Task Script(bool upper) => SelectedScriptChanged.HasDelegate
         ? SelectedScriptChanged.InvokeAsync(new MathScriptSelection(Path, upper)) : SelectedPathChanged.InvokeAsync(Path);
 
-    RenderFragment Part(int i, int precedence = 0) => @<MathNode Node="@Node.Args[i]" Path="@((int[])[.. Path, i])"
-        Selection="Selection" Minimum="precedence" Region="Region" Declarations="declared"
+    RenderFragment Part(int i, int precedence = 0, string holeText = "□") => @<MathNode Node="@Node.Args[i]" Path="@((int[])[.. Path, i])"
+        Selection="Selection" Minimum="precedence" HoleText="@holeText" Region="Region" Declarations="declared"
         SelectedPathChanged="SelectedPathChanged" SelectedScriptChanged="SelectedScriptChanged" />;
 
     RenderFragment Body => @<text>
     @switch (Node.Op)
     {
         case "number": <span>@Node.Text</span> break;
-        case "hole": <span class="math-hole" aria-label="Empty slot">□</span> break;
+        case "hole": <span class="math-hole" aria-label="Empty slot">@HoleText</span> break;
         case "unit":
             var unit = Catalog.Lookup(Node.Text);
             <strong class="math-unit" title="@unit">@((unit?.Symbol) ?? Node.Text)</strong>
@@ -56,7 +57,48 @@ else
         case "skew": <span class="math-skew"><span>@Part(0, 5)</span><span>⁄</span><span>@Part(1, 5)</span></span> break;
         case "neg": <span>−</span>@Part(0, 5) break;
         case "call":
-            @if (Node.Text == "sqrt" && Node.Args.Length == 1)
+            @if ((Node.Text is "integral" or "quad" or "exactint") && Node.Args.Length == 4 || Node.Text == "primitive" && Node.Args.Length == 2)
+            {
+                <span class="integral-expression" style="display:inline-flex;align-items:center;gap:.16em">
+                    <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1">
+                        @if (Node.Args.Length == 4) { <small aria-label="Upper limit">@Part(3)</small> }
+                        <span style="font-size:1.65em">∫</span>
+                        @if (Node.Args.Length == 4) { <small aria-label="Lower limit">@Part(2)</small> }
+                    </span>@Part(0)<span>d(</span>@Part(1, holeText: "?")<span>)</span>
+                </span>
+            }
+            else if (Node.Text == "piecewise" && Node.Args.Length >= 3 && Node.Args.Length % 2 == 1)
+            {
+                <span class="piecewise-expression" style="display:inline-flex;align-items:stretch;gap:.25em">
+                    <svg aria-hidden="true" width="9" viewBox="0 0 9 40" preserveAspectRatio="none"><path d="M8 1 Q4 1 4 6 V15 Q4 20 1 20 Q4 20 4 25 V34 Q4 39 8 39" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" /></svg>
+                    <span style="display:grid;grid-template-columns:auto auto;gap:.18em .8em">
+                    @for (int i = 0; i < Node.Args.Length - 1; i += 2)
+                    {
+                        @Part(i + 1)<span>if @Part(i)</span>
+                    }
+                    @Part(Node.Args.Length - 1)<span>otherwise</span>
+                    </span>
+                </span>
+            }
+            else if (MatrixGrid.Shape(Node, out int matrixRows, out int matrixColumns))
+            {
+                int shownRows = Math.Min(matrixRows, MatrixGrid.PreviewRows), shownCols = Math.Min(matrixColumns, MatrixGrid.PreviewColumns);
+                <MathFence Shape="square"><span class="matrix-layout" aria-label="@($"{matrixRows} by {matrixColumns} matrix")"
+                    style="@($"grid-template-columns:repeat({shownCols},max-content)")">
+                @for (int r = 0; r < shownRows; r++)
+                {
+                    @for (int c = 0; c < shownCols; c++)
+                    {
+                        <span class="matrix-display-cell">@Part(MatrixGrid.CellOffset(Node) + r * matrixColumns + c)</span>
+                    }
+                }
+                @if (shownRows != matrixRows || shownCols != matrixColumns)
+                {
+                    <small class="matrix-dimensions">… @matrixRows × @matrixColumns</small>
+                }
+                </span></MathFence>
+            }
+            else if (Node.Text == "sqrt" && Node.Args.Length == 1)
             {
                 <span>√</span><span class="radicand">@Part(0)</span>
             }
@@ -74,7 +116,7 @@ else
             break;
         default:
             @Part(0, Rank)
-            <span class="math-operator">@(Node.Op switch { "*" => "·", "-" => "−", "xor" => "^", _ => Node.Op })</span>
+            <span class="math-operator">@(Node.Op switch { "*" => "·", "-" => "−", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "==" => "=", _ => Node.Op })</span>
             @Part(1, Rank + 1)
             break;
     }

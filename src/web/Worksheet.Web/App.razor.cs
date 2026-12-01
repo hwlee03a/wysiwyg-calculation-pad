@@ -42,7 +42,7 @@ public partial class App
         double.TryParse(Text(e), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
 
     private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => Layout.DisplayY(r.Y + (r.Kind == "Area" && r.Collapsed ? AreaLayout.HeaderHeight : EstimatedHeight(r))) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
-    private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind == "Surface" ? 275 : 40);
+    private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind is "Surface" or "DataPlot" ? 275 : 40);
     private string Position(Region r, bool hasWarning) => $"left:{N(r.X)}px;top:{N(Layout.DisplayY(r.Y))}px;" +
         (hasWarning ? $"--warning-max-width:{N(CellDisplay.WarningTextWidth(r, sheet))}px;" : "") +
         (r.Kind is "Note" or "Picture" && r.Width > 0 ? $"width:{N(r.Width)}px;" : "");
@@ -196,6 +196,18 @@ public partial class App
         pendingScript = slot;
     }
 
+    private bool matrixDecimalComma;
+
+    private Task InsertMatrix()
+    {
+        var matrix = MatrixGrid.Create(2, 2);
+        if (Current is { Kind: "Math" } current && (current.Formula.Op is "hole" or ":="))
+            return UpdateFormula(current.Id, MatrixGrid.Replace(current.Formula, matrix));
+        var row = new Region { X = 32, Y = sheet.Regions.Select(r => r.Y + EstimatedHeight(r) + 20).DefaultIfEmpty(32).Max(), Formula = matrix };
+        Select(row.Id);
+        return Change(sheet with { Regions = [..sheet.Regions, row] });
+    }
+
     private Task UpdateFormula(Guid id, Expr value)
     {
         if (insertion is { } cursor && cursor.Id == id)
@@ -252,6 +264,17 @@ public partial class App
                 if (json.Length > 64000000) throw new InvalidDataException("Worksheet exceeds the supported file size.");
                 using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
                 copied = SheetFile.Read(input, ".wmws").Regions;
+            }
+            else if (MatrixGrid.IsRange(plain))
+            {
+                var matrix = MatrixGrid.ReadTable(plain, decimalComma:matrixDecimalComma);
+                if (insertion is { } cursor)
+                {
+                    await UpdateFormula(cursor.Id, matrix);
+                    StateHasChanged();
+                    return;
+                }
+                copied = [new Region { Formula = matrix }];
             }
             else
             {

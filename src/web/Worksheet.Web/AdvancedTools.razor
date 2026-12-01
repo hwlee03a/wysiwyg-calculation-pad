@@ -1,0 +1,51 @@
+@using Worksheet.Core
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+<form class="advanced-tools" @onsubmit="Commit" @onsubmit:preventDefault>
+    <fieldset>
+        <legend>@Form.Operation.Label</legend>
+        @if (Form.Operation.Methods.Length > 1)
+        {
+            <label>Method<select value="@Form.Selected.Call" @onchange="Choose">
+                @foreach (var method in Form.Operation.Methods) { <option value="@method.Call">@method.Label</option> }
+            </select></label>
+        }
+        @if (Form.Selected.Call == "piecewise")
+        {
+            <label>Function definition (optional)<input @bind="Form.FunctionDefinition" @bind:event="oninput" placeholder="f(x)" /></label>
+            @for (int i = 0; i < Form.Branches.Count; i++)
+            {
+                var branch = Form.Branches[i];
+                <div @key="branch">
+                    <label>Condition @(i + 1)<input @bind="branch.Condition" @bind:event="oninput" /></label>
+                    <label>Value @(i + 1)<input @bind="branch.Value" @bind:event="oninput" /></label>
+                    <button type="button" disabled="@(Form.Branches.Count == 1)" @onclick="() => Form.Branches.Remove(branch)">Remove case @(i + 1)</button>
+                </div>
+            }
+            <button type="button" @onclick='() => Form.Branches.Add(new("?", "?"))'>Add case</button>
+        }
+        @foreach (var field in Form.Selected.Fields)
+        {
+            <label>@field.Label<input @key="field.Label" @bind="Form.Values[field.Label]" @bind:event="oninput" /></label>
+        }
+        @if (Form.Selected.Fields.Any(f => f.Vector)) { <p>Separate entries in each list with commas.</p> }
+        @if (error.Length > 0) { <p role="alert">@error</p> }
+        <button type="submit">Insert expression</button>
+        <button type="button" @onclick="Cancel">Cancel</button>
+    </fieldset>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public AdvancedToolsForm Form { get; set; } = null!;
+    [Parameter] public EventCallback<Expr> Submit { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+    private string error = "";
+    private void Choose(ChangeEventArgs change) =>
+        Form.SetMethod(Form.Operation.Methods.First(m => m.Call == change.Value?.ToString()));
+    private async Task Commit()
+    {
+        try { await Submit.InvokeAsync(Form.Build()); }
+        catch (MathError ex) { error = ex.Message; }
+    }
+}

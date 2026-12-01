@@ -56,6 +56,8 @@ internal static class RegionContent
             AddDescription(unsupported, r.UnsupportedDescription, warningWidth);
             return WithDiagnostics(unsupported, display, warningWidth);
         }
+        if (r.Kind == "DataPlot")
+            return answer?.Plot is { } plot ? new DataPlotView(r, plot, camera) : Text(answer?.Display ?? "Calculating plot…", answer?.Failed == true);
         if (r.Kind == "Surface" && answer?.Mesh is { } mesh) return new SurfaceView(r, mesh, camera);
         var formula = MathView.Render(r.Formula, select, path,
             sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript);
@@ -70,7 +72,12 @@ internal static class RegionContent
                 value.ToolTip="Double-click to change the result unit";
                 value.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount>=2){e.Handled=true;editUnit();}};
             }
-            row.Children.Add(value);
+            if (answer?.Primitive is { } primitive)
+            {
+                row.Children.Add(MathView.Render(primitive));
+                row.Children.Add(MathView.Label(" + C"));
+            }
+            else row.Children.Add(value);
         }
         bool bit = r.Formula.HasBitOperation;
         if (!bit && !display.HasWarning && r.Text.Length == 0) return row;
@@ -94,7 +101,8 @@ internal static class RegionContent
         }
         var cell = bit ? new StackPanel { Children = { content } } : panel;
         AddDescription(cell, r.Text, warningWidth);
-        return WithDiagnostics(cell, display, warningWidth);
+        var hint = answer?.Failed == true ? AdvancedToolsForm.SolverHint(r.Formula, display.Error) : null;
+        return WithDiagnostics(cell, display, warningWidth, hint);
     }
 
     private static void AddDescription(StackPanel panel, string text, double maxWidth)
@@ -106,16 +114,16 @@ internal static class RegionContent
         panel.Children.Add(description);
     }
 
-    private static Border WithDiagnostics(StackPanel panel, CellDisplay display, double maxWidth)
+    private static Border WithDiagnostics(StackPanel panel, CellDisplay display, double maxWidth, string? hint = null)
     {
         var notice = Text(display.WarningText);
         notice.FontSize = 12;
         notice.Foreground = WarningInk;
-        notice.HorizontalAlignment = HorizontalAlignment.Left;
+        notice.HorizontalAlignment = hint == null ? HorizontalAlignment.Left : HorizontalAlignment.Right;
         notice.MaxWidth = maxWidth;
         notice.TextWrapping = TextWrapping.NoWrap;
         notice.TextTrimming = TextTrimming.CharacterEllipsis;
-        notice.ToolTip = display.WarningText;
+        notice.ToolTip = hint == null ? display.WarningText : display.WarningText + "\n" + hint;
         panel.Children.Add(notice);
         return new Border { Background = WarningBackground, Padding = new Thickness(3), Child = panel };
     }

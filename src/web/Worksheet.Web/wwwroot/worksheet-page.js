@@ -37,7 +37,7 @@ window.worksheetPage = (() => {
             const card = event.target.closest('.sheet-region[data-region]');
             if (isEditor(event.target) || (!card && !blank(event.target))) return;
             const modifier = event.ctrlKey || event.metaKey;
-            if (card && !modifier && event.target.closest('canvas,button:not(.move-handle):not(.result-unit-trigger),a,[role=button]')) return;
+            if (card && !modifier && event.target.closest('canvas,.data-plot[data-xyz=true],button:not(.move-handle):not(.result-unit-trigger),a,[role=button]')) return;
             // Ctrl-click on a surface selects its cell before the canvas can start a camera gesture.
             if (card && modifier) { event.stopPropagation(); event.preventDefault(); }
             gesture = { card, modifier, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
@@ -147,7 +147,10 @@ window.worksheetPage = (() => {
             event.preventDefault();
         }, options);
         window.addEventListener('paste', event => {
-            if (editable(event.target) || !event.clipboardData) return;
+            if (!event.clipboardData) return;
+            const rangePaste = event.target.closest('.paper-insertion') &&
+                /[\t\r\n]/.test(event.clipboardData.getData('text/plain').replace(/[\r\n]+$/, ''));
+            if (editable(event.target) && !rangePaste) return;
             const json = event.clipboardData.getData('application/x-calculation-pad');
             const plain = event.clipboardData.getData('text/plain');
             if (!json && !plain) return;

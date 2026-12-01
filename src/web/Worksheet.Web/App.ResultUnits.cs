@@ -17,7 +17,7 @@ public partial class App
         var updated = region.WithUnit(text);
         if (region == updated) return Task.CompletedTask;
         var next = sheet.Replace(updated);
-        if (answers.GetValueOrDefault(id)?.Value is not { } value) return Change(next);
+        if (updated.ShowSubstitution || MatrixGrid.Body(updated.Formula) is { Op: "call", Text: "exactint" } || answers.GetValueOrDefault(id)?.Value is not { } value) return Change(next);
         answers[id] = Calculation.Display(value, updated);
         return Change(next, calculate: false);
     }

@@ -13,7 +13,7 @@ public sealed record SMathDisplay
     public int? Precision { get; init; }
     public int? ExponentialThreshold { get; init; }
     public bool TrailingZeros { get; init; }
-    public bool SignificantDigits { get; init; }
+    public bool SignificantDigits { get; set; }
     public Expr? UnitExpression { get; init; }
     public string? RequestedUnit { get; init; }
     public string? UnitWarning { get; init; }
@@ -34,6 +34,10 @@ public sealed record Region
     public string Text { get; init; } = "";
     public string Unit { get; init; } = "";
     public string Mode { get; init; } = "Numeric";
+    public bool ShowSubstitution { get; init; }
+    public string ResultFormat { get; set; } = "General";
+    public int Digits { get; set; } = 6;
+    public DataPlotSettings Plot { get; set; } = new();
     public string Variable { get; init; } = "x";
     public string? ImportedXml { get; init; }
     [JsonIgnore] public string UnsupportedDescription { get; internal init; } = "";
@@ -146,8 +150,9 @@ public static class SheetFile
         if (sheet.Regions == null || sheet.Regions.Length > 10000) throw new InvalidDataException("Invalid region list.");
         foreach (var r in sheet.Regions)
         {
-            if (r == null || !ids.Add(r.Id) || r.Id == Guid.Empty || r.Kind is not ("Note" or "Math" or "Surface" or "Unsupported" or "Picture" or "Area")
+            if (r == null || !ids.Add(r.Id) || r.Id == Guid.Empty || r.Kind is not ("Note" or "Math" or "Surface" or "Unsupported" or "Picture" or "Area" or "DataPlot")
               || r.Mode is not ("Numeric" or "Simplify" or "Expand" or "Factor" or "Differentiate")
+              || r.ResultFormat is not ("General" or "Fixed" or "Scientific" or "Engineering") || r.Digits is < 0 or > 15
               || r.Camera == null || r.Surface == null || r.Unit == null || r.Variable == null || r.Text == null
               || new[] { r.X, r.Y, r.Width, r.Height }.Any(v => !double.IsFinite(v) || v < 0 || v > 1000000)
               || new[] { r.Camera.Yaw, r.Camera.Pitch, r.Camera.Width, r.Camera.PanX, r.Camera.PanY }.Any(v => !double.IsFinite(v))
@@ -155,6 +160,7 @@ public static class SheetFile
                 throw new InvalidDataException("Invalid worksheet region.");
             if ((r.Kind == "Area" || r.AreaId != null) && sheet.SchemaVersion < 2)
                 throw new InvalidDataException("Areas require worksheet version 2.");
+            if (r.Kind == "DataPlot") DataPlots.Validate(r.Plot);
             var s=r.Surface;
             if(new[]{s.XMin,s.XMax,s.YMin,s.YMax,s.XUnit,s.YUnit,s.ZUnit,s.XDisplay,s.YDisplay,s.ZDisplay}.Any(t=>t==null))
                 throw new InvalidDataException("Missing surface settings.");
@@ -180,7 +186,7 @@ public static class SheetFile
         {
             "number" or "unit" or "name" or "variable" or "hole" => 0,
             "neg" or "round" or "square" or "brace" => 1,
-            "+" or "-" or "*" or "/" or "frac" or "skew" or "xor" or "^" or ":=" => 2,
+            "+" or "-" or "*" or "/" or "frac" or "skew" or "xor" or "^" or ":=" or "==" or "!=" or "<" or ">" or "<=" or ">=" => 2,
             "call" => e.Args.Length,
             _ => -1
         };

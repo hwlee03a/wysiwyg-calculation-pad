@@ -54,15 +54,23 @@ public partial class MainWindow : Window
         Item(edit, "Copy", Copy, "Ctrl+C"); Item(edit, "Paste", Paste, "Ctrl+V"); Item(edit, "Delete", Delete, "Delete");
         Item(edit, "Edit selection", () => Edit(), "F2"); Item(edit, "Select parent", () => Navigate(Key.Left), "Left");
         var ins = Menu("_Insert"); Item(ins, "Math", () => Add("Math")); Item(ins, "Note", () => Add("Note")); Item(ins, "3D Surface", () => Add("Surface"));
+        Item(ins, "Data plot", () => Add("DataPlot"));
+        Item(ins, "Matrix", InsertMatrix);
         Item(ins, "Area…", GroupArea);
         MenuItem Submenu(MenuItem parent, string label)
         {
             var child = new MenuItem { Header = label, Foreground = Brushes.Black };
             parent.Items.Add(child); return child;
         }
+        Item(ins, "Integral", InsertIntegral);
+        foreach (var tool in AdvancedToolsForm.Tools)
+            Item(ins, tool.Label == "Integral" ? "Integral settings…" : tool.Label + "…", () => AdvancedTool(tool));
         Item(ins, "Power", () => InsertStructure("^"), "^ → Space");
         Item(ins, "Subscript (variable name)", () => InsertStructure("sub"), "_ → Space");
         Item(ins, "Superscript and subscript (variable name)", () => InsertStructure("scripts"), "^ → _ → Space");
+        var greek = Submenu(ins, "Greek letters");
+        foreach (var symbol in ExpressionEdit.GreekLetters)
+            Item(greek, symbol.ToString(), () => InsertStructure(symbol.ToString()));
         var brackets = Submenu(ins, "Brackets");
         Item(brackets, "Parentheses", () => InsertStructure("round"), "( )");
         Item(brackets, "Square brackets", () => InsertStructure("square"), "[ ]");
@@ -76,6 +84,7 @@ public partial class MainWindow : Window
         Item(math, "Group selection", () => InsertTemplate("group"));
         Item(math, "Exponent", () => InsertStructure("^")); Item(math, "Square root", () => InsertTemplate("sqrt"));
         Item(math, "Logarithm with base", () => InsertTemplate("log")); Item(math, "Parentheses", () => InsertStructure("round")); Item(math, "Braces", () => InsertStructure("brace"));
+        Item(math, "Result presentation…", ResultPresentation);
         Item(math, "Result unit…", ResultUnit);
         foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" })
             Item(math, mode, () => SetMode(mode));
@@ -92,14 +101,14 @@ public partial class MainWindow : Window
             var b = new Button { Content = title, Margin = new Thickness(2), Padding = new Thickness(10, 4, 10, 4), Focusable = false };
             b.Click += (_, _) => Safe(action); Tools.Children.Add(b);
         }
-        Tool("Math", () => Add("Math")); Tool("Note", () => Add("Note")); Tool("3D Surface", () => Add("Surface"));
+        Tool("Math", () => Add("Math")); Tool("Note", () => Add("Note")); Tool("3D Surface", () => Add("Surface")); Tool("Data plot", () => Add("DataPlot"));
         Tool("Area", GroupArea);
         Tool("Fraction", () => InsertStructure("frac")); Tool("Result unit", ResultUnit);
         Tool("Properties", Properties); Tool("Print / PDF", () => Print(false));
         var paperMenu = new ContextMenu();
-        foreach (var kind in new[] { "Math", "Note", "Surface" })
+        foreach (var kind in new[] { "Math", "Note", "Surface", "DataPlot" })
         {
-            var item = new MenuItem { Header = kind == "Surface" ? "Insert 3D surface" : "Insert " + kind.ToLowerInvariant() };
+            var item = new MenuItem { Header = kind == "DataPlot" ? "Insert data plot" : kind == "Surface" ? "Insert 3D surface" : "Insert " + kind.ToLowerInvariant() };
             item.Click += (_, _) => Safe(() => Add(kind)); paperMenu.Items.Add(item);
         }
         Paper.ContextMenu = paperMenu;
@@ -188,7 +197,7 @@ public partial class MainWindow : Window
                 Canvas.SetTop(editor, top + card.DesiredSize.Height + 2);
             width = Math.Max(width, r.X + card.DesiredSize.Width + 80); height = Math.Max(height, top + card.DesiredSize.Height + 180);
         }
-        Paper.Width = width; Paper.Height = height; TitleBar();
+        Paper.Width = width; Paper.Height = height; RefreshMatrixPanel(); TitleBar();
     }
     private Border Card(Region r)
     {
@@ -275,9 +284,9 @@ public partial class MainWindow : Window
         var owner = Current?.Kind == "Area" ? Current.Id : Current?.AreaId;
         var next = owner is { } id ? AreaEditing.Append(sheet, id, region) : sheet with { Regions = [.. sheet.Regions, region] };
         var placed = next.Regions[^1];
-        selected = placed.Id; path = []; insert = new(placed.X, placed.Y + (kind == "Surface" ? 275 : 52));
+        selected = placed.Id; path = []; insert = new(placed.X, placed.Y + (kind is "Surface" or "DataPlot" ? 275 : 52));
         Change(next);
-        if (kind == "Surface") Properties(); else Edit();
+        if (kind == "Surface") Properties(); else if (kind != "DataPlot") Edit();
     }
     private void Navigate(Key key)
     {
@@ -295,7 +304,7 @@ public partial class MainWindow : Window
     {
         if (!Finish() || Current is not { } r) return;
         if (r.Kind == "Area") { ToggleArea(r); return; }
-        if (r.Kind == "Surface") { Properties(); return; }
+        if (r.Kind is "Surface" or "DataPlot") { Properties(); return; }
         if (r.Kind is not ("Math" or "Note")) return;
         bool note = r.Kind == "Note";
         var node = note ? null : ExpressionEdit.At(r.Formula, path);
@@ -307,6 +316,17 @@ public partial class MainWindow : Window
         TextBox box = note ? new TextBox { Text = source, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinWidth = 200, FontSize = 16 } :
             scripted != null ? new TextBox { Text = source, MinWidth = 70, FontSize = 17, Padding = new Thickness(3) } :
             new EntryBox(source, variables: prefix => ExpressionEdit.VisibleVariables(sheet, r, prefix));
+        if (!note && path.Length == 0 && r.Formula.Op == "hole")
+            DataObject.AddPastingHandler(box, (_,e) =>
+            {
+                if (box.Text.Length > 0 || e.DataObject.GetData(DataFormats.UnicodeText) is not string text || !MatrixGrid.IsRange(text)) return;
+                e.CancelCommand();
+                Safe(() =>
+                {
+                    var matrix = MatrixGrid.ReadTable(text,decimalComma:decimalComma.IsChecked == true);
+                    EndEditor(); Change(sheet.Replace(r with { Formula=matrix }));
+                });
+            });
         editor = box; box.MaxWidth = 720; Panel.SetZIndex(box, 10);
         Point location = new(r.X + 9, layout.DisplayY(r.Y));
         if (!note && cards.TryGetValue(r.Id, out var card))
@@ -491,8 +511,12 @@ public partial class MainWindow : Window
         {
             var updated = r.WithUnit(fields[0]);
             if (r == updated) return;
-            if (answers.GetValueOrDefault(r.Id)?.Value is { } q) answers[r.Id] = Calculation.Display(q, updated);
-            Change(sheet.Replace(updated), false);
+            if (!updated.ShowSubstitution && MatrixGrid.Body(updated.Formula) is not { Op: "call", Text: "exactint" } && answers.GetValueOrDefault(r.Id)?.Value is { } q)
+            {
+                answers[r.Id] = Calculation.Display(q, updated);
+                Change(sheet.Replace(updated), false);
+            }
+            else Change(sheet.Replace(updated));
         }
     }
     private void SetMode(string mode)
@@ -517,6 +541,12 @@ public partial class MainWindow : Window
         }
         if (r.Kind == "Math") { ResultUnit(); return; }
         if (r.Kind == "Note") { Edit(); return; }
+        if (r.Kind == "DataPlot")
+        {
+            var dialog = new DataPlotDialog(this, r.Plot);
+            if (dialog.ShowDialog() == true && dialog.Result != null) Change(sheet.Replace(r with { Plot = dialog.Result }));
+            return;
+        }
         if (r.Kind != "Surface") return;
         var s = r.Surface;
         var values = Fields("Surface properties", [("Expression in x and y",r.Formula.Source()),("X minimum",s.XMin),("X maximum",s.XMax),
@@ -645,7 +675,11 @@ public partial class MainWindow : Window
                 Change(sheet.Replace(target with { Formula = formula }));
                 return;
             }
-            try { r = new() { Formula = FormulaParser.ParseInteractive(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
+            if (MatrixGrid.IsRange(text)) r = new() { Formula = MatrixGrid.ReadTable(text,decimalComma:decimalComma.IsChecked == true) };
+            else
+            {
+                try { r = new() { Formula = FormulaParser.ParseInteractive(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
+            }
         }
         else return;
         r = r with { Id = Guid.NewGuid(), X = insert.X, Y = insert.Y, AreaId = layout.ContainingArea(insert.Y) };
@@ -685,6 +719,7 @@ public partial class MainWindow : Window
     }
     private void Keys(object sender, KeyEventArgs e)
     {
+        if (MatrixDock.IsKeyboardFocusWithin) return;
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             Action? action = e.Key switch
@@ -716,7 +751,7 @@ public partial class MainWindow : Window
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
-        if (e.Handled || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
+        if (e.Handled || MatrixDock.IsKeyboardFocusWithin || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
         if(e.Text is "^" or "_" && ExpressionEdit.At(Current.Formula, path).Op != "hole")
         {
             Edit(ExpressionEdit.At(Current.Formula, path).Source() + e.Text);

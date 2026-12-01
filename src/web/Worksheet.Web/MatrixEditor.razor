@@ -1,0 +1,93 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@implements IDisposable
+@inject IJSRuntime JS
+
+<section aria-label="Matrix editor" class="matrix-panel" @ref="panel">
+    <h3>Matrix</h3>
+    <div class="field-pair">
+        <label>Rows <input type="number" min="1" @bind="requestedRows" /></label>
+        <label>Columns <input type="number" min="1" @bind="requestedCols" /></label>
+    </div>
+    <button @onclick="Resize">Resize matrix</button>
+    <div class="matrix-scroll"><table aria-label="Matrix cells"><tbody>
+        @for (int r = 0; r < rows; r++)
+        {
+            int row = r;
+            <tr>@for (int c = 0; c < cols; c++)
+            {
+                int col = c;
+                <td><input aria-label="@($"Cell {row+1}, {col+1}")" data-row="@row" data-col="@col"
+                    value="@MatrixGrid.Cell(body,row,col).Source()" @onchange="e => Edit(row,col,e.Value?.ToString() ?? string.Empty)" /></td>
+            }</tr>
+        }
+    </tbody></table></div>
+    <label>Excel numbers <select value="@(DecimalComma ? "comma" : "point")" @onchange='e => DecimalCommaChanged.InvokeAsync(e.Value?.ToString() == "comma")'><option value="point">Decimal point (1.5)</option><option value="comma">Decimal comma (1,5)</option></select></label>
+    <label>Import CSV <InputFile OnChange="Import" accept=".csv,text/csv" /></label>
+    <button @onclick="Export">Export CSV</button>
+    @if (error.Length > 0) { <p class="error" role="status">@error</p> }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public Region Region { get; set; } = null!;
+    [Parameter] public EventCallback<Expr> Changed { get; set; }
+    [Parameter] public Sheet Sheet { get; set; } = null!;
+    private Expr body = null!;
+    private int rows, cols, requestedRows, requestedCols;
+    [Parameter] public bool DecimalComma { get; set; }
+    [Parameter] public EventCallback<bool> DecimalCommaChanged { get; set; }
+    private string error = "";
+    private ElementReference panel;
+    private DotNetObjectReference<MatrixEditor>? self;
+    protected override void OnParametersSet()
+    {
+        body = MatrixGrid.Body(Region.Formula);
+        MatrixGrid.Shape(body, out int nextRows, out int nextCols);
+        if (nextRows != rows || nextCols != cols) { requestedRows = nextRows; requestedCols = nextCols; }
+        rows = nextRows; cols = nextCols;
+    }
+    protected override void OnAfterRender(bool first)
+    {
+        if (!first) return;
+        self = DotNetObjectReference.Create(this);
+        ((IJSInProcessRuntime)JS).InvokeVoid("matrixGrid.attach", panel, self);
+    }
+    public void Dispose() { self?.Dispose(); self = null; }
+    private async Task Apply(Func<Expr> change)
+    {
+        try
+        {
+            var next = MatrixGrid.Replace(Region.Formula, change());
+            var bound = ExpressionEdit.Bind(Sheet, Region, [], next);
+            error = ""; await Changed.InvokeAsync(bound);
+        }
+        catch (Exception ex) when (ex is MathError or IOException) { error = ex.Message; }
+    }
+    private Task Resize() => Apply(() =>
+    {
+        var drafts = ((IJSInProcessRuntime)JS).Invoke<string[]>("matrixGrid.cells",panel);
+        return MatrixGrid.Resize(MatrixGrid.WithCellDrafts(body,drafts), requestedRows, requestedCols);
+    });
+    private Task Edit(int r,int c,string value) => Apply(() => MatrixGrid.Edit(body,r,c,value));
+    [JSInvokable] public async Task Paste(int row, int col, string text)
+    {
+        await Apply(() => MatrixGrid.Paste(body,row,col,MatrixGrid.ReadTable(text,decimalComma:DecimalComma)));
+        StateHasChanged();
+    }
+    private async Task Import(InputFileChangeEventArgs e)
+    {
+        var id = Region.Id;
+        try
+        {
+            using var stream = e.File.OpenReadStream(2_000_000);
+            using var reader = new System.IO.StreamReader(stream);
+            string csv = await reader.ReadToEndAsync();
+            if (id == Region.Id && self != null) await Apply(() => MatrixGrid.ReadTable(csv, csv:true));
+        }
+        catch (IOException ex) { error = ex.Message; }
+    }
+    private async Task Export() => await JS.InvokeVoidAsync("matrixGrid.save", MatrixGrid.Csv(body));
+}

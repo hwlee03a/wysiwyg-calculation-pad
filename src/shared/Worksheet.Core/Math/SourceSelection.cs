@@ -47,10 +47,17 @@ public static partial class ExpressionEdit
         return last.Value is "+" or "-" or "*" or "/" or "^" or ":" or "=" or "," or "(" or "[" or "{" ? end : last.Index;
     }
 
+    public const string GreekLetters = "αβγδεζηθικλμνξοπρστυφχψωΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ";
+
     public static SourceSelection Insert(string source, int start, int length, string command)
     {
         if (start < 0 || length < 0 || start > source.Length - length)
             throw new ArgumentOutOfRangeException(nameof(start));
+        if (command.Length == 1 && GreekLetters.Contains(command, StringComparison.Ordinal))
+        {
+            if (source == "?") { start = 0; length = 1; }
+            return new(source.Remove(start, length).Insert(start, command), start, 1);
+        }
         if (length == 0)
         {
             int end = start;

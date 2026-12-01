@@ -90,7 +90,7 @@ public static partial class UnitDisplay
             throw new MathError($"Axis units {source} and {target} are incompatible.");
         return (value*from.Scale + (from.Offset-to.Offset))/to.Scale;
     }
-    public static string Format(Quantity q, string requested, SMathDisplay? style = null)
+    public static string Format(Quantity q, string requested, SMathDisplay? style = null, string format = "General", int digits = 6)
     {
         Unit u;
         if (string.IsNullOrWhiteSpace(requested))
@@ -115,12 +115,37 @@ public static partial class UnitDisplay
         var residual = q.Dim / u.Dim;
         double value = (q.Value - u.Offset) / u.Scale;
         if (!double.IsFinite(value)) throw new MathError("Value exceeds display range.");
-        string number = ImportedNumber.HasSettings(style) ? ImportedNumber.Format(value, style!) :
-            DefaultNumber(value, residual == default);
+        string number = format switch
+        {
+            "Fixed" => value.ToString("F" + digits, CultureInfo.InvariantCulture),
+            "Scientific" => value.ToString("E" + digits, CultureInfo.InvariantCulture),
+            "Engineering" => EngineeringNumber(value, digits),
+            "General" when digits != 6 => value.ToString("G" + Math.Clamp(digits, 1, 15), CultureInfo.InvariantCulture),
+            "General" when ImportedNumber.HasSettings(style) => ImportedNumber.Format(value, style!),
+            "General" => DefaultNumber(value, residual == default),
+            _ => throw new MathError("Choose General, Fixed, Scientific or Engineering format.")
+        };
         if (residual == default) return (number + " " + u.Symbol).Trim();
         string symbol = Catalog.DimensionText(residual);
         return (symbol.StartsWith("1/") ? "(" + number + symbol[1..] + ")" : "(" + number + " " + symbol + ")") + " · " + u.Symbol;
     }
+    private static string EngineeringNumber(double value, int digits)
+    {
+        // Splitting the scientific representation also handles subnormal values.
+        var parts = value.ToString("E16", CultureInfo.InvariantCulture).Split('E');
+        int exponent = int.Parse(parts[1], CultureInfo.InvariantCulture);
+        int remainder = (exponent % 3 + 3) % 3;
+        double mantissa = double.Parse(parts[0], CultureInfo.InvariantCulture) * Math.Pow(10, remainder);
+        exponent -= remainder;
+        if (Math.Abs(Math.Round(mantissa, digits)) >= 1000)
+        {
+            mantissa /= 1000;
+            exponent += 3;
+        }
+        return mantissa.ToString("F" + digits, CultureInfo.InvariantCulture) + "E" +
+            exponent.ToString("+0;-0;+0", CultureInfo.InvariantCulture);
+    }
+
     private static string DefaultNumber(double value, bool markRounding)
     {
         if (Math.Abs(value) is >= 1e6 and < 1e12 && Math.Truncate(value) == value)

@@ -8,7 +8,7 @@ using Worksheet.Core;
 using Worksheet.Core.Units;
 using Worksheet.Wpf;
 
-internal sealed class WpfEditorChecks(MainWindow window)
+internal sealed partial class WpfEditorChecks(MainWindow window)
 {
     private Canvas Paper => (Canvas)window.FindName("Paper");
     private TextBox Editor => Paper.Children.OfType<TextBox>().Single();

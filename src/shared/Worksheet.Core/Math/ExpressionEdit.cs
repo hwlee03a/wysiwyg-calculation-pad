@@ -41,19 +41,42 @@ public static partial class ExpressionEdit
         if (definition.Op == ":=")
             foreach (var parameter in definition.A.Args) variables.Add(parameter.Text);
 
-        Expr Visit(Expr node)
+        // When editing a single slot, retain the lexical variables introduced by its enclosing calls.
+        var ancestor = region.Formula;
+        bool declaring = false, pending = false;
+        foreach (var index in path)
+        {
+            if (ancestor.Op == "call" && !variables.Contains(ancestor.Text))
+            {
+                variables.UnionWith(AdvancedEvaluation.Locals(ancestor, index));
+                declaring |= AdvancedEvaluation.DeclaresAt(ancestor.Text, index);
+                pending |= AdvancedEvaluation.PendingLocals(ancestor, index);
+            }
+            ancestor = ancestor.Args[index];
+        }
+        Expr Visit(Expr node, HashSet<string> visible, bool declaration = false, bool deferNames = false)
         {
             if (node.Op == "name")
             {
-                if (!variables.Contains(node.Text) && Catalog.Lookup(node.Text) is { } unit)
+                if (declaration) return new("variable", node.Text);
+                if (deferNames && !visible.Contains(node.Text)) return node;
+                if (!visible.Contains(node.Text) && Catalog.Lookup(node.Text) is { } unit)
                     return new("unit", unit.Id);
                 return new("variable", node.Text);
             }
-            return node with { Args = node.Args.Select(Visit).ToArray() };
+            if (node.Args.Length == 0) return node;
+            return node with { Args = node.Args.Select((child, index) =>
+            {
+                bool builtIn = node.Op == "call" && !visible.Contains(node.Text);
+                var local = builtIn ? AdvancedEvaluation.Locals(node, index).ToArray() : [];
+                return Visit(child, local.Length == 0 ? visible : visible.Concat(local).ToHashSet(),
+                    declaration || builtIn && AdvancedEvaluation.DeclaresAt(node.Text, index),
+                    deferNames || builtIn && AdvancedEvaluation.PendingLocals(node, index));
+            }).ToArray() };
         }
 
-        if (expression.Op == ":=") return expression with { Args = [expression.A, Visit(expression.B)] };
+        if (expression.Op == ":=") return expression with { Args = [expression.A, Visit(expression.B, variables)] };
         if (region.Formula.Op == ":=" && !path.IsEmpty && path[0] == 0) return expression;
-        return Visit(expression);
+        return Visit(expression, variables, declaring, pending);
     }
 }

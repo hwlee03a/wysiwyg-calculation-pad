@@ -10,6 +10,9 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from advanced_math_checks import workbench
+from matrix_checks import matrix_checks
+from data_plot_checks import data_plots
 from area_checks import nested_areas
 from smath_checks import grouped_import, warning_layout, worker_unit_warning
 from canvas_checks import calendar_time_units, cursor_arrows, group_selection, paper_result_units, type_on_paper
@@ -69,6 +72,8 @@ def check(site_url, chromium):
         expect(math.nth(2).locator("output")).to_have_text("8 m³")
         expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
         function_and_modes(page)
+        workbench(page)
+        matrix_checks(page)
         type_on_paper(page)
         cursor_arrows(page)
         paper_result_units(page)
@@ -76,6 +81,7 @@ def check(site_url, chromium):
         group_selection(page)
         import_pressure(page)
         check_annotation(page)
+        data_plots(page)
         nested_areas(page)
         warning_layout(page)
         grouped_import(page)

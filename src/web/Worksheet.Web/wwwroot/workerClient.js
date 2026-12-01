@@ -99,6 +99,8 @@ window.worksheetWorker = (() => {
                 api.completed++;
                 request.resolve(data.rows.map(({ mesh, ...row }) => ({
                     ...row,
+                    plot: row.plot ? Object.fromEntries(Object.entries(row.plot).map(([key,value]) =>
+                        [key, value instanceof Float64Array ? new Uint8Array(value.buffer) : value])) : null,
                     vertices: mesh ? new Uint8Array(mesh.vertices.buffer) : null,
                     indices: mesh ? new Uint8Array(mesh.indices.buffer) : null
                 })));

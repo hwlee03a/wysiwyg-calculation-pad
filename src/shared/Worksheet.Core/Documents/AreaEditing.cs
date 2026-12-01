@@ -55,9 +55,9 @@ public static class AreaEditing
         for (var id = area.AreaId; id != null; id = areas[id.Value].AreaId) ancestors.Add(id.Value);
         double end = area.Y + area.Height;
         double y = sheet.Regions.Where(r => r.AreaId == areaId)
-            .Select(r => r.Y + Math.Max(r.Height, r.Kind == "Surface" ? 275 : 40) + 8)
+            .Select(r => r.Y + Math.Max(r.Height, r.Kind is "Surface" or "DataPlot" ? 275 : 40) + 8)
             .DefaultIfEmpty(area.Y + AreaLayout.HeaderHeight + 4).Max();
-        double growth = Math.Max(0, y + (child.Kind == "Surface" ? 275 : 40) + 8 - end);
+        double growth = Math.Max(0, y + (child.Kind is "Surface" or "DataPlot" ? 275 : 40) + 8 - end);
         var rows = sheet.Regions.Select(r =>
         {
             if (ancestors.Contains(r.Id)) return r with { Height = r.Height + growth, Collapsed = false };

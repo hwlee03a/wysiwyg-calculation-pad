@@ -9,11 +9,23 @@
     <div class="math-toolbar">
         <details class="insert-menu"><summary>Insert</summary>
             <div class="insert-items">
+                <button type="button" @onmousedown:preventDefault @onclick="InsertIntegral">Integral</button>
+                @foreach (var tool in AdvancedToolsForm.Tools)
+                {
+                    <button type="button" @onmousedown:preventDefault @onclick="() => OpenAdvanced(tool)">@(tool.Label == "Integral" ? "Integral settings" : tool.Label)</button>
+                }
+                <button type="button" @onclick="MakeMatrix">Matrix</button>
                 @Command("^", "Power", "^ → Space")
                 @Command("sub", "Subscript (variable name)", "_ → Space")
                 @Command("scripts", "Superscript and subscript (variable name)", "^ → _ → Space")
                 @Command("sqrt", "Square root", "sqrt(x)")
                 @Command("log", "Logarithm with base", "log(x, b)")
+                <details><summary>Greek letters</summary>
+                    <div class="greek-letters">@foreach (var symbol in ExpressionEdit.GreekLetters)
+                    {
+                        <button type="button" @onmousedown:preventDefault @onclick="() => Menu(symbol.ToString())">@symbol</button>
+                    }</div>
+                </details>
                 <details><summary>Brackets</summary>
                     @Command("round", "Parentheses", "( )")
                     @Command("square", "Square brackets", "[ ]")
@@ -32,6 +44,10 @@
             <button type="button" class="math-parent" @onclick="() => SelectPath([])">Whole expression</button>
         }
     </div>
+    @if (advanced is not null)
+    {
+        <AdvancedTools @key="advanced" Form="advanced" Submit="ApplyAdvanced" Cancel="() => advanced = null" />
+    }
     <div class="math-preview @(formula.HasBitOperation ? "bit-operation" : "")">
         @if (formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
         <MathNode Node="formula" Sheet="Sheet" Region="Region" Selection="path" SelectedPathChanged="SelectPath" SelectedScriptChanged="SelectScript" />
@@ -80,6 +96,7 @@
     protected override void OnParametersSet()
     {
         if (ReferenceEquals(observed, Region.Formula)) return;
+        advanced = null;
         observed = Region.Formula;
         formula = observed;
         path = [];
@@ -142,12 +159,14 @@
 
     public void SelectPath(int[] selected)
     {
+        advanced = null;
         path = selected;
         script = null;
         SetDraft(Editable(ExpressionEdit.At(formula, path)), selectAll: true);
     }
     public void SelectScript(MathScriptSelection selected)
     {
+        advanced = null;
         var node = ExpressionEdit.At(formula, selected.Path);
         if (!ScriptedName.TryParse(node.Text, out var name)) { SelectPath(selected.Path); return; }
         path = selected.Path;
@@ -161,6 +180,13 @@
         error = "";
         focus = selectAll ? (0, value.Length) : (value.Length, 0);
         StateHasChanged();
+    }
+    void MakeMatrix()
+    {
+        module?.InvokeVoid("closeMenu", input);
+        var node = MatrixGrid.Replace(ExpressionEdit.At(formula,path), MatrixGrid.Create(2,2));
+        Publish(node);
+        SelectPath(path);
     }
     void Parent()
     {
@@ -211,6 +237,7 @@
     }
     [JSInvokable] public void Typed(string text, int caret)
     {
+        advanced = null;
         Apply(text);
         var token = ExpressionEdit.CompletionToken(text, caret);
         (tokenStart, tokenLength) = (token.Start, token.Length);
@@ -270,6 +297,30 @@
             }
         }
         return false;
+    }
+    AdvancedToolsForm? advanced;
+    int[] advancedPath = [];
+    void OpenAdvanced(AdvancedToolsForm.Tool tool)
+    {
+        module?.InvokeVoid("closeMenu", input);
+        advancedPath = AdvancedToolsForm.FindTarget(formula, path, tool);
+        advanced = new(tool, ExpressionEdit.At(formula, advancedPath));
+    }
+    void ApplyAdvanced(Expr value)
+    {
+        path = advancedPath;
+        Publish(ExpressionEdit.Bind(Sheet, Region, path, value));
+        advanced = null;
+        SelectPath(path);
+    }
+    void InsertIntegral()
+    {
+        module?.InvokeVoid("closeMenu", input);
+        var integrand = ExpressionEdit.At(formula, path);
+        var integralPath = path;
+        Publish(AdvancedToolsForm.IntegralTemplate(integrand));
+        SelectPath([.. integralPath, integrand.Op == "hole" ? 0 : 1]);
+        advanced = null;
     }
     void Menu(string command)
     {

@@ -15,7 +15,9 @@
     <WorksheetFiles Document="sheet" Opened="OpenDocument" />
     <span class="separator"></span>
     <button aria-label="Add math" @onclick='() => Add("Math")'><b>+</b> Math</button>
+    <button @onclick="InsertMatrix">Insert matrix</button>
     <button aria-label="Add note" @onclick='() => Add("Note")'><b>+</b> Note</button>
+    <button aria-label="Add data plot" @onclick='() => Add("DataPlot")'><b>+</b> Data plot</button>
     <button aria-label="Add surface" @onclick='() => Add("Surface")'><b>+</b> Surface</button>
     <button aria-label="Add area" title="Group selected rows into an area" @onclick="GroupArea"><b>+</b> Area</button>
     <span class="separator"></span>
@@ -65,6 +67,10 @@
                                             <NumericResult Display="@display.Result" Unit="@item.Unit" Selected="@(selected == item.Id)"
                                                 Activated="() => OpenResultUnit(item.Id)" UnitChanged="value => ChangeResultUnit(item.Id, value)" />
                                         }
+                                        else if (answer?.Primitive is { } primitive)
+                                        {
+                                            <output><MathNode Node="primitive" /><span> + C</span></output>
+                                        }
                                         else { <output>@display.Result</output> }
                                     }
                                 </div>
@@ -80,6 +86,10 @@
                         {
                             <span class="note-content">@(item.Text.Length == 0 ? "Note" : item.Text)</span>
                         }
+                        else if (item.Kind == "DataPlot")
+                        {
+                            <DataPlotPanel Region="item" Answer="answer" RegionChanged="UpdateRegion" />
+                        }
                         else if (item.Kind == "Surface")
                         {
                             <SurfacePanel Region="item" Answer="answer" RegionChanged="UpdateRegion" />
@@ -91,7 +101,7 @@
                         else if (item.UnsupportedDescription.Length > 0) { <div class="note-content">@item.UnsupportedDescription</div> }
                         @if (display.HasWarning)
                         {
-                            <div class="cell-diagnostics" role="status" title="@display.WarningText">@if (display.Error != null) {<span>@display.Error</span>}@if (display.UnitWarning != null) {<span class="import-unit-warning">@display.UnitWarning</span>}</div>
+                            <div class="cell-diagnostics @(answer?.Failed == true && AdvancedToolsForm.SolverHint(item.Formula, display.Error) != null ? "solver-diagnostics" : "")" role="status" title="@display.WarningText">@if (display.Error != null) {<span>@display.Error</span>}@if (display.UnitWarning != null) {<span class="import-unit-warning">@display.UnitWarning</span>}</div>
                         }
                     </div>
                 }
@@ -101,7 +111,7 @@
     <aside class="inspector" aria-label="Region editor">
         @if (Current is { } region)
         {
-            <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind)</h2></div>
+            <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind == "DataPlot" ? "Data plot" : region.Kind)</h2></div>
             @if (region.Kind is "Math" or "Surface")
             {
                 <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" PendingInsertion="@(region.Id == insertion?.Id)" PaperActive="@(paperEditor == region.Id)" MoveInsertion="MoveInsertion" Advance="AdvancePaper" FormulaChanged="value => UpdateFormula(region.Id, value)" />
@@ -109,6 +119,15 @@
             @if (region.Kind == "Math")
             {
                 <UnitEditor @key='(region.Id, "unit")' Value="@region.Unit" ValueChanged="value => ChangeResultUnit(region.Id, value)" />
+                @if (MatrixGrid.Shape(MatrixGrid.Body(region.Formula), out _, out _))
+                {
+                    <MatrixEditor @key='(region.Id, "matrix")'  Sheet="sheet" Region="region" @bind-DecimalComma="matrixDecimalComma" Changed="value => UpdateFormula(region.Id, value)" />
+                }
+                @if (answers.GetValueOrDefault(region.Id)?.Matrix is { } table)
+                {
+                    <button @onclick='() => JS.InvokeVoidAsync("matrixGrid.save", MatrixGrid.CsvValues(table)).AsTask()'>Export values (SI CSV)</button>
+                }
+                <AdvancedToolsFormat Region="region" Changed="UpdateRegion" />
                 <label>Mode <select value="@region.Mode" @onchange="e => UpdateRegion(region with { Mode = Text(e) })">
                     @foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" }) { <option>@mode</option> }
                 </select></label>
@@ -121,6 +140,10 @@
             {
                 <label>Note text <textarea value="@region.Text" @oninput="e => UpdateRegion(region with { Text = Text(e) })"></textarea></label>
             }
+            else if (region.Kind == "DataPlot")
+            {
+                <DataPlotSettingsPanel @key="region.Id" Region="region" RegionChanged="UpdateRegion" />
+            }
             else if (region.Kind == "Surface")
             {
                 <SurfacePanel Region="region" Answer="answers.GetValueOrDefault(region.Id)" Selected="true" SettingsOnly="true" RegionChanged="UpdateRegion" />
@@ -132,6 +155,10 @@
             @if (CellDisplay.For(region, answers.GetValueOrDefault(region.Id)) is { HasWarning: true } details)
             {
                 <p class="inspector-warning">@details.WarningText</p>
+                @if (AdvancedToolsForm.SolverHint(region.Formula, details.Error) is { } solveHint)
+                {
+                    <p class="solver-hint">@solveHint</p>
+                }
             }
             <details class="geometry"><summary>Position</summary><div class="field-pair">
                 <label>X position <input type="number" min="0" value="@N(region.X)" @onchange="e => MoveField(region, e, true)" /></label>

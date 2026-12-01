@@ -17,7 +17,7 @@ public sealed record Expr(string Op, string Text, params Expr[] Args)
     public bool HasBitOperation => Op == "xor" || Args.Any(child => child.HasBitOperation);
     internal static int Precedence(string op) => op switch
     {
-        ":=" => 0, "xor" => 5, "+" or "-" => 10, "*" or "/" or "skew" or "frac" => 20,
+        ":=" => 0, "==" or "!=" or "<" or "<=" or ">" or ">=" => 2, "xor" => 5, "+" or "-" => 10, "*" or "/" or "skew" or "frac" => 20,
         "neg" => 29, "^" => 30, _ => 40
     };
     public string Source() => Write(0);
@@ -48,7 +48,7 @@ public sealed class FormulaParser
 {
     private static Regex Lexer(string identifier) => new(
         @"\G\s*(?:(?<n>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|(?<id>[@$]?(?:" + identifier +
-        @"))|(?<op>:=|///|//|\*\*|[+\-*/^(){}\[\],=?]))", RegexOptions.CultureInvariant);
+        @"))|(?<op>:=|<=|>=|!=|==|///|//|\*\*|[+\-*/^(){}\[\],=<>?]))", RegexOptions.CultureInvariant);
     private static readonly Regex LegacyLex = Lexer(ScriptedName.Identifier);
     private static readonly Regex InteractiveLex = Lexer(ScriptedName.Pattern + "|" + ScriptedName.Identifier);
     private readonly bool interactive;
@@ -60,6 +60,7 @@ public sealed class FormulaParser
         this.interactive = interactive;
         if (source.Length > 16384) throw new MathError("Expression exceeds the input size limit.");
         source = source.Trim().Replace('−', '-').Replace('×', '*').Replace('·', '*')
+            .Replace("≤", "<=").Replace("≥", ">=").Replace("≠", "!=")
             .Replace("⁻¹", "**(-1)").Replace("²", "**2").Replace("³", "**3").Replace("⁴", "**4");
         var lex = interactive ? InteractiveLex : LegacyLex;
         for (int i = 0; i < source.Length;)
@@ -129,9 +130,10 @@ public sealed class FormulaParser
             bool implicitProduct = pos < tokens.Count && (tokens[pos].Kind is "id" or "n" || op is "(" or "[" or "{");
             op = implicitProduct ? "*" : op switch
             {
+                "=" when pos + 1 < tokens.Count => "==",
                 "^" when interactive => "xor", "**" => "^", "//" => "frac", "///" => "skew", _ => op
             };
-            int precedence = op is "+" or "-" or "*" or "/" or "frac" or "skew" or "^" or "xor"
+            int precedence = op is "+" or "-" or "*" or "/" or "frac" or "skew" or "^" or "xor" or "<" or "<=" or ">" or ">=" or "==" or "!="
                 ? Expr.Precedence(op) : -1;
             if (precedence < minimum) break;
             if (!implicitProduct) pos++;

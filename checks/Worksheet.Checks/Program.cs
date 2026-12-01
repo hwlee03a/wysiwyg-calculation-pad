@@ -16,6 +16,16 @@ if (args.Length > 0)
 
 var checks = new (string Name, Action Run)[]
 {
+    ("Matrix-valued functions, unit-aware vectors, ranges and arithmetic", MatrixChecks.Calculations),
+    ("Excel ranges, CSV round trips and coordinate-preserving matrix resize", MatrixChecks.Tables),
+    ("Real polynomial roots, Newton convergence and bracketed roots", EquationSolverChecks.Run),
+    ("Inverse, trigonometric and repeated integration formulas", WorksheetCalculusTableChecks.Run),
+    ("Coupled linear and nonlinear systems", NumericalSystemsChecks.Systems),
+    ("Closed constraints and local minimization", NumericalSystemsChecks.Optimization),
+    ("Adaptive integration of coupled states", NumericalSystemsChecks.Ode),
+    ("Primitive rules, quadrature, numerical derivatives and substitution display", CalculusChecks.Run),
+    ("XY and XYZ data, axes and selectable color scales", DataPlotChecks.Run),
+    ("Advanced worksheet entry, ordered bindings and native persistence", AdvancedWorksheetChecks.Run),
     ("Pressure divided by force has dimensions of inverse area", () =>
     {
         var area = Dimension.LengthBase.Pow(2);

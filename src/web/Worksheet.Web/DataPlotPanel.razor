@@ -1,0 +1,84 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@using System.Globalization
+@using System.Text
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="data-plot" @ref="view" data-xyz="@(Answer?.Plot?.Z != null ? "true" : "false")" style="@Size">
+@if (Answer?.Plot is { } data)
+{
+    <svg viewBox="0 0 390 250" role="img" aria-label="@(data.Z == null ? "XY data plot" : "XYZ data plot. Drag or use arrow keys to rotate; Home resets the view.")"
+        tabindex="@(data.Z == null ? -1 : 0)" data-points="@data.X.Length" data-plot-style="@Region.Plot.Style" data-color-scale="@(data.Color == null ? null : Region.Plot.Palette)">
+        @drawing
+    </svg>
+}
+else { <span role="status">@(Answer?.Display is { Length: > 0 } message ? message : "Calculating plot…")</span> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Region Region { get; set; } = default!;
+    [Parameter] public Answer? Answer { get; set; }
+    [Parameter] public EventCallback<Region> RegionChanged { get; set; }
+    private ElementReference view;
+    private DotNetObjectReference<DataPlotPanel>? receiver;
+    private DataPlotData? lastData;
+    private CameraState? lastCamera;
+    private DataPlotSettings? lastSettings;
+    private MarkupString drawing;
+    private string Size => FormattableString.Invariant($"width:{(Region.Width > 80 ? Region.Width : 390)}px;height:{(Region.Height > 80 ? Region.Height : 250)}px");
+
+    protected override void OnParametersSet()
+    {
+        if (lastData == Answer?.Plot && lastSettings == Region.Plot && lastCamera == Region.Camera) return;
+        lastData = Answer?.Plot; lastSettings = Region.Plot; lastCamera = Region.Camera;
+        Draw(Region.Camera);
+    }
+
+    private void Draw(CameraState camera)
+    {
+        if (Answer?.Plot is not { } data) return;
+        var scene = DataPlotDrawing.Build(data, Region.Plot, camera);
+        var svg = new StringBuilder();
+        static string F(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+        foreach (var group in scene.Lines.GroupBy(line => (line.Color,line.Width)))
+        {
+            svg.Append($"<path fill='none' stroke='{group.Key.Color}' stroke-width='{F(group.Key.Width)}' d='");
+            foreach (var line in group) svg.Append($"M{F(line.A.X)} {F(line.A.Y)}L{F(line.B.X)} {F(line.B.Y)}");
+            svg.Append("'/>");
+        }
+        foreach (var group in scene.Dots.GroupBy(dot => dot.Color))
+        {
+            svg.Append($"<path fill='none' stroke='{group.Key}' stroke-width='4' stroke-linecap='round' d='");
+            foreach (var dot in group) svg.Append($"M{F(dot.Point.X)} {F(dot.Point.Y)}h0.01");
+            svg.Append("'/>");
+        }
+        foreach (var text in scene.Labels)
+            svg.Append($"<text x='{F(text.Point.X)}' y='{F(text.Point.Y)}' font-size='10' fill='#23353d'>{System.Net.WebUtility.HtmlEncode(text.Label)}</text>");
+        drawing = new MarkupString(svg.ToString());
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        receiver = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("worksheetDataPlot.attach", view, receiver);
+    }
+
+    [JSInvokable]
+    public async Task Rotate(double dx, double dy, bool commit, bool reset)
+    {
+        if (Answer?.Plot?.Z == null) return;
+        var camera = reset ? new CameraState() : Region.Camera with { Yaw = Region.Camera.Yaw + dx, Pitch = Math.Clamp(Region.Camera.Pitch + dy,-85,85) };
+        if (commit) await RegionChanged.InvokeAsync(Region with { Camera = camera });
+        else { Draw(camera); StateHasChanged(); }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (receiver == null) return;
+        try { await JS.InvokeVoidAsync("worksheetDataPlot.detach", view); }
+        finally { receiver.Dispose(); }
+    }
+}
