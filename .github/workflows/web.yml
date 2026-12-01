@@ -1,0 +1,29 @@
+name: Browser worksheet acceptance
+on:
+  push:
+    branches: [main]
+    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore web packages
+        run: dotnet restore src/web/Worksheet.Web --configfile src/web/NuGet.Config
+      - name: Publish static site
+        run: dotnet publish src/web/Worksheet.Web -c Release --no-restore -warnaserror -o "$RUNNER_TEMP/web"
+      - name: Install browser test tools
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Test the published site with the network disconnected after startup
+        run: python checks/web/browser_check.py "$RUNNER_TEMP/web/wwwroot"

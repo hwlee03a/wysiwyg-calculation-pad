@@ -1,0 +1,43 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Worksheet.Core
+
+<main>
+    <h1>Calculation Pad</h1>
+    <p>Enter an expression with units. Calculations run in this browser.</p>
+    <form @onsubmit="Calculate" @onsubmit:preventDefault>
+        <label for="expression">Expression</label>
+        <input id="expression" spellcheck="false" autocomplete="off" @bind="expression" @bind:event="oninput" />
+        <label for="unit">Result unit <small>(optional)</small></label>
+        <input id="unit" spellcheck="false" autocomplete="off" @bind="unit" @bind:event="oninput" />
+        <button type="submit">Calculate</button>
+    </form>
+    <section aria-labelledby="result-heading">
+        <h2 id="result-heading">Result</h2>
+        <output aria-live="polite" class="@(answer.Failed ? "error" : "")">@answer.Display</output>
+    </section>
+</main>
+
+@code {
+    private string expression = "2 kN / (20 cm²)";
+    private string unit = "MPa";
+    private Answer answer = new();
+
+    protected override void OnInitialized() => Calculate();
+
+    private void Calculate()
+    {
+        try
+        {
+            var region = new Region { Unit = unit.Trim() };
+            var sheet = Sheet.Blank() with { Regions = [region] };
+            var formula = ExpressionEdit.Bind(sheet, region, [], FormulaParser.Parse(expression));
+            sheet = sheet.Replace(region with { Formula = formula });
+            answer = Calculation.Run(sheet)[region.Id];
+        }
+        catch (MathError error)
+        {
+            answer = new(error.Message, Failed: true);
+        }
+    }
+}
