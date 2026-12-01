@@ -2,7 +2,7 @@
 
 An engineering worksheet for the browser and Windows. Write equations on the page, define quantities with units, and plot measured data or computed solutions. Both editors use the same C# engine on your device. The browser app runs on GitHub Pages and performs calculations and file operations locally.
 
-**[Open Calculation Pad](https://hwlee03a.github.io/wysiwyg-calculation-pad/)** · **[User manual (English)](docs/USER_MANUAL.en.md)** · **[사용자 매뉴얼 (한국어)](docs/USER_MANUAL.ko.md)** · **[Windows downloads](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml)**
+**[Open Calculation Pad](https://hwlee03a.github.io/wysiwyg-calculation-pad/)** · **[User manual (English)](docs/USER_MANUAL.en.md)** · **[사용자 매뉴얼 (한국어)](docs/USER_MANUAL.ko.md)** · **[Windows app ZIP · 0.3.0](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204/artifacts/15496781208)**
 
 ## What you can calculate
 
@@ -18,7 +18,7 @@ The solvers work in the finite real domain. An equation system or optimization c
 
 ## Run on Windows
 
-Download **Calculation-Pad-Windows** under **Artifacts** at the bottom of a successful run in [Windows builds](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml), extract the whole ZIP and launch `Worksheet.Wpf.exe`. The app uses the .NET 10 Windows Desktop Runtime. The Windows .NET 10 SDK also includes the runtime.
+Sign in to GitHub to download the Windows app ZIP. You can also find **Calculation-Pad-Windows** under **Artifacts** at the bottom of a successful run in [Windows builds](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml), extract the whole ZIP and launch `Worksheet.Wpf.exe`. The app uses the .NET 10 Windows Desktop Runtime. The Windows .NET 10 SDK also includes the runtime.
 
 ### Build the WPF application from the source ZIP
 

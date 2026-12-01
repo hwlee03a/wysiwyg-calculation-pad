@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.2.6 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749/artifacts/15493606190) · [Windows 실행·빌드 안내](README.md#run-on-windows)
+**0.3.0 웹·Windows 계산지.** 공통 엔진 검사 36/36, Windows 편집·인쇄 및 공개 Pages 주소의 오프라인 계산 검사를 통과했다. 방정식·최적화·ODE·적분과 행렬·데이터 그래프를 같은 파일에서 사용한다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204/artifacts/15496781208) · [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,6 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
+| 14–16, 29 | 방정식·최적화·미분방정식·적분, 구간별 함수, 대입·서식, 행렬·CSV 및 XY/XYZ 그래프 | [편집·계산·인쇄·패키지 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204) | [로컬 계산·배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513098) | 4차 다항식의 실근, Excel 붙여넣기, 색상축을 가진 3D 데이터와 적분 변수 슬롯·기호 출력을 포함한다. [검증한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637) |
 | 31 | SMath Area 가져오기·생성·접기/펼치기 | [Windows 편집·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
 | 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
 | 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
@@ -96,3 +97,4 @@
 | 2026-12-01 | 30 | 미정의 변수, 차원 오류, SMath 가져오기 경고를 설명 아래로 옮겼다. 폭이 좁은 셀과 오른쪽에 메모가 붙은 셀, 오류 수정, 인쇄 시의 배경·배치를 검사한다. [웹 검사](checks/web/smath_checks.py) · [Windows 검사](checks/Worksheet.WindowsChecks/WpfRenderChecks.cs) |
 | 2026-12-01 | 15, 30–31 | SMath Area의 하위 셀과 끝 경계를 복원하고 두 편집기에 접기·펼치기를 추가했다. 원본에서 내부 수식 3개와 메모 2개가 접히고 바깥 결과가 유지됨을 확인했다. 경고는 한 줄, 넘친 문구는 말줄임표와 툴팁으로 표시한다. [공유 검사](checks/Worksheet.Checks/AreaChecks.cs) · [브라우저 검사](checks/web/area_checks.py) |
 | 2026-12-01 | 14–16, 29 | 0.3.0 고급 계산을 웹·WPF에 연결했다. 실수 다항식의 해, Newton·구간 탐색, 다변수 문제, 상미분방정식 시간표, 치환·부분적분, 데이터 그래프 및 CSV를 검증한다. [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md) |
+| 2026-12-01 | 14–16, 29 | 0.3.0에서 기존 파일 기본 설정, 구간 연쇄 비교, 해석적 유리수 1/3, 부정적분의 적분상수, 연립계와 제약조건, 그래프 시점·인쇄 및 행렬 수치 CSV 내보내기를 확인했다. 웹·Windows에 배포한 코드는 [f509c79](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637)이다. |

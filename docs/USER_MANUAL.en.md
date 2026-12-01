@@ -45,7 +45,7 @@ Click the numeric result on the browser paper or use **Math → Result unit** on
 
 ## 4. Work with matrices and spreadsheet data
 
-Choose **Insert matrix** in the browser or **Insert → Matrix** on Windows. Set the row and column counts, resize, and edit the grid. To use a matrix elsewhere, define it in an earlier math cell. Entries are in row order, and row and column numbers start at **1**.
+Choose **Insert matrix** in the browser or **Insert → Matrix** on Windows. Set **Rows** and **Columns**, choose **Resize matrix**, and edit the grid on the right. Resizing keeps the upper-left overlap and fills new cells with zero. **Undo** restores the previous grid. To use a matrix elsewhere, define it in an earlier math cell. Entries are in row order, and row and column numbers start at **1**.
 
 ```text
 data := matrix(3,2, 0,0, 1,2, 2,4)
@@ -60,13 +60,15 @@ Both results are **2**. `vec(1,2,3)` creates a column vector. `dot(vec(1,2),vec(
 
 ## 5. Plot data and surfaces
 
-**Data plot** draws a curve or a point cloud. Choose the source and provide X and Y. Add Z for a spatial plot, or **Color** for a separate value mapped to the color scale.
+**Data plot** draws a curve or a point cloud. In the browser choose **+ Data plot**, fill in the right sidebar, and choose **Apply plot settings**. In Windows select the plot and choose **Properties** on the toolbar. The Windows source labels are **Sample**, **Vectors**, and **Columns**. Choose the source and provide X and Y. Add Z for a spatial plot, or **Color** for a separate value mapped to the color scale.
 
 | Source | Example |
 |---|---|
 | **Sample expressions in t** | Use X = `t`, Y = `sin(t)`, limits `0` and `6.283185307`, and 65 samples for one cycle. The sample count can range from 2 to 4,096. |
 | **Coordinate vectors** | Enter `vec(0,1,2)` for X and `vec(0,2,4)` for Y. All selected vectors, including optional Z and Color, must have equal length. |
 | **Matrix columns** | Enter `data` from section 4 as **Data matrix**, choose X column `1` and Y column `2`. The plot joins (0,0), (1,2) and (2,4) with **Line** or **Both**. Choose **Points** for separate markers. |
+
+Drag an XYZ data plot to rotate it. In the browser you can also focus the plot, rotate with the arrow keys and restore the initial view with **Home**. On Windows double-click it to reset.
 
 **3D Surface** samples a height over an X–Y grid. Try `x*x+y*y` on both axes from −1 to 1, with X, Y and Z units set to `1`. At 65 samples per axis the complete surface has 8,192 triangles. For a dimensional formula, match its result to the Z sample unit. Each axis can have a separate compatible display unit. Drag a surface to rotate, **Shift+drag** to pan, scroll to zoom and double-click to fit.
 
