@@ -42,7 +42,7 @@ internal static class Program
         bool HasText(string value)=>Children<TextBlock>(paper).Any(t=>t.Text==value);
         WaitFor(()=>HasText("1 MPa"));
         var number=Children<TextBlock>(paper).Single(t=>t.Text=="20");
-        number.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=UIElement.MouseLeftButtonDownEvent});
+        ((Border)number.Parent).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=UIElement.MouseLeftButtonDownEvent});
         KeyEvent(window,Key.F2,Keyboard.PreviewKeyDownEvent);
         var denominator=paper.Children.OfType<TextBox>().Single();
         denominator.Text="40";
