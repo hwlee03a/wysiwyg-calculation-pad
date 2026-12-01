@@ -29,6 +29,14 @@ jobs:
             $outputs += "worksheet.pdf"
           }
           dotnet run --project checks/Worksheet.WindowsChecks -c Release --no-build -- @outputs
+      - name: Inspect printed pages
+        shell: pwsh
+        run: |
+          if (Test-Path worksheet.pdf) {
+            python -m pip install --disable-pip-version-check --only-binary=:all: pymupdf==1.26.5
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            python checks/Worksheet.WindowsChecks/inspect_pdf.py worksheet.pdf
+          }
       - name: Package Windows application
         run: dotnet publish src/Worksheet.Wpf -c Release --no-restore -o dist
       - uses: actions/upload-artifact@v4
