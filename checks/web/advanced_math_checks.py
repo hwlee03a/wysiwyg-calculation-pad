@@ -49,7 +49,7 @@ def workbench(page):
     form.get_by_label("Condition 1").fill("x < 0")
     form.get_by_label("Value 1").fill("-x")
     form.get_by_role("button", name="Add case").click()
-    form.get_by_label("Condition 2").fill("x < 5")
+    form.get_by_label("Condition 2").fill("0 <= x < 5")
     form.get_by_label("Value 2").fill("x")
     form.get_by_label("Otherwise").fill("5")
     piece = commit(form)

@@ -18,6 +18,9 @@ internal static class AdvancedWorksheetChecks
         Add("force := 2 kN");
         Add("area := 20 cm²");
         var pressure = Add("force/area", true);
+        var outside = Add("piecewise(0 < -3 <= 5, 10, 20)");
+        var inside = Add("1 < 3 <= 4 < 5");
+        var guard = Add("0 < -1 && sqrt(-1) > 0");
         var lazy = Add("piecewise(1 < 2, 7, 1/0)");
         Add("clip(x) := piecewise(x < 0, -x, x < 5, x, 5)");
         var clip = Add("clip(-3)+clip(4)+clip(7)");
@@ -31,6 +34,7 @@ internal static class AdvancedWorksheetChecks
         var fallback = Add("bracket(cos(x)-x,x,0,1)");
         var sys = Add("system(vec(x+y==3,x-y==1),vec(x,y),vec(0,0))");
         var opt = Add("minimize(x*x+y*y,vec(x,y),vec(0,0),vec(),vec(),vec(x+y >= 2),vec())");
+        var interval = Add("minimize(x*x,vec(x),vec(1),vec(),vec(),vec((2 <= x <= 3)),vec())");
         Add("trajectory := ode(vec(v,-x),t,vec(x,v),vec(1,0),0,π,12)");
         var ode = Add("at(trajectory,13,2)");
         Add("displacement(duration) := integral(3*t,t,0,duration)");
@@ -48,12 +52,14 @@ internal static class AdvancedWorksheetChecks
         void Near(Region r, double expected, double tolerance = 1e-6) =>
             Require(A(r).Value is { } value && Math.Abs(value.Value - expected) < tolerance, r.Formula.Source() + " gave " + A(r).Display);
         Require(A(pressure).Display.Contains("2 kN / (20 cm²) = "));
+        Near(outside,20); Near(inside,1); Near(guard,0);
         Near(lazy,7); Near(clip,12); Require(A(mismatch).Failed);
         Require(A(eq).Matrix is { Rows: 4 } roots && roots.Cells.Select(q => Math.Round(q.Value, 8)).SequenceEqual([-2d,-1,1,2]));
         Require(A(namedRoots).Matrix is { Rows: 2 } both && both.Cells.Select(q => q.Value).SequenceEqual([-3d, 3]));
         Require(A(guess).Failed && A(guess).Display.Contains("Graph")); Near(fallback,.7390851332);
         Require(A(sys).Matrix is { Rows: 2 } pair && Math.Abs(pair[0,0].Value-2) < 1e-7 && Math.Abs(pair[1,0].Value-1) < 1e-7);
         Require(A(opt).Matrix is { Rows: 2 } minimum && minimum.Cells.All(q => Math.Abs(q.Value-1) < 1e-5), A(opt).Display);
+        Require(A(interval).Matrix is { Rows: 1 } constrained && Math.Abs(constrained[0,0].Value - 2) < 1e-5, A(interval).Display);
         Require(A(opt).Display.Contains("Minimum value = ") && A(fraction).Display == "1/3");
         Near(ode,-1); Near(i,6); Require(A(prim).Display.EndsWith("+ C"));
         Near(diff,6); Require(A(diff).Value?.Dim == Catalog.Get("m").Dim); Near(last,7);

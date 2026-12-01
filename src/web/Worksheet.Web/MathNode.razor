@@ -30,7 +30,7 @@ else
         declared = Declarations ?? (Sheet is not null && Region is not null
             ? ExpressionEdit.VisibleVariables(Sheet, Region).ToHashSet() : new HashSet<string>());
     }
-    int Rank => Node.Op switch { ":=" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" => 4, "neg" => 5, "^" => 6, _ => 10 };
+    int Rank => Node.Op switch { ":=" or "and" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" => 4, "neg" => 5, "^" => 6, _ => 10 };
     bool IsDeclared => declared.Contains(Node.Text) || (Region?.Formula.Op == ":=" && Path.SequenceEqual(new[] { 0 }));
     Task Script(bool upper) => SelectedScriptChanged.HasDelegate
         ? SelectedScriptChanged.InvokeAsync(new MathScriptSelection(Path, upper)) : SelectedPathChanged.InvokeAsync(Path);
@@ -116,7 +116,7 @@ else
             break;
         default:
             @Part(0, Rank)
-            <span class="math-operator">@(Node.Op switch { "*" => "·", "-" => "−", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "==" => "=", _ => Node.Op })</span>
+            <span class="math-operator">@(Node.Op switch { "*" => "·", "-" => "−", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "and" => "∧", "==" => "=", _ => Node.Op })</span>
             @Part(1, Rank + 1)
             break;
     }

@@ -127,6 +127,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
         }
         if (n.Op == "hole") throw new MathError("Incomplete expression.");
         var left = Child(n.A);
+        if (n.Op == "and") return new(Quantity.Scalar(left) != 0 && Quantity.Scalar(Child(n.B)) != 0 ? 1 : 0);
         if (n.Op == "neg") return new(-left.Value, left.Dim, left.Absolute, left.InformationPower, left.Preferred);
         if (n.Op == "*" && n.B.Op is "unit" or "name" && (n.B.Op == "unit" || !env.Items.ContainsKey(n.B.Text)) &&
             Catalog.Lookup(n.B.Text) is { Absolute: true } t && left.Dim == default)

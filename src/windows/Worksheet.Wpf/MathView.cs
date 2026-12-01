@@ -109,7 +109,7 @@ internal static class MathView
         {
             int rank = n.Op switch
             {
-                ":=" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" or "skew" => 4,
+                ":=" or "and" => 0, "<" or "<=" or ">" or ">=" or "==" or "!=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" or "skew" => 4,
                 "neg" => 5, "number" when n.Text.StartsWith('-') => 5, "^" => 6, _ => 9
             };
             FrameworkElement Part(int i, double? smaller = null, int precedence = 0, string placeholder = "□") => Draw(n.Args[i], [.. path, i], smaller ?? size, precedence, placeholder);
@@ -196,7 +196,7 @@ internal static class MathView
                     if (count < n.Args.Length) { var sub = Part(1, Math.Max(11, size * .72)); sub.Margin = new Thickness(0, size * .55, 0, 0); fun.Children.Add(sub); }
                     fun.Children.Add(Fence("(", args, ")", size)); result = fun; break;
                 default:
-                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "==" => "=", _ => n.Op };
+                    var symbol = n.Op switch { "*" => "·", "-" => "−", ":=" => "≔", "xor" => "^", "<=" => "≤", ">=" => "≥", "!=" => "≠", "and" => "∧", "==" => "=", _ => n.Op };
                     result = Row(Part(0, precedence: rank), Label(" " + symbol + " ", size), Part(1, precedence: rank + 1)); break;
             }
             if (rank < parent) result = Fence("(", result, ")", size);

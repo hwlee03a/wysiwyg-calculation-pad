@@ -127,7 +127,7 @@ public static class Substitution
             "*" => "×",
             "frac" or "skew" => "/",
             "-" => "−",
-            "xor" => "XOR",
+            "xor" => "XOR", "and" => "∧",
             _ => op
         };
         return new(left.At(precedence + (op == "^" ? 1 : 0)) + " " + symbol + " " +

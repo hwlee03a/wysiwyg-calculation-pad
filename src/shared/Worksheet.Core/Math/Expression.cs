@@ -15,9 +15,10 @@ public sealed record Expr(string Op, string Text, params Expr[] Args)
     public Expr B => Args[1];
     [System.Text.Json.Serialization.JsonIgnore]
     public bool HasBitOperation => Op == "xor" || Args.Any(child => child.HasBitOperation);
+    internal static bool IsComparison(string op) => op is "==" or "!=" or "<" or "<=" or ">" or ">=";
     internal static int Precedence(string op) => op switch
     {
-        ":=" => 0, "==" or "!=" or "<" or "<=" or ">" or ">=" => 2, "xor" => 5, "+" or "-" => 10, "*" or "/" or "skew" or "frac" => 20,
+        ":=" => 0, "and" => 1, "==" or "!=" or "<" or "<=" or ">" or ">=" => 2, "xor" => 5, "+" or "-" => 10, "*" or "/" or "skew" or "frac" => 20,
         "neg" => 29, "^" => 30, _ => 40
     };
     public string Source() => Write(0);
@@ -37,7 +38,7 @@ public sealed record Expr(string Op, string Text, params Expr[] Args)
             "neg" => "-" + A.Write(precedence),
             ":=" => A.Source() + " := " + B.Source(),
             _ => A.Write(precedence + (Op == "^" ? 1 : 0)) + " " +
-                (Op switch { "frac" => "//", "skew" => "///", "^" => "**", "xor" => "^", _ => Op }) + " " +
+                (Op switch { "frac" => "//", "skew" => "///", "^" => "**", "xor" => "^", "and" => "&&", _ => Op }) + " " +
                 B.Write(precedence + (Op == "^" ? 0 : 1))
         };
         return precedence < minimum ? "(" + source + ")" : source;
@@ -48,7 +49,7 @@ public sealed class FormulaParser
 {
     private static Regex Lexer(string identifier) => new(
         @"\G\s*(?:(?<n>(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|(?<id>[@$]?(?:" + identifier +
-        @"))|(?<op>:=|<=|>=|!=|==|///|//|\*\*|[+\-*/^(){}\[\],=<>?]))", RegexOptions.CultureInvariant);
+        @"))|(?<op>:=|&&|<=|>=|!=|==|///|//|\*\*|[+\-*/^(){}\[\],=<>?]))", RegexOptions.CultureInvariant);
     private static readonly Regex LegacyLex = Lexer(ScriptedName.Identifier);
     private static readonly Regex InteractiveLex = Lexer(ScriptedName.Pattern + "|" + ScriptedName.Identifier);
     private readonly bool interactive;
@@ -60,7 +61,7 @@ public sealed class FormulaParser
         this.interactive = interactive;
         if (source.Length > 16384) throw new MathError("Expression exceeds the input size limit.");
         source = source.Trim().Replace('−', '-').Replace('×', '*').Replace('·', '*')
-            .Replace("≤", "<=").Replace("≥", ">=").Replace("≠", "!=")
+            .Replace("∧", "&&").Replace("≤", "<=").Replace("≥", ">=").Replace("≠", "!=")
             .Replace("⁻¹", "**(-1)").Replace("²", "**2").Replace("³", "**3").Replace("⁴", "**4");
         var lex = interactive ? InteractiveLex : LegacyLex;
         for (int i = 0; i < source.Length;)
@@ -124,20 +125,27 @@ public sealed class FormulaParser
             else left = new(kind, name);
         }
         else throw new MathError("Expected a number, name or expression.");
+        Expr? previousComparisonOperand = null;
         while (true)
         {
             string op = Current;
             bool implicitProduct = pos < tokens.Count && (tokens[pos].Kind is "id" or "n" || op is "(" or "[" or "{");
             op = implicitProduct ? "*" : op switch
             {
-                "=" when pos + 1 < tokens.Count => "==",
+                "&&" => "and", "=" when pos + 1 < tokens.Count => "==",
                 "^" when interactive => "xor", "**" => "^", "//" => "frac", "///" => "skew", _ => op
             };
-            int precedence = op is "+" or "-" or "*" or "/" or "frac" or "skew" or "^" or "xor" or "<" or "<=" or ">" or ">=" or "==" or "!="
+            int precedence = op is "+" or "-" or "*" or "/" or "frac" or "skew" or "^" or "xor" or "and" or "<" or "<=" or ">" or ">=" or "==" or "!="
                 ? Expr.Precedence(op) : -1;
             if (precedence < minimum) break;
             if (!implicitProduct) pos++;
-            left = Expr.Bin(op, left, Read(precedence + (op == "^" ? 0 : 1)));
+            var right = Read(precedence + (op == "^" ? 0 : 1));
+            // In an interval test each comparison shares the preceding right operand.
+            // 0 < x <= 5 means (0 < x) && (x <= 5), including when x is outside the interval.
+            left = Expr.IsComparison(op) && previousComparisonOperand != null
+                ? Expr.Bin("and", left, Expr.Bin(op, previousComparisonOperand, right))
+                : Expr.Bin(op, left, right);
+            previousComparisonOperand = Expr.IsComparison(op) ? right : null;
         }
         depth--;
         return left;

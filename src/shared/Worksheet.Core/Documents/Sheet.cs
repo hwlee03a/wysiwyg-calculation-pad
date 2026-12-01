@@ -186,7 +186,7 @@ public static class SheetFile
         {
             "number" or "unit" or "name" or "variable" or "hole" => 0,
             "neg" or "round" or "square" or "brace" => 1,
-            "+" or "-" or "*" or "/" or "frac" or "skew" or "xor" or "^" or ":=" or "==" or "!=" or "<" or ">" or "<=" or ">=" => 2,
+            "+" or "-" or "*" or "/" or "frac" or "skew" or "xor" or "^" or ":=" or "and" or "==" or "!=" or "<" or ">" or "<=" or ">=" => 2,
             "call" => e.Args.Length,
             _ => -1
         };

@@ -50,11 +50,25 @@ public static class AdvancedEvaluation
             if (n.Op is "name" or "variable") yield return n.Text;
     }
 
+    private static Expr Ungroup(Expr e)
+    {
+        while (e.Op is "round" or "brace" or "square") e = e.A;
+        return e;
+    }
+
     private static Expr Residual(Expr e)
     {
+        e = Ungroup(e);
         if (e.Op == "==") return Expr.Bin("-", e.A, e.B);
-        if (e.Op is "!=" or ">" or "<" or ">=" or "<=") throw new MathError("Enter an equation or a residual equal to zero.");
+        if (e.Op is "and" or "!=" or ">" or "<" or ">=" or "<=") throw new MathError("Enter an equation or a residual equal to zero.");
         return e;
+    }
+
+    private static IEnumerable<Expr> Inequalities(Expr e)
+    {
+        e = Ungroup(e);
+        if (e.Op == "and") return Inequalities(e.A).Concat(Inequalities(e.B));
+        return [Inequality(e)];
     }
 
     private static Expr Inequality(Expr e) => e.Op switch
@@ -103,7 +117,7 @@ public static class AdvancedEvaluation
                     ? Enumerable.Repeat(unbounded, names.Length).ToArray() : Numbers(e);
                 matrix = Column(NumericalSystems.Minimize(args[0], names, Numbers(args[2]),
                     Bounds(args[3], double.NegativeInfinity), Bounds(args[4], double.PositiveInfinity),
-                    List(args[5]).Select(Inequality).ToArray(), List(args[6]).Select(Residual).ToArray(), scope, token));
+                    List(args[5]).SelectMany(Inequalities).ToArray(), List(args[6]).Select(Residual).ToArray(), scope, token));
                 break;
             case "ode":
                 var states = List(args[2]).Select(Symbol).ToArray();
