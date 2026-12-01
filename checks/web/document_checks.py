@@ -14,10 +14,12 @@ from editor_checks import button, expression
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "Pressure.sm"
 
 
-def open_bytes(page, name, contents):
+def open_bytes(page, name, contents, *, valid=True):
     page.locator("input[type=file]").set_input_files({
         "name": name, "mimeType": "application/octet-stream", "buffer": contents,
     })
+    if valid:
+        expect(page.locator(".worksheet-files [role=status]")).to_have_text(f"Opened {name}.")
 
 
 def save_document(page):
@@ -34,7 +36,6 @@ def save_document(page):
 def reopen_saved(page, filename):
     document = save_document(page)
     open_bytes(page, filename, json.dumps(document).encode())
-    expect(page.locator(".worksheet-files [role=status]")).to_have_text(f"Opened {filename}.")
     assert save_document(page) == document
 
 
@@ -130,7 +131,7 @@ def rejected_files(page, saved):
         ("broken.wmws", b"{"),
         ("newer.wmws", json.dumps(dict(saved, schemaVersion=99)).encode()),
     ):
-        open_bytes(page, filename, contents)
+        open_bytes(page, filename, contents, valid=False)
         expect(status).to_be_visible()
         expect(page.locator("output").filter(has_text="125").first).to_be_visible()
         assert save_document(page) == saved
