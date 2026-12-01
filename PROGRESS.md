@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.3.0 웹·Windows 계산지.** 공통 엔진 검사 36/36, Windows 편집·인쇄 및 공개 Pages 주소의 오프라인 계산 검사를 통과했다. 방정식·최적화·ODE·적분과 행렬·데이터 그래프를 같은 파일에서 사용한다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204/artifacts/15496781208) · [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md)
+**0.3.1 웹·Windows 계산지.** Examples 메뉴에서 편집 가능한 주제별 계산지 일곱 개를 연다. 공통 검사 37/37, Windows 편집·인쇄 및 공개 Pages 주소에서 초기 로딩 후 네트워크를 끊은 Chrome 검사를 통과했다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46669000451/artifacts/15500225926) · [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,7 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 32 | 주제별 예제 계산지와 Examples 메뉴 | Release 빌드 통과 · Windows 실행 검사 대기 | 오프라인 Chromium 통과 · 공개 배포 대기 | 압력, 단위 환산, 방정식, 미적분, 구간별 함수, 행렬·그래프, 진동을 편집 가능한 예제로 연다. |
+| 32 | 주제별 예제 계산지와 Examples 메뉴 | [Windows 메뉴·계산·그래프·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46669000451) | [공개 Pages에서 오프라인 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46669000379) | 압력, 단위 환산, 방정식, 미적분, 구간별 함수, 행렬·그래프, 진동을 편집 가능한 예제로 연다. |
 | 14–16, 29 | 방정식·최적화·미분방정식·적분, 구간별 함수, 대입·서식, 행렬·CSV 및 XY/XYZ 그래프 | [편집·계산·인쇄·패키지 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204) | [로컬 계산·배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513098) | 4차 다항식의 실근, Excel 붙여넣기, 색상축을 가진 3D 데이터와 적분 변수 슬롯·기호 출력을 포함한다. [검증한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637) |
 | 31 | SMath Area 가져오기·생성·접기/펼치기 | [Windows 편집·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
 | 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
@@ -99,4 +99,4 @@
 | 2026-12-01 | 15, 30–31 | SMath Area의 하위 셀과 끝 경계를 복원하고 두 편집기에 접기·펼치기를 추가했다. 원본에서 내부 수식 3개와 메모 2개가 접히고 바깥 결과가 유지됨을 확인했다. 경고는 한 줄, 넘친 문구는 말줄임표와 툴팁으로 표시한다. [공유 검사](checks/Worksheet.Checks/AreaChecks.cs) · [브라우저 검사](checks/web/area_checks.py) |
 | 2026-12-01 | 14–16, 29 | 0.3.0 고급 계산을 웹·WPF에 연결했다. 실수 다항식의 해, Newton·구간 탐색, 다변수 문제, 상미분방정식 시간표, 치환·부분적분, 데이터 그래프 및 CSV를 검증한다. [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md) |
 | 2026-12-01 | 14–16, 29 | 0.3.0에서 기존 파일 기본 설정, 구간 연쇄 비교, 해석적 유리수 1/3, 부정적분의 적분상수, 연립계와 제약조건, 그래프 시점·인쇄 및 행렬 수치 CSV 내보내기를 확인했다. 웹·Windows에 배포한 코드는 [f509c79](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637)이다. |
-| 2026-12-01 | 32 | 0.3.1에서 두 앱의 Examples 메뉴에 같은 계산지 일곱 개를 넣었다. 각 계산지의 입력 변경과 저장·복원, 웹에서 같은 예제를 다시 열었을 때의 초기값과 그래프 배치를 검사했다. |
+| 2026-12-01 | 32 | 0.3.1에서 두 앱의 Examples 메뉴에 같은 계산지 일곱 개를 넣었다. 각 계산지의 입력 변경과 저장·복원, 웹에서 같은 예제를 다시 열었을 때의 초기값과 그래프 배치를 검사했다. [배포한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/62282040f01d0307a77f0110c32cd53ba28bef9e) |
