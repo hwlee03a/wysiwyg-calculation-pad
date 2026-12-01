@@ -199,6 +199,9 @@ internal static class SMathImportChecks
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(legacy));
         var old = SheetFile.Read(stream, ".wmws");
         var oldRow = old.Regions.Single();
+        var oldLayout = new AreaLayout(old);
+        Require(oldRow.AreaId == null && !oldRow.Collapsed && oldLayout.IsVisible(oldRow));
+        Require(oldLayout.DisplayY(oldRow.Y) == oldRow.Y && oldLayout.LogicalY(oldRow.Y) == oldRow.Y);
         var oldAnswer = Calculation.Run(old)[oldRow.Id];
         Require(oldRow.ImportDisplay == null && oldRow.ShouldShowResult(oldAnswer) && oldAnswer.Value?.Value == 9);
     }

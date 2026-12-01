@@ -24,6 +24,8 @@ public sealed record Region
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public string Kind { get; init; } = "Math";
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Guid? AreaId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Collapsed { get; init; }
     public double X { get; init; }
     public double Y { get; init; }
     public double Width { get; init; }
@@ -109,12 +111,23 @@ public static class SheetFile
             return SMathReader.Read(input, extension);
         var sheet = JsonSerializer.Deserialize(input, SheetJsonContext.Default.Sheet) ?? throw new InvalidDataException("Empty worksheet.");
         Validate(sheet);
-        for (int i = 0; i < sheet.Regions.Length; i++)
+        var recovered = new List<Region>();
+        bool upgraded = false;
+        foreach (var original in sheet.Regions)
         {
-            var region = sheet.Regions[i];
+            var region = original;
+            if (region.Kind == "Unsupported" && SMathReader.RecoverArea(region) is { } area)
+            {
+                recovered.AddRange(area);
+                upgraded = true;
+                continue;
+            }
             if (region.Kind == "Unsupported" && region.ImportedXml != null)
-                sheet.Regions[i] = region with { UnsupportedDescription = SMathReader.SavedDescription(region.ImportedXml) };
+                region = region with { UnsupportedDescription = SMathReader.SavedDescription(region.ImportedXml) };
+            recovered.Add(region);
         }
+        sheet = sheet with { Regions = recovered.ToArray(), SchemaVersion = upgraded ? 2 : sheet.SchemaVersion };
+        if (upgraded) Validate(sheet);
         return sheet;
     }
 
@@ -126,20 +139,22 @@ public static class SheetFile
 
     public static void Validate(Sheet sheet)
     {
-        if (sheet.FormatId != "wmws" || sheet.SchemaVersion != 1 || sheet.CatalogVersion != 1) throw new InvalidDataException("Unsupported worksheet or catalog version.");
+        if (sheet.FormatId != "wmws" || sheet.SchemaVersion is not (1 or 2) || sheet.CatalogVersion != 1) throw new InvalidDataException("Unsupported worksheet or catalog version.");
         if (sheet.Page == null || sheet.DocumentId == Guid.Empty) throw new InvalidDataException("Invalid worksheet settings.");
         sheet.Page.Validate();
         var ids = new HashSet<Guid>();
         if (sheet.Regions == null || sheet.Regions.Length > 10000) throw new InvalidDataException("Invalid region list.");
         foreach (var r in sheet.Regions)
         {
-            if (r == null || !ids.Add(r.Id) || r.Id == Guid.Empty || r.Kind is not ("Note" or "Math" or "Surface" or "Unsupported" or "Picture")
+            if (r == null || !ids.Add(r.Id) || r.Id == Guid.Empty || r.Kind is not ("Note" or "Math" or "Surface" or "Unsupported" or "Picture" or "Area")
               || r.Mode is not ("Numeric" or "Simplify" or "Expand" or "Factor" or "Differentiate")
               || r.Camera == null || r.Surface == null || r.Unit == null || r.Variable == null || r.Text == null
               || new[] { r.X, r.Y, r.Width, r.Height }.Any(v => !double.IsFinite(v) || v < 0 || v > 1000000)
               || new[] { r.Camera.Yaw, r.Camera.Pitch, r.Camera.Width, r.Camera.PanX, r.Camera.PanY }.Any(v => !double.IsFinite(v))
               || r.Camera.Width <= 0 || r.Surface.Samples is < 2 or > 256)
                 throw new InvalidDataException("Invalid worksheet region.");
+            if ((r.Kind == "Area" || r.AreaId != null) && sheet.SchemaVersion < 2)
+                throw new InvalidDataException("Areas require worksheet version 2.");
             var s=r.Surface;
             if(new[]{s.XMin,s.XMax,s.YMin,s.YMax,s.XUnit,s.YUnit,s.ZUnit,s.XDisplay,s.YDisplay,s.ZDisplay}.Any(t=>t==null))
                 throw new InvalidDataException("Missing surface settings.");
@@ -156,6 +171,7 @@ public static class SheetFile
             }
             ValidateExpression(r.Formula);
         }
+        if (sheet.SchemaVersion == 2) _ = new AreaLayout(sheet);
     }
     internal static void ValidateExpression(Expr e, int depth = 0)
     {

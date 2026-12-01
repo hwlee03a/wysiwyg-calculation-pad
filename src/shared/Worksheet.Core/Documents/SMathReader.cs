@@ -66,8 +66,10 @@ public static class SMathReader
         var format = ReadFormat(settings == null ? null : Child(settings, "calculation"), null);
         if (root?.Name.LocalName == "worksheet") root = root.Elements().FirstOrDefault(e => e.Name.LocalName == "regions" && ((string?)e.Attribute("type") is null or "content"));
         if (root?.Name.LocalName != "regions") throw new InvalidDataException("Unrecognized SMath worksheet.");
-        var regions = root.Elements().Where(e => e.Name.LocalName == "region").Select(e => ConvertRegion(e, format)).ToArray();
-        var sheet = Sheet.Blank() with { Regions = regions };
+        var regions = new List<Region>();
+        foreach (var e in root.Elements().Where(e => e.Name.LocalName == "region"))
+            AddRegion(e, format, null, regions, 0);
+        var sheet = Sheet.Blank() with { Regions = regions.ToArray(), SchemaVersion = regions.Any(r => r.Kind == "Area") ? 2 : 1 };
         SheetFile.Validate(sheet);
         return sheet;
     }
@@ -117,6 +119,56 @@ public static class SMathReader
             TrailingZeros = Flag("trailingZeros", defaults?.TrailingZeros ?? false),
             ResultAction = math != null && Child(math, "result") is { } result ? (string?)result.Attribute("action") ?? "" : null
         };
+    }
+
+    private static bool Flag(XElement marker, string attribute) =>
+        (string?)marker.Attribute(attribute) is "true" or "1" or "True";
+    private static double Coordinate(XElement e, string key) =>
+        double.Parse((string?)e.Attribute(key) ?? "0", CultureInfo.InvariantCulture);
+
+    private static void AddRegion(XElement e, SMathDisplay defaults, Guid? parent, List<Region> rows, int depth, Guid? preserveId = null)
+    {
+        if (depth > 80 || rows.Count >= 10000) throw new InvalidDataException("Worksheet area nesting or region count exceeds the supported limit.");
+        if (Child(e, "area") is not { } marker)
+        {
+            rows.Add(ConvertRegion(e, defaults) with { AreaId = parent });
+            return;
+        }
+        if (Flag(marker, "terminator")) return;
+        var children = e.Elements().Where(x => x.Name.LocalName == "region").ToArray();
+        var end = children.LastOrDefault(x => Child(x, "area") is { } a && Flag(a, "terminator"));
+        double top = Coordinate(e, "top");
+        var area = new Region
+        {
+            Id = preserveId ?? Guid.NewGuid(), Kind = "Area", X = Coordinate(e, "left"), Y = top,
+            AreaId = parent, Collapsed = Flag(marker, "collapsed"),
+            Text = (string?)marker.Attribute("name") ?? (string?)marker.Attribute("title") ?? "Area"
+        };
+        int index = rows.Count;
+        rows.Add(area);
+        foreach (var child in children) AddRegion(child, defaults, area.Id, rows, depth + 1);
+        double bottom = end != null ? Coordinate(end, "top") : rows.Skip(index + 1).Select(r => r.Y + Math.Max(24, r.Height)).DefaultIfEmpty(top + 60).Max();
+        rows[index] = area with { Height = Math.Max(AreaLayout.HeaderHeight, bottom - top) };
+    }
+
+    // Releases before area support retained the entire SMath region as raw XML.
+    internal static List<Region>? RecoverArea(Region prior)
+    {
+        if (prior.ImportedXml is not { } xml || !xml.Contains("area", StringComparison.Ordinal)) return null;
+        try
+        {
+            using var input = new StringReader(xml);
+            using var reader = XmlReader.Create(input, new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Limit });
+            var root = XElement.Load(reader);
+            if (Child(root, "area") is not { } marker || Flag(marker, "terminator")) return null;
+            var rows = new List<Region>();
+            AddRegion(root, prior.ImportDisplay ?? new(), prior.AreaId, rows, 0, prior.Id);
+            double dx = prior.X - rows[0].X, dy = prior.Y - rows[0].Y;
+            if (dx != 0 || dy != 0)
+                for (int i = 0; i < rows.Count; i++) rows[i] = rows[i] with { X = Math.Max(0, rows[i].X + dx), Y = Math.Max(0, rows[i].Y + dy) };
+            return rows;
+        }
+        catch (XmlException) { return null; }
     }
 
     private static Region ConvertRegion(XElement e, SMathDisplay defaults)

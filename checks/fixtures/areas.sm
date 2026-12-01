@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<worksheet xmlns="http://smath.info/schemas/worksheet/1.0">
+  <regions type="content">
+    <region left="40" top="36"><text><p>Before area</p></text></region>
+    <region left="24" top="100">
+      <area collapsed="false"/>
+      <region left="52" top="150"><math><input>
+        <e type="operand">span</e><e type="operand">3</e><e type="operator" args="2">:</e>
+      </input></math></region>
+      <region left="40" top="200">
+        <area collapsed="true"/>
+        <region left="65" top="220"><text><p>Inner note</p></text></region>
+        <region left="65" top="260"><math><input>
+          <e type="operand">load</e><e type="operand">span</e><e type="operand">4</e>
+          <e type="operator" args="2">*</e><e type="operator" args="2">:</e>
+        </input></math></region>
+        <region left="40" top="310"><area terminator="true"/></region>
+      </region>
+      <region left="52" top="335"><text><p>Outer note</p></text></region>
+      <region left="24" top="400"><area terminator="true"/></region>
+    </region>
+    <region left="40" top="450"><math><input>
+      <e type="operand">load</e><e type="operand">1</e><e type="operator" args="2">+</e>
+    </input><result action="numeric"><e type="operand">13</e></result></math></region>
+  </regions>
+</worksheet>
