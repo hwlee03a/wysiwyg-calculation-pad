@@ -23,8 +23,19 @@ internal static class RegionContent
         VerticalAlignment = VerticalAlignment.Center
     };
     public static FrameworkElement Build(Region r, Answer? answer, Action<int[], bool>? select = null, int[]? path = null, Action<CameraState>? camera = null,Action? editUnit=null,
-        Sheet? sheet = null, Action<int[], bool>? pickScript = null)
+        Sheet? sheet = null, Action<int[], bool>? pickScript = null, Action? toggleArea = null)
     {
+        if (r.Kind == "Area")
+        {
+            string action = r.Collapsed ? "Expand area" : "Collapse area";
+            var label = new TextBlock { Text = (r.Collapsed ? "▸ " : "▾ ") + r.Text, FontSize = 12, FontWeight = FontWeights.SemiBold };
+            if (toggleArea == null) return label;
+            var toggle = new Button { Content = label, Height = AreaLayout.HeaderHeight - 2, Padding = new Thickness(4,0,4,0),
+                BorderThickness = new Thickness(0), Background = Brushes.Transparent, ToolTip = action };
+            System.Windows.Automation.AutomationProperties.SetName(toggle, action);
+            toggle.Click += (_, e) => { e.Handled = true; toggleArea(); };
+            return toggle;
+        }
         if (r.Kind == "Note") return Text(r.Text);
         if (r.Kind == "Picture")
         {
@@ -97,16 +108,15 @@ internal static class RegionContent
 
     private static Border WithDiagnostics(StackPanel panel, CellDisplay display, double maxWidth)
     {
-        foreach (var message in new[] { display.Error, display.UnitWarning })
-        {
-            if (string.IsNullOrEmpty(message)) continue;
-            var notice = Text(message);
-            notice.FontSize = 12;
-            notice.Foreground = WarningInk;
-            notice.HorizontalAlignment = HorizontalAlignment.Left;
-            notice.MaxWidth = Math.Min(256, maxWidth);
-            panel.Children.Add(notice);
-        }
+        var notice = Text(display.WarningText);
+        notice.FontSize = 12;
+        notice.Foreground = WarningInk;
+        notice.HorizontalAlignment = HorizontalAlignment.Left;
+        notice.MaxWidth = maxWidth;
+        notice.TextWrapping = TextWrapping.NoWrap;
+        notice.TextTrimming = TextTrimming.CharacterEllipsis;
+        notice.ToolTip = display.WarningText;
+        panel.Children.Add(notice);
         return new Border { Background = WarningBackground, Padding = new Thickness(3), Child = panel };
     }
 }

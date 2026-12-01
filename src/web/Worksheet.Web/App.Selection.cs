@@ -11,7 +11,7 @@ public partial class App
     private void ClearGroupSelection() => additionalSelection.Clear();
     private void PruneGroupSelection()
     {
-        var existing = sheet.Regions.Select(r => r.Id).ToHashSet();
+        var existing = sheet.Regions.Where(Layout.IsVisible).Select(r => r.Id).ToHashSet();
         additionalSelection.IntersectWith(existing);
         if (selected is { } current && !existing.Contains(current)) selected = null;
         selected ??= sheet.Regions.FirstOrDefault(r => additionalSelection.Contains(r.Id))?.Id;
@@ -67,11 +67,11 @@ public partial class App
         static double Displacement(double distance, double origin, double minimum, double maximum) =>
             distance == 0 ? 0 : Math.Clamp(Math.Floor((origin + distance) / 4 + .5) * 4 - origin, -minimum, 1_000_000 - maximum);
         dx = Displacement(dx, origin.X, moving.Min(r => r.X), moving.Max(r => r.X));
+        dy = Layout.LogicalY(Layout.DisplayY(origin.Y) + dy) - origin.Y;
         dy = Displacement(dy, origin.Y, moving.Min(r => r.Y), moving.Max(r => r.Y));
         if (dx != 0 || dy != 0)
         {
-            var next = sheet with { Regions = sheet.Regions.Select(r => wanted.Contains(r.Id)
-                ? r with { X = r.X + dx, Y = r.Y + dy } : r).ToArray() };
+            var next = Worksheet.Core.AreaEditing.Move(sheet, wanted, dx, dy);
             var change = Change(next);
             StateHasChanged();
             await change;

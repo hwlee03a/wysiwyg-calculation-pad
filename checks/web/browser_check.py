@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from area_checks import nested_areas
 from smath_checks import grouped_import, warning_layout, worker_unit_warning
 from canvas_checks import calendar_time_units, cursor_arrows, group_selection, paper_result_units, type_on_paper
 from document_checks import check_annotation, import_pressure, rejected_files, reopen_saved, roundtrip, save_document
@@ -75,6 +76,7 @@ def check(site_url, chromium):
         group_selection(page)
         import_pressure(page)
         check_annotation(page)
+        nested_areas(page)
         warning_layout(page)
         grouped_import(page)
         worker_unit_warning(page)

@@ -15,7 +15,8 @@ internal static class SheetPrint
         double margin = sheet.Page.Margin;
         var output = new FixedDocument();
         output.DocumentPaginator.PageSize = new(width, height);
-        var items = sheet.Ordered().Select(r =>
+        var areaLayout = new AreaLayout(sheet);
+        var items = sheet.Ordered().Where(areaLayout.IsVisible).Select(r =>
         {
             FrameworkElement visual = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), sheet: sheet);
             visual.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
@@ -31,7 +32,7 @@ internal static class SheetPrint
             }
             return (region: r, visual);
         }).ToList();
-        var measures = items.Select(item => new MeasuredRegion(item.region.Id, item.region.X, item.region.Y,
+        var measures = items.Select(item => new MeasuredRegion(item.region.Id, item.region.X, areaLayout.DisplayY(item.region.Y),
             item.visual.DesiredSize.Width, item.visual.DesiredSize.Height));
         var visuals = items.ToDictionary(item => item.region.Id, item => item.visual);
         FixedPage NewPage()

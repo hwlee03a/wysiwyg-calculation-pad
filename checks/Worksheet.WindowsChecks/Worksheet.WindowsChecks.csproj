@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../fixtures/grouped-units.sm" Link="Fixtures/grouped-units.sm" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/grouped-units.sm;../fixtures/areas.sm" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/windows/Worksheet.Wpf/Worksheet.Wpf.csproj" />
   </ItemGroup>
 </Project>

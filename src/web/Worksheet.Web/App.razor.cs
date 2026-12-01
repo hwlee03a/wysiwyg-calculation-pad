@@ -10,12 +10,22 @@ public partial class App
     private Sheet sheet = Sheet.Blank();
     private readonly List<Sheet> undo = [], redo = [];
     private Dictionary<Guid, Answer> answers = [];
-    private Region? copied;
+    private Region[]? copied;
+    private Sheet? layoutSheet;
+    private AreaLayout areaLayout = new(Sheet.Blank());
+    private AreaLayout Layout
+    {
+        get
+        {
+            if (!ReferenceEquals(sheet, layoutSheet)) { areaLayout = new(sheet); layoutSheet = sheet; }
+            return areaLayout;
+        }
+    }
     private Guid? selected;
     private Region? insertion;
     private Guid? paperEditor;
     private Region? Current => insertion is { } cursor && cursor.Id == selected ? cursor : sheet.Regions.FirstOrDefault(r => r.Id == selected);
-    private IEnumerable<Region> PaperRegions => insertion is { } cursor ? sheet.Regions.Append(cursor) : sheet.Regions;
+    private IEnumerable<Region> PaperRegions => insertion is { } cursor ? sheet.Regions.Where(Layout.IsVisible).Append(cursor) : sheet.Regions.Where(Layout.IsVisible);
     private MathEditor? editor;
     private int[]? pendingPath;
     private MathScriptSelection? pendingScript;
@@ -31,9 +41,9 @@ public partial class App
     private static bool Number(ChangeEventArgs e, out double value) =>
         double.TryParse(Text(e), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
 
-    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => r.Y + EstimatedHeight(r) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
+    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => Layout.DisplayY(r.Y + (r.Kind == "Area" && r.Collapsed ? AreaLayout.HeaderHeight : EstimatedHeight(r))) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
     private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind == "Surface" ? 275 : 40);
-    private string Position(Region r, bool hasWarning) => $"left:{N(r.X)}px;top:{N(r.Y)}px;" +
+    private string Position(Region r, bool hasWarning) => $"left:{N(r.X)}px;top:{N(Layout.DisplayY(r.Y))}px;" +
         (hasWarning ? $"--warning-max-width:{N(CellDisplay.WarningTextWidth(r, sheet))}px;" : "") +
         (r.Kind is "Note" or "Picture" && r.Width > 0 ? $"width:{N(r.Width)}px;" : "");
 
@@ -115,24 +125,49 @@ public partial class App
         insertion = null; paperEditor = null;
         ClearGroupSelection();
         sheet = document;
-        selected = sheet.Ordered().FirstOrDefault(r => r.Kind == "Math")?.Id ?? sheet.Ordered().FirstOrDefault()?.Id;
+        selected = sheet.Ordered().FirstOrDefault(r => r.Kind == "Math" && Layout.IsVisible(r))?.Id ?? sheet.Ordered().FirstOrDefault(Layout.IsVisible)?.Id;
         undo.Clear(); redo.Clear(); pendingPath = null; pendingScript = null; status = "";
         await Recalculate();
     }
 
     private Task NewDocument() => OpenDocument(Sheet.Blank());
 
-    private Task Add(string kind) => AddAt(kind, 32, sheet.Regions.Select(r => r.Y + EstimatedHeight(r) + 20).DefaultIfEmpty(32).Max());
-
-    private Task AddAt(string kind, double x, double y)
+    private Task ToggleArea(Region area)
     {
+        DismissPaperEditor();
+        Select(area.Id);
+        return Change(sheet.Replace(area with { Collapsed = !area.Collapsed }), false);
+    }
+
+    private Task GroupArea()
+    {
+        var rows = sheet.Regions.Where(r => IsSelected(r.Id) && Layout.IsVisible(r)).ToArray();
+        double start = rows.Length > 0 ? rows.Min(r => r.Y) : insertion?.Y ?? sheet.Regions.Select(r => r.Y + EstimatedHeight(r) + 12).DefaultIfEmpty(32).Max();
+        double end = rows.Length > 0 ? rows.Max(r => r.Y + Math.Max(r.Height, 32)) : start + 96;
+        Guid? parent = rows.Length > 0 ? rows[0].AreaId : Layout.ContainingArea(start);
+        if (rows.Any(r => r.AreaId != parent)) { status = "Choose cells from the same area."; return Task.CompletedTask; }
+        try
+        {
+            var next = AreaEditing.Group(sheet, start, end, parent, out var area);
+            DismissPaperEditor();
+            Select(area.Id);
+            return Change(next);
+        }
+        catch (InvalidDataException ex) { status = ex.Message; return Task.CompletedTask; }
+    }
+
+    private Task Add(string kind)
+    {
+        var owner = Current?.Kind == "Area" ? Current.Id : Current?.AreaId;
+        double y = sheet.Regions.Select(r => r.Y + EstimatedHeight(r) + 20).DefaultIfEmpty(32).Max();
         var region = new Region
         {
-            Kind = kind, X = x, Y = y,
+            Kind = kind, X = 32, Y = y,
             Formula = kind == "Surface" ? FormulaParser.Parse("sin(x)*cos(y)") : new Expr("hole", "?")
         };
+        var next = owner is { } id ? AreaEditing.Append(sheet, id, region) : sheet with { Regions = [.. sheet.Regions, region] };
         Select(region.Id);
-        return Change(sheet with { Regions = [.. sheet.Regions, region] });
+        return Change(next);
     }
 
     private void Select(Guid id)
@@ -188,22 +223,22 @@ public partial class App
         Remember(to, sheet);
         sheet = from[^1]; from.RemoveAt(from.Count - 1);
         PruneGroupSelection();
-        if (Current == null) selected = sheet.Ordered().LastOrDefault()?.Id;
+        if (Current == null) selected = sheet.Ordered().LastOrDefault(Layout.IsVisible)?.Id;
         pendingPath = null; pendingScript = null;
         await Recalculate();
     }
 
     private void CopyRegion()
     {
-        if (Current is { } region && region.Id != insertion?.Id) copied = region;
+        if (Current is { } region && region.Id != insertion?.Id) copied = AreaEditing.Copy(sheet, region);
     }
     [JSInvokable]
     public string[] CopyDocumentFragment()
     {
         if (Current is not { } region || region.Id == insertion?.Id) return [];
-        copied = region;
+        copied = AreaEditing.Copy(sheet, region);
         using var output = new MemoryStream();
-        SheetFile.Write(sheet with { Regions = [region] }, output);
+        SheetFile.Write(sheet with { Regions = copied }, output);
         return [System.Text.Encoding.UTF8.GetString(output.ToArray()), region.Kind == "Math" ? region.Formula.Source() : region.Text];
     }
 
@@ -216,16 +251,16 @@ public partial class App
             {
                 if (json.Length > 64000000) throw new InvalidDataException("Worksheet exceeds the supported file size.");
                 using var input = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
-                copied = SheetFile.Read(input, ".wmws").Regions.Single();
+                copied = SheetFile.Read(input, ".wmws").Regions;
             }
             else
             {
                 try
                 {
                     var expr = FormulaParser.ParseInteractive(plain);
-                    copied = new Region { Formula = expr };
+                    copied = [new Region { Formula = expr }];
                 }
-                catch (MathError) { copied = new Region { Kind = "Note", Text = plain }; }
+                catch (MathError) { copied = [new Region { Kind = "Note", Text = plain }]; }
             }
             await PasteRegion();
         }
@@ -238,11 +273,12 @@ public partial class App
 
     private Task PasteRegion()
     {
-        if (copied == null) return Task.CompletedTask;
-        var region = copied with { Id = Guid.NewGuid(), X = (Current?.X ?? copied.X) + 16,
-            Y = Math.Min(1_000_000, (Current?.Y ?? copied.Y) + EstimatedHeight(copied) + 12) };
+        if (copied is not { Length: > 0 }) return Task.CompletedTask;
+        var root = copied[0];
+        var next = AreaEditing.Paste(sheet, copied, (Current?.X ?? root.X) + 16,
+            (Current?.Y ?? root.Y) + EstimatedHeight(Current ?? root) + 12, out var region);
         Select(region.Id);
-        return Change(sheet with { Regions = [.. sheet.Regions, region] });
+        return Change(next);
     }
 
     private Task DeleteRegion()
@@ -255,16 +291,16 @@ public partial class App
             return Task.CompletedTask;
         }
         var ids = SelectionIds().ToHashSet();
-        var remaining = sheet.Regions.Where(r => !ids.Contains(r.Id)).ToArray();
+        var next = AreaEditing.Remove(sheet, ids);
         ClearGroupSelection();
-        selected = remaining.LastOrDefault()?.Id;
-        return Change(sheet with { Regions = remaining });
+        selected = next.Regions.LastOrDefault(new AreaLayout(next).IsVisible)?.Id;
+        return Change(next);
     }
 
     private Task MoveField(Region r, ChangeEventArgs e, bool horizontal)
     {
         if (!Number(e, out var value) || value is < 0 or > 1_000_000) return Task.CompletedTask;
-        return UpdateRegion(horizontal ? r with { X = value } : r with { Y = value });
+        return Change(AreaEditing.Move(sheet, [r.Id], horizontal ? value - r.X : 0, horizontal ? 0 : value - r.Y));
     }
 
     private Task SetPage(string field, ChangeEventArgs e)
@@ -286,7 +322,7 @@ public partial class App
         var measures = ids.Select((id, index) =>
         {
             var r = regions[Guid.Parse(id)];
-            return new MeasuredRegion(r.Id, r.X, r.Y, sizes[index][0], sizes[index][1]);
+            return new MeasuredRegion(r.Id, r.X, Layout.DisplayY(r.Y), sizes[index][0], sizes[index][1]);
         });
         var placements = PrintLayout.Arrange(measures, sheet.Page.Width, sheet.Page.Height, sheet.Page.Margin)
             .ToDictionary(p => p.Id);
@@ -311,7 +347,8 @@ public partial class App
     {
         DismissPaperEditor();
         ClearGroupSelection();
-        var cursor = new Region { X = Math.Clamp(x, 0, 1_000_000), Y = Math.Clamp(y, 0, 1_000_000) };
+        double logicalY = Math.Clamp(Layout.LogicalY(y), 0, 1_000_000);
+        var cursor = new Region { X = Math.Clamp(x, 0, 1_000_000), Y = logicalY, AreaId = Layout.ContainingArea(logicalY) };
         Select(cursor.Id);
         insertion = cursor;
         paperEditor = cursor.Id;
@@ -329,7 +366,8 @@ public partial class App
             "ArrowUp" => (0, -step), "ArrowDown" => (0, step),
             _ => (0, 0)
         };
-        insertion = cursor with { X = Math.Clamp(cursor.X + dx, 0, 1_000_000), Y = Math.Clamp(cursor.Y + dy, 0, 1_000_000) };
+        double y = Math.Clamp(Layout.LogicalY(Layout.DisplayY(cursor.Y) + dy), 0, 1_000_000);
+        insertion = cursor with { X = Math.Clamp(cursor.X + dx, 0, 1_000_000), Y = y, AreaId = Layout.ContainingArea(y) };
     }
 
     private void AdvancePaper(double y)

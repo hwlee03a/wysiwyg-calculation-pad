@@ -44,6 +44,8 @@ Choose **Open Pressure example**, click the **20** in the area definition and re
 - Both editors accept time units such as `2 hours + 30 min`. Choose `minutes` as the result unit to see **150 min**. A `year` or `yr` is 31,556,952 seconds. A `month` or `mo` is 2,629,746 seconds (one twelfth of a year).
 - **Ctrl+click** toggles individual cells. Starting on blank paper, drag left to select every cell the box touches, or right to select cells fully inside it. Drag a selected cell by its handle to move the group together. **Undo** reverses the whole move.
 - Use **Add note** or **Add surface** to place other elements on the worksheet.
+- To fold part of a worksheet, select the first and last cells of the section with **Ctrl+click**, then choose **+ Area**. This groups the rows between them. Click the triangle beside the area title to hide or show its contents. In Windows, choose **Insert → Area…** and enter the start and end Y positions. Both editors keep hidden definitions active and save the fold state. Printing follows the visible layout.
+- Warnings occupy one line below the cell description. Hover to read the complete message. In the browser, selecting the cell also shows the full warning in the right sidebar.
 - In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.
 - Use **Open worksheet** for local `.wmws`, `.sm` and `.smz` files, **Save .wmws** to download an editable copy, and **Print** for paginated printing or PDF. Use **Save .wmws** before closing the tab. Calculations and file contents stay on your device.
 

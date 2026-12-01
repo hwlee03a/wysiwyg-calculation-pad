@@ -16,6 +16,8 @@ public partial class MainWindow : Window
 {
     private Sheet sheet = Sheet.Blank();
     private Sheet saved;
+    private AreaLayout layout = new(Sheet.Blank());
+    private readonly List<Border> areaEnds = [];
     private string? file;
     private readonly Stack<Sheet> undo = new(), redo = new();
     private Dictionary<Guid, Answer> answers = [];
@@ -52,6 +54,7 @@ public partial class MainWindow : Window
         Item(edit, "Copy", Copy, "Ctrl+C"); Item(edit, "Paste", Paste, "Ctrl+V"); Item(edit, "Delete", Delete, "Delete");
         Item(edit, "Edit selection", () => Edit(), "F2"); Item(edit, "Select parent", () => Navigate(Key.Left), "Left");
         var ins = Menu("_Insert"); Item(ins, "Math", () => Add("Math")); Item(ins, "Note", () => Add("Note")); Item(ins, "3D Surface", () => Add("Surface"));
+        Item(ins, "Area…", GroupArea);
         MenuItem Submenu(MenuItem parent, string label)
         {
             var child = new MenuItem { Header = label, Foreground = Brushes.Black };
@@ -90,6 +93,7 @@ public partial class MainWindow : Window
             b.Click += (_, _) => Safe(action); Tools.Children.Add(b);
         }
         Tool("Math", () => Add("Math")); Tool("Note", () => Add("Note")); Tool("3D Surface", () => Add("Surface"));
+        Tool("Area", GroupArea);
         Tool("Fraction", () => InsertStructure("frac")); Tool("Result unit", ResultUnit);
         Tool("Properties", Properties); Tool("Print / PDF", () => Print(false));
         var paperMenu = new ContextMenu();
@@ -99,13 +103,13 @@ public partial class MainWindow : Window
             item.Click += (_, _) => Safe(() => Add(kind)); paperMenu.Items.Add(item);
         }
         Paper.ContextMenu = paperMenu;
-        Paper.PreviewMouseRightButtonDown += (_, e) => { if (e.OriginalSource == Paper) insert = e.GetPosition(Paper); };
+        Paper.PreviewMouseRightButtonDown += (_, e) => { if (e.OriginalSource == Paper) { var pt = e.GetPosition(Paper); insert = new(pt.X, layout.LogicalY(pt.Y)); selected = null; } };
         Paper.MouseLeftButtonDown += (_, e) =>
         {
             if (e.OriginalSource != Paper) return;
             var pt = e.GetPosition(Paper);
             if (!Finish()) return;
-            insert = pt; selected = null; path = []; Add("Math");
+            insert = new(pt.X, layout.LogicalY(pt.Y)); selected = null; path = []; Add("Math");
         };
         PreviewKeyDown += Keys;
         Closing += (_, e) => { if (!closing && !MayLeave()) { e.Cancel = true; return; } closing = true; calculation?.Cancel(); };
@@ -160,17 +164,29 @@ public partial class MainWindow : Window
         // Keep a live text box and its IME composition in the visual tree.
         foreach (var card in cards.Values) Paper.Children.Remove(card);
         cards.Clear();
+        foreach (var line in areaEnds) Paper.Children.Remove(line);
+        areaEnds.Clear();
+        layout = new AreaLayout(sheet);
         double width = 900, height = 1150;
-        foreach (var r in sheet.Regions)
+        foreach (var r in sheet.Regions.Where(layout.IsVisible))
         {
+            double top = layout.DisplayY(r.Y);
+            if (r.Kind == "Area" && !r.Collapsed)
+            {
+                var line = new Border { Width = Math.Max(40, sheet.Page.Width - r.X - 12), Height = 1,
+                    Background = Brushes.DarkSeaGreen, IsHitTestVisible = false };
+                Canvas.SetLeft(line, r.X); Canvas.SetTop(line, layout.DisplayY(r.Y + r.Height));
+                Panel.SetZIndex(line, -1); Paper.Children.Add(line); areaEnds.Add(line);
+                height = Math.Max(height, Canvas.GetTop(line) + 32);
+            }
             var card = Card(previewRegion?.Id == r.Id ? previewRegion : r);
             Panel.SetZIndex(card, r.Id == selected ? 1 : 0);
-            Canvas.SetLeft(card, r.X); Canvas.SetTop(card, r.Y);
+            Canvas.SetLeft(card, r.X); Canvas.SetTop(card, top);
             cards.Add(r.Id, card); Paper.Children.Add(card);
             card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             if (r.Kind == "Math" && editor != null && selected == r.Id)
-                Canvas.SetTop(editor, r.Y + card.DesiredSize.Height + 2);
-            width = Math.Max(width, r.X + card.DesiredSize.Width + 80); height = Math.Max(height, r.Y + card.DesiredSize.Height + 180);
+                Canvas.SetTop(editor, top + card.DesiredSize.Height + 2);
+            width = Math.Max(width, r.X + card.DesiredSize.Width + 80); height = Math.Max(height, top + card.DesiredSize.Height + 180);
         }
         Paper.Width = width; Paper.Height = height; TitleBar();
     }
@@ -182,15 +198,15 @@ public partial class MainWindow : Window
         var handle = new Thumb { Width = 8, Cursor = Cursors.SizeAll, Opacity = active ? .8 : .18, ToolTip = "Drag region" };
         DockPanel.SetDock(handle, Dock.Left); panel.Children.Add(handle);
         double x = 0, y = 0;
-        handle.DragStarted += (_, _) => { if (editor != null) { handle.CancelDrag(); return; } selected = r.Id; path = []; x = r.X; y = r.Y; };
+        handle.DragStarted += (_, _) => { if (editor != null) { handle.CancelDrag(); return; } selected = r.Id; path = []; x = r.X; y = layout.DisplayY(r.Y); };
         handle.DragDelta += (_, e) => { x = Math.Max(0, x + e.HorizontalChange); y = Math.Max(0, y + e.VerticalChange); Canvas.SetLeft(border, x); Canvas.SetTop(border, y); };
         handle.DragCompleted += (_, e) =>
         {
             if (e.Canceled) return;
             if (!Finish()) return;
             var actual = Current;
-            if (actual != null && (actual.X != x || actual.Y != y))
-                Change(sheet.Replace(actual with { X = Math.Round(x / 4) * 4, Y = Math.Round(y / 4) * 4 }));
+            if (actual != null && (actual.X != x || layout.DisplayY(actual.Y) != y))
+                Change(AreaEditing.Move(sheet, [actual.Id], Math.Round(x / 4) * 4 - actual.X, layout.LogicalY(Math.Round(y / 4) * 4) - actual.Y));
             else Render();
         };
         void Pick(int[] at, bool edit)
@@ -210,7 +226,7 @@ public partial class MainWindow : Window
             selected = r.Id; path = at; Edit(scriptSlot: upper);
         }
         var content = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), Pick, active ? path : null, Camera,
-            () => { if (Finish()) { selected = r.Id; path = []; ResultUnit(); } }, sheet: sheet, pickScript: PickScript);
+            () => { if (Finish()) { selected = r.Id; path = []; ResultUnit(); } }, sheet: sheet, pickScript: PickScript, toggleArea: () => ToggleArea(r));
         panel.Children.Add(content);
         border.MouseLeftButtonDown += (_, e) => { Pick([], e.ClickCount >= 2); e.Handled = true; };
         border.PreviewMouseRightButtonDown += (_, _) => { if (Finish()) { selected = r.Id; path = []; } };
@@ -222,6 +238,29 @@ public partial class MainWindow : Window
         border.ContextMenu = context;
         return border;
     }
+    private void ToggleArea(Region area)
+    {
+        if (!Finish()) return;
+        selected = area.Id; path = [];
+        Change(sheet.Replace(area with { Collapsed = !area.Collapsed }), false);
+    }
+
+    private void GroupArea()
+    {
+        if (!Finish()) return;
+        var current = Current;
+        double start = current?.Y ?? insert.Y;
+        double end = start + (current == null ? 96 : Math.Max(32, current.Height));
+        var fields = Fields("Group worksheet rows", [("Start Y", start.ToString()), ("End Y", end.ToString())]);
+        if (fields == null) return;
+        if (!double.TryParse(fields[0], out start) || !double.TryParse(fields[1], out end))
+            throw new InvalidDataException("Enter numeric row positions.");
+        Guid? parent = current != null && current.Y == start ? current.AreaId : layout.ContainingArea(start);
+        var next = AreaEditing.Group(sheet, start, end, parent, out var area);
+        selected = area.Id; path = []; insert = new(24, area.Y + AreaLayout.HeaderHeight + 4);
+        Change(next);
+    }
+
     private void Add(string kind)
     {
         if (!Finish()) return;
@@ -230,11 +269,14 @@ public partial class MainWindow : Window
         {
             X = Math.Max(0, at.X),
             Y = Math.Max(0, at.Y),
-            Kind = kind,
+            Kind = kind, AreaId = layout.ContainingArea(at.Y),
             Formula = kind == "Surface" ? FormulaParser.Parse("sin(x)*cos(y)") : new("hole", "?")
         };
-        selected = region.Id; path = []; insert = new(at.X, at.Y + (kind == "Surface" ? 275 : 52));
-        Change(sheet with { Regions = [.. sheet.Regions, region] });
+        var owner = Current?.Kind == "Area" ? Current.Id : Current?.AreaId;
+        var next = owner is { } id ? AreaEditing.Append(sheet, id, region) : sheet with { Regions = [.. sheet.Regions, region] };
+        var placed = next.Regions[^1];
+        selected = placed.Id; path = []; insert = new(placed.X, placed.Y + (kind == "Surface" ? 275 : 52));
+        Change(next);
         if (kind == "Surface") Properties(); else Edit();
     }
     private void Navigate(Key key)
@@ -252,6 +294,7 @@ public partial class MainWindow : Window
     private void Edit(string? seed = null, bool? scriptSlot = null, bool atEnd = false)
     {
         if (!Finish() || Current is not { } r) return;
+        if (r.Kind == "Area") { ToggleArea(r); return; }
         if (r.Kind == "Surface") { Properties(); return; }
         if (r.Kind is not ("Math" or "Note")) return;
         bool note = r.Kind == "Note";
@@ -265,7 +308,7 @@ public partial class MainWindow : Window
             scripted != null ? new TextBox { Text = source, MinWidth = 70, FontSize = 17, Padding = new Thickness(3) } :
             new EntryBox(source, variables: prefix => ExpressionEdit.VisibleVariables(sheet, r, prefix));
         editor = box; box.MaxWidth = 720; Panel.SetZIndex(box, 10);
-        Point location = new(r.X + 9, r.Y);
+        Point location = new(r.X + 9, layout.DisplayY(r.Y));
         if (!note && cards.TryGetValue(r.Id, out var card))
         {
             location.Y += card.DesiredSize.Height + 2;
@@ -466,6 +509,12 @@ public partial class MainWindow : Window
     private void Properties()
     {
         if (!Finish() || Current is not { } r) return;
+        if (r.Kind == "Area")
+        {
+            var title = Fields("Area properties", [("Area title", r.Text)]);
+            if (title != null) Change(sheet.Replace(r with { Text = title[0] }), false);
+            return;
+        }
         if (r.Kind == "Math") { ResultUnit(); return; }
         if (r.Kind == "Note") { Edit(); return; }
         if (r.Kind != "Surface") return;
@@ -550,26 +599,40 @@ public partial class MainWindow : Window
         EndEditor();
         var from = forward ? redo : undo; var to = forward ? undo : redo;
         if (!from.TryPop(out var next)) return;
-        to.Push(sheet); sheet = next; path = []; Recalculate(); Render(); Paper.Focus();
+        to.Push(sheet); sheet = next; path = [];
+        if (Current is not { } region || !new AreaLayout(sheet).IsVisible(region)) selected = null;
+        Recalculate(); Render(); Paper.Focus();
     }
     private void Delete()
     {
         if (!Finish() || Current is not { } r) return;
         if (r.Kind == "Math" && path.Length > 0) Change(sheet.Replace(r with { Formula = ExpressionEdit.Replace(r.Formula, path, new("hole", "?")) }));
-        else { selected = null; path = []; insert = new(r.X, r.Y); Change(sheet with { Regions = sheet.Regions.Where(x => x.Id != r.Id).ToArray() }); }
+        else { selected = null; path = []; insert = new(r.X, r.Y); Change(AreaEditing.Remove(sheet, [r.Id])); }
     }
     private const string ClipboardType = "CalculationPad.Region.1";
+    private const string AreaClipboardType = "CalculationPad.Regions.2";
     private void Copy()
     {
         if (!Finish() || Current is not { } r) return;
         if (r.Kind == "Math" && path.Length > 0) { Clipboard.SetText(ExpressionEdit.At(r.Formula, path).Source()); return; }
-        var data = new DataObject(); data.SetData(ClipboardType, JsonSerializer.Serialize(r));
+        var data = new DataObject();
+        var fragment = AreaEditing.Copy(sheet, r);
+        if (r.Kind == "Area") data.SetData(AreaClipboardType, JsonSerializer.Serialize(fragment));
+        else data.SetData(ClipboardType, JsonSerializer.Serialize(fragment[0]));
         data.SetText(r.Kind == "Math" ? r.Formula.Source() : r.Text); Clipboard.SetDataObject(data, true);
     }
     private void Paste()
     {
         if (!Finish()) return;
         Region r;
+        if (Clipboard.GetData(AreaClipboardType) is string areaJson)
+        {
+            var group = JsonSerializer.Deserialize<Region[]>(areaJson);
+            if (group == null || group.Length == 0) throw new InvalidDataException("Invalid clipboard area.");
+            SheetFile.Validate(sheet with { SchemaVersion = 2, Regions = group });
+            var updated = AreaEditing.Paste(sheet, group, insert.X, insert.Y, out var area);
+            selected = area.Id; path = []; insert = new(area.X, area.Y + area.Height + 16); Change(updated); return;
+        }
         if (Clipboard.GetData(ClipboardType) is string json)
             r = JsonSerializer.Deserialize<Region>(json) ?? throw new InvalidDataException("Invalid clipboard region.");
         else if (Clipboard.ContainsText())
@@ -585,7 +648,7 @@ public partial class MainWindow : Window
             try { r = new() { Formula = FormulaParser.ParseInteractive(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
         }
         else return;
-        r = r with { Id = Guid.NewGuid(), X = insert.X, Y = insert.Y };
+        r = r with { Id = Guid.NewGuid(), X = insert.X, Y = insert.Y, AreaId = layout.ContainingArea(insert.Y) };
         var next = sheet with { Regions = [.. sheet.Regions, r] }; SheetFile.Validate(next);
         insert = new(insert.X, insert.Y + 50); selected = r.Id; path = []; Change(next);
     }

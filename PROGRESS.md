@@ -10,7 +10,8 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115806) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115851) | 매우 옅은 갈색 셀에 수식, 작성자 설명, 경고 순으로 표시한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
+| 31 | SMath Area 가져오기·생성·접기/펼치기 | Release 빌드 · Windows 실행 검사 대기 | 오프라인 브라우저·원본 문서 검증 | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
+| 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115806) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46653115851) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
 | 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
 | 27 | SMath의 암묵적 단항 괄호와 결과 단위 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523) | 원본 재현 및 [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
 | 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
@@ -57,7 +58,7 @@
 |---|---|---|
 | 13 | SMath `.sm`·Mathcad Prime `.mcdx`로 내보내기 | 검토 후보. 형식별로 대상 프로그램에서 열고 고쳐 재계산하는 시험이 필요하다. #10은 별도로 확정된 읽기 요구다. |
 | 14 | 범위 변수·XY 그래프, 벡터·행렬·CSV, 수치 근 찾기·수치 미분, 결과 서식 | 벡터·행렬·Excel 붙여넣기는 29번에 구체화했다. 나머지 후보의 세부 순서는 [기능 체크리스트](MATHCAD_FEATURE_CHECKLIST.md)에 있다. |
-| 15 | 대입 과정 표시, 구간별 함수, 고급 계산·문서 기능과 외부 연동 | 검토 후보. 실제 사용 예와 요청이 생기면 해당 기능을 개별 행으로 분리한다. |
+| 15 | 대입 과정 표시, 구간별 함수, 고급 계산·문서 기능과 외부 연동 | 대입 표시는 변수 자리에 실제 수치·단위를 넣은 중간 식을 보여준다. 구간별 함수는 조건마다 다른 식을 평가한다. 고급 후보에는 연립방정식·최적화·미분방정식, 다른 계산지의 정의 참조·템플릿, Excel·Creo 연동이 있다. 문서 기능 중 Area는 31번으로 분리했다. [상세 기능 목록](MATHCAD_FEATURE_CHECKLIST.md) |
 | 16 | 부정적분·정적분 | 스크래치패드 완성 후 구현. 부정적분은 원시함수와 적분상수로 표시한다. 알려진 원시함수가 있는 정적분은 해석적 계산과 수치 계산 중에서 선택한다. 표준 원시함수와 적용 조건을 담은 적분 공식표를 구현 방안으로 검토한다. |
 | 17 | 라플라스 변환·푸리에 변환 | 스크래치패드 완성 후 구현. 계산지에 입력한 함수의 라플라스 변환 또는 푸리에 변환을 구한다. |
 | 29 | Excel 행렬·행/열 벡터 붙여넣기와 연산 | 후속 구현 계획 확정. 웹·WPF 오른쪽 격자에서 크기 변경 시 겹치는 좌표를 보존하고 새 칸은 0으로 채운다. [공통 모델·연산·인수 기준](docs/MATRIX_VECTOR_PLAN.md) |
@@ -93,3 +94,4 @@
 | 2026-12-01 | 28 | 공유 단위표에 고정 길이의 연·월·주, 복수형과 공학 단위 별칭을 추가했다. Chromium에서 1년과 1개월의 합, 월 단위 변경, 저장·재열기를 확인했다. |
 | 2026-12-01 | 14, 29 | 행·열 벡터의 방향, Excel 범위 붙여넣기, 오른쪽 격자 편집, 크기 변경·실행 취소, 행렬 연산의 두 호스트 인수 기준을 정했다. |
 | 2026-12-01 | 30 | 미정의 변수, 차원 오류, SMath 가져오기 경고를 설명 아래로 옮겼다. 폭이 좁은 셀과 오른쪽에 메모가 붙은 셀, 오류 수정, 인쇄 시의 배경·배치를 검사한다. [웹 검사](checks/web/smath_checks.py) · [Windows 검사](checks/Worksheet.WindowsChecks/WpfRenderChecks.cs) |
+| 2026-12-01 | 15, 30–31 | SMath Area의 하위 셀과 끝 경계를 복원하고 두 편집기에 접기·펼치기를 추가했다. 원본에서 내부 수식 3개와 메모 2개가 접히고 바깥 결과가 유지됨을 확인했다. 경고는 한 줄, 넘친 문구는 말줄임표와 툴팁으로 표시한다. [공유 검사](checks/Worksheet.Checks/AreaChecks.cs) · [브라우저 검사](checks/web/area_checks.py) |

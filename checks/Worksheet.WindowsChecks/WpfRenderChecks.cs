@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -37,6 +38,7 @@ internal static class WpfRenderChecks
         CheckBitRegion();
         CheckImportedDisplay();
         CheckWarningLayout();
+        CheckAreaControls();
         Console.WriteLine("PASS  WPF bound names and script hit targets, fraction and fence metrics, persistent bit-operation chrome");
     }
 
@@ -196,6 +198,104 @@ internal static class WpfRenderChecks
         Console.WriteLine("PASS  WPF grouped SMath units, hidden definition, warning, live edit, native round trip and print");
     }
 
+    private static void CheckAreaControls()
+    {
+        var source = Path.Combine(AppContext.BaseDirectory, "Fixtures", "areas.sm");
+        var imported = SheetFile.Read(source);
+        var outer = imported.Regions.Single(r => r.Kind == "Area" && r.AreaId is null);
+        var inner = imported.Regions.Single(r => r.Kind == "Area" && r.AreaId == outer.Id);
+        string file = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid()}.wmws");
+        try
+        {
+            SheetFile.Save(imported, file);
+            var window = new MainWindow();
+            window.Show();
+            var paper = (Canvas)window.FindName("Paper");
+            bool VisibleText(string text) => Visuals<TextBlock>(paper).Any(t => t.IsVisible && t.Text == text);
+            void WaitFor(Func<bool> condition, string message)
+            {
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                while (!condition())
+                {
+                    if (timer.Elapsed.TotalSeconds > 15) throw new InvalidOperationException(message);
+                    window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                    Thread.Sleep(10);
+                }
+            }
+            void Toggle(string name, bool last = false)
+            {
+                window.UpdateLayout();
+                var buttons = Visuals<ButtonBase>(paper)
+                    .Where(b => b.IsVisible && AutomationProperties.GetName(b) == name)
+                    .OrderBy(b => b.TranslatePoint(new Point(), paper).Y).ToArray();
+                Require(buttons.Length > 0, "Missing WPF " + name + " button.");
+                (last ? buttons.Last() : buttons.First()).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                window.UpdateLayout();
+            }
+            void Save()
+            {
+                var menu = ((Menu)window.FindName("Menus")).Items.OfType<MenuItem>().Single(m => Equals(m.Header, "_File"));
+                menu.Items.OfType<MenuItem>().Single(m => Equals(m.Header, "Save")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            }
+            double CheckPrint(Sheet sheet, bool innerNote, bool outerNote)
+            {
+                var pages = SheetPrint.Pages(sheet, Calculation.Run(sheet), 794, 1123);
+                Require(pages.Pages.Count == 1, "Unexpected page break in Area fixture.");
+                var page = Layout(pages.Pages[0].Child);
+                var contents = Visuals<TextBlock>(page).ToArray();
+                var labels = contents.Select(t => t.Text).ToArray();
+                Require(labels.Any(t => t.Contains("Area", StringComparison.Ordinal)) && labels.Contains("Before area") && labels.Contains("21") &&
+                    labels.Contains("Inner note") == innerNote && labels.Contains("Outer note") == outerNote,
+                    "WPF printed hidden Area contents or omitted a visible note or dependent result.");
+                return contents.Single(t => t.Text == "21").TranslatePoint(new Point(), page).Y;
+            }
+
+            window.OpenPath(file);
+            WaitFor(() => VisibleText("13"), "The collapsed child definition did not produce the outside value 13.");
+            Require(VisibleText("Outer note") && !VisibleText("Inner note"), "Incorrect imported Area visibility.");
+            var operand = Visuals<TextBlock>(paper).Single(t => t.Text == "3" && t.IsVisible);
+            ((Border)operand.Parent).RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                { RoutedEvent = UIElement.MouseLeftButtonDownEvent });
+            window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), Environment.TickCount, Key.F2)
+                { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+            var box = paper.Children.OfType<TextBox>().Single();
+            box.Text = "5";
+            box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), Environment.TickCount, Key.Enter)
+                { RoutedEvent = Keyboard.KeyDownEvent });
+            WaitFor(() => VisibleText("21"), "Editing span while the inner Area was closed did not recalculate load + 1.");
+
+            double ResultY() => Visuals<TextBlock>(paper).Single(t => t.IsVisible && t.Text == "21").TranslatePoint(new Point(), paper).Y;
+            double initialY = ResultY();
+            Toggle("Expand area");
+            Require(ResultY() > initialY, "Expanding the nested Area left the outside cell at its collapsed position.");
+            Require(VisibleText("Inner note"), "Expanding the nested Area did not show its note.");
+            Save();
+            var expandedPrintY = CheckPrint(SheetFile.Read(file), innerNote: true, outerNote: true);
+            Toggle("Collapse area", last: true);
+            Require(!VisibleText("Inner note") && VisibleText("Outer note"), "Closing the inner Area hid the outer note.");
+            Toggle("Collapse area");
+            Require(!VisibleText("Outer note") && VisibleText("21"), "Closing the outer Area changed the outside result.");
+            Save();
+
+            var collapsed = SheetFile.Read(file);
+            Require(collapsed.Regions.Single(r => r.Id == outer.Id).Collapsed && collapsed.Regions.Single(r => r.Id == inner.Id).Collapsed,
+                "Saving the collapsed groups lost an Area state.");
+            var foldedPrintY = CheckPrint(collapsed, innerNote: false, outerNote: false);
+            window.OpenPath(file);
+            WaitFor(() => VisibleText("21"), "Reopening the collapsed Areas lost the recalculated result.");
+            Require(!VisibleText("Outer note") && !VisibleText("Inner note"), "Reopening discarded the collapsed state.");
+            Toggle("Expand area");
+            Require(VisibleText("Outer note") && !VisibleText("Inner note"), "Expanding a parent changed the saved child state.");
+            Save();
+            var innerFoldedPrintY = CheckPrint(SheetFile.Read(file), innerNote: false, outerNote: true);
+            Require(foldedPrintY < innerFoldedPrintY && innerFoldedPrintY < expandedPrintY,
+                "Print did not compact the rows below collapsed Areas.");
+            window.Close();
+        }
+        finally { File.Delete(file); }
+        Console.WriteLine("PASS  WPF nested Area controls, live hidden definitions, native persistence and print visibility");
+    }
+
     private static void CheckWarningLayout()
     {
         var region = new Region { X = 32, Y = 60, Text = "Sensor reading", Formula = new("variable", "pending") };
@@ -208,6 +308,8 @@ internal static class WpfRenderChecks
         var labels = Visuals<TextBlock>(visual).ToArray();
         var annotation = labels.Single(t => t.Text == region.Text);
         var warning = labels.Single(t => t.Text == answer.Display);
+        Require(warning.TextWrapping == TextWrapping.NoWrap && warning.TextTrimming != TextTrimming.None &&
+            Equals(warning.ToolTip, answer.Display), "Warning must occupy one line with its full text in the tooltip.");
         var bottom = annotation.TranslatePoint(new Point(0, annotation.ActualHeight), visual);
         var top = warning.TranslatePoint(new Point(), visual);
         Require(!labels.Any(t => t.Text.Trim() == "=") && top.Y >= bottom.Y && Math.Abs(top.X - bottom.X) < 1,

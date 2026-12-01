@@ -4,6 +4,9 @@ public readonly record struct CellDisplay(string Result, string? Error, string? 
 {
     public bool HasWarning => Error != null || UnitWarning != null;
 
+    public string WarningText => string.Join(" · ", new[] { Error, UnitWarning }.Where(s => !string.IsNullOrEmpty(s)))
+        .ReplaceLineEndings(" ");
+
     // Fit the footer inside the imported cell and leave same-row notes at their saved coordinates.
     public static double WarningTextWidth(Region region, Sheet? sheet)
     {
