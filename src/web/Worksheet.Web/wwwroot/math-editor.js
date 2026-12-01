@@ -20,6 +20,13 @@ export function connect(input, owner, advance) {
     }));
     input.addEventListener("keydown", e => {
         if (e.isComposing || composing || imeCommit || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!e.shiftKey && advance && input.value === "" && input.closest(".paper-insertion") &&
+            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) &&
+            owner.invokeMethod("MovePaper", e.key)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+        }
         if (![" ", "Tab", "Enter", "ArrowUp", "ArrowDown", "Escape", "ArrowRight"].includes(e.key)) return;
         let handled = owner.invokeMethod("Key", e.key, input.value, input.selectionStart, input.selectionEnd);
         if (!handled && advance && e.key === "Enter") {

@@ -83,7 +83,7 @@
             <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind)</h2></div>
             @if (region.Kind is "Math" or "Surface")
             {
-                <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" PendingInsertion="@(region.Id == insertion?.Id)" PaperActive="@(paperEditor == region.Id)" Advance="AdvancePaper" FormulaChanged="value => UpdateFormula(region.Id, value)" />
+                <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" PendingInsertion="@(region.Id == insertion?.Id)" PaperActive="@(paperEditor == region.Id)" MoveInsertion="MoveInsertion" Advance="AdvancePaper" FormulaChanged="value => UpdateFormula(region.Id, value)" />
             }
             @if (region.Kind == "Math")
             {

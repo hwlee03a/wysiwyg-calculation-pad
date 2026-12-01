@@ -318,6 +318,19 @@ public partial class App
         StateHasChanged();
     }
 
+    private void MoveInsertion(string key)
+    {
+        if (insertion is not { } cursor || cursor.Id != selected || cursor.Id != paperEditor) return;
+        const int step = 8;
+        var (dx, dy) = key switch
+        {
+            "ArrowLeft" => (-step, 0), "ArrowRight" => (step, 0),
+            "ArrowUp" => (0, -step), "ArrowDown" => (0, step),
+            _ => (0, 0)
+        };
+        insertion = cursor with { X = Math.Clamp(cursor.X + dx, 0, 1_000_000), Y = Math.Clamp(cursor.Y + dy, 0, 1_000_000) };
+    }
+
     private void AdvancePaper(double y)
     {
         if (Current is { } current) InsertAt(current.X, y);

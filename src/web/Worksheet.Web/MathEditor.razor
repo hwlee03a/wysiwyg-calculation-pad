@@ -59,6 +59,7 @@
     [Parameter, EditorRequired] public Region Region { get; set; } = null!;
     [Parameter] public bool PendingInsertion { get; set; }
     [Parameter] public bool PaperActive { get; set; }
+    [Parameter] public EventCallback<string> MoveInsertion { get; set; }
     [Parameter] public EventCallback<double> Advance { get; set; }
     [Parameter] public EventCallback<Expr> FormulaChanged { get; set; }
 
@@ -125,6 +126,13 @@
     {
         requestPaperFocus = true;
         SelectScript(selected);
+    }
+    [JSInvokable] public bool MovePaper(string key)
+    {
+        if (!PendingInsertion || !PaperActive || draft.Length != 0) return false;
+        requestPaperFocus = true;
+        _ = MoveInsertion.InvokeAsync(key);
+        return true;
     }
     [JSInvokable] public void NextPaper(double y)
     {
