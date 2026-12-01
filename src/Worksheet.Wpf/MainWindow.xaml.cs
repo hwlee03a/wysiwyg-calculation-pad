@@ -52,6 +52,7 @@ public partial class MainWindow : Window
         var ins = Menu("_Insert"); Item(ins, "Math", () => Add("Math")); Item(ins, "Note", () => Add("Note")); Item(ins, "3D Surface", () => Add("Surface"));
         var math = Menu("_Math");
         Item(math, "Stacked fraction", () => InsertTemplate("frac")); Item(math, "Inline division", () => InsertTemplate("/"));
+        Item(math, "Group selection", () => InsertTemplate("group"));
         Item(math, "Exponent", () => InsertTemplate("^")); Item(math, "Square root", () => InsertTemplate("sqrt"));
         Item(math, "Logarithm with base", () => InsertTemplate("log")); Item(math, "Parentheses", () => InsertTemplate("round")); Item(math, "Braces", () => InsertTemplate("brace"));
         Item(math, "Result unit…", ResultUnit);
@@ -182,7 +183,7 @@ public partial class MainWindow : Window
             var actual = sheet.Regions.FirstOrDefault(region => region.Id == r.Id);
             if (actual != null && actual.Camera != state) Change(sheet.Replace(actual with { Camera = state }), false, false);
         }
-        var content = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), Pick, active ? path : null, Camera);
+        var content = RegionContent.Build(r, answers.GetValueOrDefault(r.Id), Pick, active ? path : null, Camera,()=>{if(Finish()){selected=r.Id;path=[];ResultUnit();}});
         panel.Children.Add(content);
         border.MouseLeftButtonDown += (_, e) => { Pick([], e.ClickCount >= 2); e.Handled = true; };
         border.PreviewMouseRightButtonDown += (_, _) => { if (Finish()) { selected = r.Id; path = []; } };
@@ -222,7 +223,7 @@ public partial class MainWindow : Window
     private void Navigate(Key key)
     {
         if (Current is not { Kind: "Math" } r) return;
-        if (key == Key.Left && path.Length > 0) path = path[..^1];
+        if ((key == Key.Left || key == Key.Right && At(r.Formula).Args.Length==0) && path.Length > 0) path = path[..^1];
         else if (key == Key.Right && At(r.Formula).Args.Length > 0) path = [.. path, 0];
         else if (path.Length > 0 && key is Key.Down or Key.Up)
         {
@@ -318,6 +319,7 @@ public partial class MainWindow : Window
             if (FindNode(VisualTreeHelper.GetChild(parent, i), key) is { } child) return child;
         return null;
     }
+    private static bool ContainsGroup(Expr n) => n.Op is "round" or "brace" || n.Args.Any(ContainsGroup);
     private void InsertTemplate(string kind)
     {
         if (!Finish() || Current is not { Kind: "Math" } r) return;
@@ -326,6 +328,7 @@ public partial class MainWindow : Window
         {
             "frac" or "/" when old.Op is "frac" or "/" => old with { Op = kind },
             "round" or "brace" => old.Op is "round" or "brace" ? old with { Op = kind } : new(kind, "", old),
+            "group" => new(ContainsGroup(old) ? "brace" : "round","",old),
             "sqrt" => new("call", "sqrt", old),
             "log" => new("call", "log", old, hole),
             _ => Expr.Bin(kind, old, hole)
@@ -555,6 +558,12 @@ public partial class MainWindow : Window
     {
         base.OnTextInput(e);
         if (e.Handled || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
-        Edit(e.Text); e.Handled = true;
+        if(e.Text is "+" or "-" or "*" or "/" or "^" && At(Current.Formula).Op!="hole")
+        {
+            InsertTemplate(e.Text);
+            if(At(Current.Formula).Op=="hole")Edit();
+        }
+        else Edit(e.Text);
+        e.Handled = true;
     }
 }

@@ -19,7 +19,7 @@ internal static class RegionContent
         Foreground = error ? Brushes.Firebrick : Brushes.Black,
         VerticalAlignment = VerticalAlignment.Center
     };
-    public static FrameworkElement Build(Region r, Answer? answer, Action<int[], bool>? select = null, int[]? path = null, Action<CameraState>? camera = null)
+    public static FrameworkElement Build(Region r, Answer? answer, Action<int[], bool>? select = null, int[]? path = null, Action<CameraState>? camera = null,Action? editUnit=null)
     {
         if (r.Kind == "Note") return Text(r.Text);
         if (r.Kind == "Picture")
@@ -42,6 +42,11 @@ internal static class RegionContent
             row.Children.Add(MathView.Label(r.Mode == "Numeric" ? "  =  " : "  →  "));
             var value = Text(answer.Display, answer.Failed);
             if (!answer.Failed) { value.FontFamily = new FontFamily("Cambria Math"); value.FontSize = 19; }
+            if(editUnit!=null && r.Mode=="Numeric")
+            {
+                value.ToolTip="Double-click to change the result unit";
+                value.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount>=2){e.Handled=true;editUnit();}};
+            }
             row.Children.Add(value);
         }
         if (r.Text.Length == 0) return row;

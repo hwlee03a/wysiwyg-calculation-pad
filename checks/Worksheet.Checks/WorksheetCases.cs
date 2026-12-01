@@ -18,7 +18,7 @@ internal static class WorksheetCases
             ("1 kn","km/h","1.852 km/h"),("1 MPa","N/mm²","1 N/mm²"),("1 MPa","kN","(1000/m²) · kN"),
             ("1 L/min","m³/h","0.06 m³/h"),("1 cP","Pa·s","0.001 Pa·s"),("1 kWh","MJ","3.6 MJ"),
             ("32 °F","°C","0 °C"),("18 Δ°F","Δ°C","10 Δ°C"),("50 °F - 32 °F","Δ°C","10 Δ°C"),
-            ("1 USgal","L","3.78541 L"),("1 impgal","L","4.54609 L"),("60 rpm","rev/s","1 rev/s"),
+            ("1 USgal","L","≈ 3.78541 L"),("1 impgal","L","4.54609 L"),("60 rpm","rev/s","1 rev/s"),
             ("2 kg * g₀","N","19.6133 N"),("ln(e)","","1"),("sqrt(9 m²)","m","3 m"),("1 GiB","MiB","1024 MiB"),("1 MB/s","Mbit/s","8 Mbit/s")})
         {
             var actual = Calculate(MathRow(source, target))[0];

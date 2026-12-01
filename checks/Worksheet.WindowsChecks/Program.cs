@@ -71,7 +71,7 @@ internal static class Program
         memo.Text = "한글 메모";
         math.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        while (!Children<TextBlock>(paper).Any(t => t.Text.Contains("1E+06 Pa") || t.Text.Contains("1000000 Pa")))
+        while (!Children<TextBlock>(paper).Any(t => t.Text=="1 000 000 Pa"))
         {
             if (timer.Elapsed.TotalSeconds > 15) throw new Exception("Timed out waiting for the edited worksheet to recalculate.");
             window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);

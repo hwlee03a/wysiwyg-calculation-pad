@@ -116,9 +116,15 @@ public static class UnitDisplay
         double value = (q.Value - u.Offset) / u.Scale;
         if (!double.IsFinite(value)) throw new MathError("Value exceeds display range.");
         string number = value.ToString("G6", CultureInfo.InvariantCulture);
+        double rounded=double.Parse(number,CultureInfo.InvariantCulture);
+        if(Math.Abs(value) is >=1e6 and <1e12 && Math.Truncate(value)==value)
+        {
+            number=value.ToString("#,0",CultureInfo.InvariantCulture).Replace(',',' ');
+            rounded=value;
+        }
         if (residual == default)
         {
-            if (u.Id == "psi" && double.Parse(number, CultureInfo.InvariantCulture) != value) number = "≈ " + number;
+            if (Math.Abs(rounded-value)>Math.Abs(value)*2e-15) number = "≈ " + number;
             return (number + " " + u.Symbol).Trim();
         }
         string symbol = Catalog.DimensionText(residual);
