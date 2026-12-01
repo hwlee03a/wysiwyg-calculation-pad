@@ -61,7 +61,10 @@ def plot_worker_recovery(browser, site_url):
         assert len(held) == 1 and not page.evaluate("window.worksheetWorker.ready")
         expected_engine = page.evaluate("""() => {
             const map = JSON.parse(document.querySelector('script[type=importmap]').textContent);
-            return new URL(map.imports["./workerEngine.js"] || "./workerEngine.js", document.baseURI).href;
+            const engine = map.imports["./workerEngine.js"];
+            if (!engine || engine === "./workerEngine.js" || !map.integrity[engine]?.startsWith("sha256-"))
+                throw Error("The worker URL must identify the exact published script.");
+            return new URL(engine, document.baseURI).href;
         }""")
         assert held[0].request.url == expected_engine
         held[0].continue_()

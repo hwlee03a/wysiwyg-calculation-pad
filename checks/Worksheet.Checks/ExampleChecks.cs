@@ -55,7 +55,15 @@ internal static class ExampleChecks
                     Require(Shows("35") && results.Values.Single(a => a.Plot?.Z != null).Plot!.Color!.Max() == 80);
                     break;
                 case "Oscillator.wmws":
-                    Require(Shows("2.0000") && results.Values.Single(a => a.Plot != null).Plot!.Y[0] == 2);
+                    var curve = results.Values.Single(a => a.Plot != null).Plot!;
+                    var states = results.Values.Single(a => a.Matrix != null).Matrix!;
+                    Require(Shows("2.0000") && curve.X.Length == 25 && states.Columns == 3);
+                    for (int k = 0; k < curve.X.Length; k++)
+                    {
+                        double t = k * 2 * Math.PI / 24;
+                        Require(Math.Abs(curve.X[k] - t) < 1e-8 && Math.Abs(curve.Y[k] - 2 * Math.Cos(t)) < 1e-5);
+                        Require(Math.Abs(states[k, 2].Value + 2 * Math.Sin(t)) < 1e-5);
+                    }
                     break;
             }
         }
