@@ -70,12 +70,17 @@ def check(site_url, chromium):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("wwwroot", type=Path)
+    parser.add_argument("target", help="Published wwwroot directory or live HTTPS site URL")
     parser.add_argument("--chromium", help="Path to an installed Chromium executable")
     args = parser.parse_args()
-    if not (args.wwwroot / "index.html").is_file():
+    if args.target.startswith("https://"):
+        check(args.target.rstrip("/") + "/", args.chromium)
+        print("PASS  Live Pages site, offline calculations, errors and recovery")
+        raise SystemExit(0)
+    wwwroot = Path(args.target)
+    if not (wwwroot / "index.html").is_file():
         parser.error("Pass the published wwwroot directory")
-    handler = partial(ProjectSite, directory=str(args.wwwroot))
+    handler = partial(ProjectSite, directory=str(wwwroot))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         worker = Thread(target=server.serve_forever, daemon=True)
         worker.start()

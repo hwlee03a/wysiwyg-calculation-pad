@@ -34,7 +34,9 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 ## Try the browser calculator
 
-The single-expression demo runs in your browser. In the [web workflow](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/web.yml), open a successful deployment and follow the **github-pages** environment link. To enable deployment for this repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow publishes the tested `wwwroot` on web changes to `main`. You can also select **Run workflow** on `main` to publish the current build.
+[Open the browser calculator](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Enter an expression and choose a result unit. The calculation runs on your device.
+
+The [web workflow](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/web.yml) tests and publishes the browser app on web changes to `main`, then tests the public URL. You can also select **Run workflow** on `main` to publish the current build.
 
 ## Build the browser calculator
 

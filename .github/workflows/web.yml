@@ -44,6 +44,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -51,3 +53,18 @@ jobs:
       - name: Deploy tested site
         id: deployment
         uses: actions/deploy-pages@v5
+
+  live-check:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the public Pages URL in Chrome
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          python -m pip install playwright==1.62.0
+          python checks/web/browser_check.py "$PAGE_URL" --chromium /usr/bin/google-chrome
