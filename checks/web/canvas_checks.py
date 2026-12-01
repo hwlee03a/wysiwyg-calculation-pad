@@ -4,7 +4,7 @@ import re
 
 from playwright.sync_api import expect
 
-from document_checks import open_bytes, save_document
+from document_checks import open_bytes, reopen_saved, save_document
 from editor_checks import button, math_rows
 
 
@@ -39,6 +39,88 @@ def type_on_paper(page):
     page.keyboard.type("8")
     expect(first.locator("output")).to_have_text("15")
     expect(second.locator("output")).to_have_text("12")
+
+
+def cursor_arrows(page):
+    button(page, "New worksheet").click()
+    paper = page.locator(".paper")
+    paper.click(position={"x": 120, "y": 80})
+    cursor = paper.locator(".paper-insertion-region")
+    field = paper.get_by_role("textbox", name="Worksheet expression")
+    expect(field).to_be_focused()
+    at = cursor.evaluate("e => [e.offsetLeft,e.offsetTop]")
+    steps = (("ArrowLeft", -8, 0), ("ArrowUp", 0, -8), ("ArrowRight", 8, 0),
+             ("ArrowDown", 0, 8), ("ArrowDown", 0, 8), ("ArrowRight", 8, 0))
+    for key, dx, dy in steps:
+        page.keyboard.press(key)
+        at = [at[0] + dx, at[1] + dy]
+        expect(cursor.locator(".paper-caret")).to_be_visible()
+        assert cursor.evaluate("e => [e.offsetLeft,e.offsetTop]") == at
+        expect(field).to_be_focused()
+    expect(math_rows(page)).to_have_count(0)
+    expect(button(page, "Undo")).to_be_disabled()
+
+    page.keyboard.type("123")
+    row = math_rows(page).first
+    expect(row.locator("output")).to_have_text("123")
+    row.locator('[data-op="number"]').click()
+    expect(field).to_be_focused()
+    page.keyboard.press("End")
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.type("9")
+    expect(row.locator("output")).to_have_text("1293")
+    page.keyboard.press("Home")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.type("6")
+    expect(row.locator("output")).to_have_text("16293")
+    doc = save_document(page)
+    assert len(doc["regions"]) == 1
+    saved_xy = [doc["regions"][0][key] for key in ("x", "y")]
+    assert all(abs(value - pixel) <= 0.5 for value, pixel in zip(saved_xy, at)), (saved_xy, at)
+
+
+def paper_result_units(page):
+    button(page, "New worksheet").click()
+    paper = page.locator(".paper")
+    paper.click(position={"x": 120, "y": 80})
+    expect(paper.get_by_role("textbox", name="Worksheet expression")).to_be_focused()
+    page.keyboard.type("1 m")
+    row = math_rows(page).first
+    result = row.locator("output")
+    expect(result).to_have_text("1 m")
+    field = row.get_by_role("textbox", name="Worksheet result unit")
+
+    result.click()
+    expect(field).to_be_focused()
+    page.keyboard.type("cm")
+    page.keyboard.press("Enter")
+    expect(result).to_have_text("100 cm")
+    expect(field).to_have_count(0)
+    button(page, "Undo").click()
+    expect(result).to_have_text("1 m")
+    button(page, "Redo").click()
+    expect(result).to_have_text("100 cm")
+    reopen_saved(page, "display-unit.wmws")
+    expect(result).to_have_text("100 cm")
+
+    result.click()
+    expect(field).to_have_value("cm")
+    field.fill("notAUnit")
+    field.press("Enter")
+    expect(result).to_have_class(re.compile("error"))
+    result.click()
+    field.fill("cm")
+    row.get_by_role("option").first.click()
+    expect(result).to_have_text("100 cm")
+    result.click()
+    field.fill("mm")
+    field.press("Escape")
+    expect(result).to_have_text("100 cm")
+    result.click()
+    field.fill("")
+    field.press("Enter")
+    expect(result).to_have_text("1 m")
+    assert save_document(page)["regions"][0]["unit"] == ""
 
 
 def group_selection(page):

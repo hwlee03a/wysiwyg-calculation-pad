@@ -37,7 +37,7 @@ window.worksheetPage = (() => {
             const card = event.target.closest('.sheet-region[data-region]');
             if (isEditor(event.target) || (!card && !blank(event.target))) return;
             const modifier = event.ctrlKey || event.metaKey;
-            if (card && !modifier && event.target.closest('canvas,button:not(.move-handle),a,[role=button]')) return;
+            if (card && !modifier && event.target.closest('canvas,button:not(.move-handle):not(.result-unit-trigger),a,[role=button]')) return;
             // Ctrl-click on a surface selects its cell before the canvas can start a camera gesture.
             if (card && modifier) { event.stopPropagation(); event.preventDefault(); }
             gesture = { card, modifier, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
@@ -188,6 +188,7 @@ window.worksheetPage = (() => {
             while (pages.length <= number) pages.push(page());
             const clone = card.cloneNode(true);
             clone.querySelectorAll('.move-handle,.paper-editor,.cell-editor').forEach(node => node.remove());
+            clone.querySelectorAll('.result-unit-trigger').forEach(button => button.replaceWith(...button.childNodes));
             clone.classList.remove('active','selection-hit','selection-miss');
             const canvases = card.querySelectorAll('canvas');
             clone.querySelectorAll('canvas').forEach((c,i) => {

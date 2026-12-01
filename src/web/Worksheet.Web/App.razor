@@ -53,7 +53,13 @@
                                     <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
                                     @if (answer is { Display.Length: > 0 })
                                     {
-                                        <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span><output class="@(answer.Failed ? "error" : "")">@answer.Display</output>
+                                        <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span>
+                                        @if (answer.Value is not null)
+                                        {
+                                            <NumericResult Answer="answer" Unit="@item.Unit" Selected="@(selected == item.Id)"
+                                                Activated="() => OpenResultUnit(item.Id)" UnitChanged="value => ChangeResultUnit(item.Id, value)" />
+                                        }
+                                        else { <output class="@(answer.Failed ? "error" : "")">@answer.Display</output> }
                                     }
                                 </div>
                                 @if (item.Text.Length > 0) { <div class="note-content">@item.Text</div> }
@@ -87,7 +93,7 @@
             }
             @if (region.Kind == "Math")
             {
-                <UnitEditor Value="@region.Unit" ValueChanged="value => UpdateRegion(region with { Unit = value })" />
+                <UnitEditor @key='(region.Id, "unit")' Value="@region.Unit" ValueChanged="value => ChangeResultUnit(region.Id, value)" />
                 <label>Mode <select value="@region.Mode" @onchange="e => UpdateRegion(region with { Mode = Text(e) })">
                     @foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" }) { <option>@mode</option> }
                 </select></label>

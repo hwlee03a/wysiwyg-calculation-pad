@@ -62,3 +62,12 @@
 .paper-caret::before,.paper-caret::after { content:""; position:absolute; left:-3px; width:8px; height:2px; background:inherit; }
 .paper-caret::before { top:0; } .paper-caret::after { bottom:0; }
 @media print { .paper-insertion-region,.paper-editor { display:none!important; } }
+
+.numeric-result { position:relative; }
+.result-unit-trigger { font:inherit; color:inherit; padding:0; margin:0; border:0; border-radius:2px; background:transparent; }
+.result-unit-trigger:focus-visible,.result-unit-trigger:hover:enabled { outline:1px dotted #487265; background:transparent; }
+.result-unit-field { position:absolute; top:100%; left:0; z-index:4; width:min(17rem,60vw); background:white;
+    border:1px solid #9eafa9; border-radius:4px; box-shadow:0 3px 10px #264b311f; padding:.4rem; font: .82rem/1.4 system-ui,sans-serif; color:#233530; }
+.result-unit-field input { padding:.35rem; margin-top:.15rem; }
+.paper .sheet-region:has(.result-unit-field) { z-index:4; }
+@media print { .result-unit-field { display:none!important; } }

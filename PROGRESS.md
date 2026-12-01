@@ -10,6 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
+| 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | 로컬 Chromium 검사 통과 | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
 | 25 | 용지에 직접 수식 입력 · 방향별 다중 선택 | 기존 단일 셀 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46640173454/attempts/2) | 빨간 삽입 커서, Enter로 다음 수식 입력, Ctrl+클릭 선택 전환, 왼쪽 교차·오른쪽 포함 선택, 그룹 이동 및 실행 취소 |
 | 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 공통 엔진에서 다중 영역 계산 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 16/16 통과. Windows에서 편집·파일·인쇄를, 브라우저에서는 통신을 차단한 상태로 같은 계산 규칙을 확인했다. [Windows 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635305985) · [웹 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635771909) |
 | 22 | **수식 편집 1순위** · 첨자 3종 삽입·선언 변수 | 구현 · Windows 검사 통과 | 구현 · 브라우저 검사 통과 | 키 안내가 있는 메뉴 또는 키보드로 거듭제곱·이름용 아래첨자·이름용 위아래첨자(양쪽 공란 허용)를 삽입한다. 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
@@ -82,3 +83,4 @@
 | 2026-12-01 | 20–24 | 브라우저 다중 영역 편집, 공통 수식 명령, 로컬 파일, worker 표면 계산과 페이지별 인쇄를 연결했다. [웹 검사](checks/web/browser_check.py) · [코어 회귀 검사](checks/Worksheet.Checks/InteractiveMathChecks.cs) |
 | 2026-12-01 | 19–24 | 0.2.0 웹·Windows 계산지를 검증했다. Windows에서 첨자 키 입력·메뉴·선택 영역과 두 페이지 PDF를 확인했다. 웹은 파일 열기 완료를 기다리도록 검사를 보강한 뒤, 배포 주소에서 초기 로딩 이후 HTTP·WebSocket 통신 없이 편집·파일·3D·PDF 검사를 통과했다. [배포 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/55280a8e7794534e5a89c900656491804adea910) · [웹 배포 및 공개 주소 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635771909) · [Windows 편집 및 인쇄 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635305985) |
 | 2026-12-01 | 25 | 웹 용지에서 수식을 입력하고 Enter로 이어 쓰는 편집과 방향별 다중 선택·그룹 이동을 추가했다. 클릭 좌표, 실시간 계산, 선택 토글, 교차·포함 판정 및 이동 전 좌표 복원을 확인했다. 배포 직후 첫 공개 검사는 로딩 시간 초과였고, 같은 배포를 다시 열어 전체 검사를 통과했다. [검사 코드](checks/web/canvas_checks.py) |
+| 2026-12-01 | 26 | 웹 용지의 빈 삽입 커서에 방향키 이동을 추가했다. 수치 결과를 클릭해 단위를 확정·취소·초기화할 수 있다. Chromium에서 커서 좌표, 수식 안의 방향키, 단위 변경, 실행 취소, 저장·재열기를 확인했다. [브라우저 검사](checks/web/canvas_checks.py) |

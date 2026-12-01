@@ -39,6 +39,8 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
 
 - Click blank paper to place the red insertion cursor, then type an expression such as `load := 3 m`. Press **Enter** to start another expression below it. When the suggestions are open, **Enter** accepts the highlighted name first. Click a number or other part of an existing formula to edit it on the paper.
+- With the red cursor on blank paper, press the arrow keys to move it in 8-pixel steps at 100% zoom. Type to start a formula at the new position.
+- Click a numeric result on the paper to change its display unit. For example, enter `1 m`, click the result, type `cm` and press **Enter** to display **100 cm**. Clear the field and press **Enter** to restore automatic units.
 - **Ctrl+click** toggles individual cells. Starting on blank paper, drag left to select every cell the box touches, or right to select cells fully inside it. Drag a selected cell by its handle to move the group together. **Undo** reverses the whole move.
 - Use **Add note** or **Add surface** to place other elements on the worksheet.
 - In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.

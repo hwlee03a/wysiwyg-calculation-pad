@@ -1,0 +1,47 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Worksheet.Core
+
+<div class="numeric-result">
+    <output class="@(Answer.Failed ? "error" : "")"><button class="result-unit-trigger" type="button" @ref="trigger"
+        aria-label="Edit result unit" title="Edit result unit" aria-expanded="@(editing ? "true" : "false")"
+        @onclick="Open" @onclick:stopPropagation>@Answer.Display</button></output>
+    @if (editing)
+    {
+        <UnitEditor Inline="true" Value="@Unit" ValueChanged="Commit" Closed="Close" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Answer Answer { get; set; } = default!;
+    [Parameter] public string Unit { get; set; } = "";
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public EventCallback Activated { get; set; }
+    [Parameter] public EventCallback<string> UnitChanged { get; set; }
+    private ElementReference trigger;
+    private bool editing;
+
+    protected override void OnParametersSet()
+    {
+        if (!Selected) editing = false;
+    }
+
+    private async Task Open()
+    {
+        await Activated.InvokeAsync();
+        editing = true;
+    }
+
+    private async Task Commit(string value)
+    {
+        editing = false;
+        await UnitChanged.InvokeAsync(value);
+        await trigger.FocusAsync(preventScroll: true);
+    }
+
+    private async Task Close(bool returnFocus)
+    {
+        editing = false;
+        if (returnFocus) await trigger.FocusAsync(preventScroll: true);
+    }
+}

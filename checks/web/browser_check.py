@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from canvas_checks import group_selection, type_on_paper
+from canvas_checks import cursor_arrows, group_selection, paper_result_units, type_on_paper
 from document_checks import check_annotation, import_pressure, rejected_files, reopen_saved, roundtrip, save_document
 from editor_checks import button, calculators, check_reopened_math, function_and_modes, names, scripts_and_bits, variants
 
@@ -41,6 +41,8 @@ def check(site_url, chromium):
         context.on("request", lambda request: requests.append((request.method, request.url)))
         page.on("websocket", lambda socket: sockets.append(socket.url))
         page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
+                "Unhandled exception rendering component" in msg.text else None)
 
         page.goto(site_url)
         result = page.locator('.sheet-region[data-kind="Math"] output').first
@@ -66,6 +68,8 @@ def check(site_url, chromium):
         expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
         function_and_modes(page)
         type_on_paper(page)
+        cursor_arrows(page)
+        paper_result_units(page)
         group_selection(page)
         import_pressure(page)
         check_annotation(page)

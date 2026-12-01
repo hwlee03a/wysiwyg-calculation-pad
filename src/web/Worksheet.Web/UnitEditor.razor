@@ -4,15 +4,19 @@
 @using Worksheet.Core
 @implements IDisposable
 @inject IJSRuntime JS
-<div class="unit-editor">
-    <label>Result unit<input disabled="@(module is null)" @ref="input" aria-label="Result unit" value="@Value" autocomplete="off" spellcheck="false" placeholder="Automatic" /></label>
+
+<div class="unit-editor @(Inline ? "cell-editor result-unit-field" : "")" @onclick:stopPropagation>
+    <label>@(Inline ? "Worksheet result unit" : "Result unit")
+        <input disabled="@(module is null)" @ref="input" aria-label="@(Inline ? "Worksheet result unit" : "Result unit")"
+               value="@current" autocomplete="off" spellcheck="false" placeholder="Automatic" />
+    </label>
     @if (choices.Length > 0)
     {
         <div class="math-choices" role="listbox" aria-label="Result units">
         @for (int i = 0; i < choices.Length; i++)
         {
             int index = i;
-            <button type="button" role="option" aria-selected="@(index == active ? "true" : "false")" @onmousedown:preventDefault @onclick="() => Choose(index)">@choices[i]</button>
+            <button type="button" role="option" aria-selected="@(index == active ? "true" : "false")" @onmousedown:preventDefault @onclick="() => Choose(index, Inline)">@choices[i]</button>
         }
         </div>
     }
@@ -20,23 +24,40 @@
 @code {
     [Parameter] public string Value { get; set; } = "";
     [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public bool Inline { get; set; }
+    [Parameter] public EventCallback<bool> Closed { get; set; }
     ElementReference input;
-    bool disposed;
+    bool disposed, focusWhenReady;
     IJSInProcessObjectReference? module;
     DotNetObjectReference<UnitEditor>? self;
     Unit[] choices = [];
     int active, tokenStart, tokenLength;
     string current = "";
+    string? modelValue;
+
+    protected override void OnParametersSet()
+    {
+        if (modelValue == Value) return;
+        modelValue = current = Value;
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (focusWhenReady)
+        {
+            focusWhenReady = false;
+            module!.InvokeVoid("position", input, current, 0, current.Length);
+        }
         if (!firstRender) return;
         self = DotNetObjectReference.Create(this);
         var imported = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./math-editor.js");
         if (disposed) { imported.Dispose(); return; }
         module = imported;
         module.InvokeVoid("connect", input, self);
+        focusWhenReady = Inline;
         StateHasChanged();
     }
+
     [JSInvokable] public void Typed(string text, int caret)
     {
         current = text;
@@ -46,31 +67,51 @@
         (tokenStart, tokenLength) = (token.Start, token.Length);
         choices = token.Prefix.Length == 0 ? [] : Catalog.Find(token.Prefix).Where(u => !u.Constant).ToArray();
         active = 0;
-        _ = ValueChanged.InvokeAsync(text);
+        if (!Inline) _ = ValueChanged.InvokeAsync(text);
         StateHasChanged();
     }
-    [JSInvokable] public void Dismiss() { choices = []; StateHasChanged(); }
+
+    [JSInvokable] public void Dismiss()
+    {
+        choices = [];
+        if (Inline) _ = Closed.InvokeAsync(false);
+        else StateHasChanged();
+    }
+
     [JSInvokable] public bool Key(string key, string text, int start, int end)
     {
-        if (choices.Length == 0) return false;
-        switch (key) {
+        if (Inline && key == "Escape")
+        {
+            _ = Closed.InvokeAsync(true);
+            return true;
+        }
+        if (choices.Length == 0)
+        {
+            if (!Inline || key != "Enter") return false;
+            _ = ValueChanged.InvokeAsync(text.Trim());
+            return true;
+        }
+        switch (key)
+        {
             case "ArrowDown": active = (active + 1) % choices.Length; break;
             case "ArrowUp": active = (active - 1 + choices.Length) % choices.Length; break;
-            case "Enter": case "Tab": Choose(active); break;
+            case "Enter": case "Tab": Choose(active, Inline && key == "Enter"); break;
             case "Escape": choices = []; break;
             default: return false;
         }
         StateHasChanged();
         return true;
     }
-    void Choose(int index)
+
+    void Choose(int index, bool commit)
     {
         var unit = choices[index];
         var replacement = Catalog.Lookup(unit.Symbol)?.Id == unit.Id ? unit.Symbol : unit.Id;
-        string text = current.Remove(tokenStart, tokenLength).Insert(tokenStart, replacement);
+        current = current.Remove(tokenStart, tokenLength).Insert(tokenStart, replacement);
         choices = [];
-        _ = ValueChanged.InvokeAsync(text);
-        module?.InvokeVoid("position", input, text, tokenStart + replacement.Length, 0);
+        if (!Inline || commit) _ = ValueChanged.InvokeAsync(current);
+        if (!commit) module?.InvokeVoid("position", input, current, tokenStart + replacement.Length, 0);
     }
+
     public void Dispose() { disposed = true; self?.Dispose(); module?.Dispose(); }
 }
