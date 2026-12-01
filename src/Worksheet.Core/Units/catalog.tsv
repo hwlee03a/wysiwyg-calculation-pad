@@ -1,263 +1,263 @@
-# ID	Symbol	English name	SI scale	SI exponents (m,kg,s,A,K,mol,cd)	Offset	Role	Search aliases
-m	m	meter	1.0	1,0,0,0,0,0,0	0		
-mm	mm	millimeter	0.001	1,0,0,0,0,0,0	0		
-ms	ms	millisecond	0.001	0,0,1,0,0,0,0	0		
-min	min	minute	60.0	0,0,1,0,0,0,0	0		
-s	s	second	1.0	0,0,1,0,0,0,0	0		
-h	h	hour	3600.0	0,0,1,0,0,0,0	0		
-d	d	day	86400.0	0,0,1,0,0,0,0	0		
-ns	ns	nanosecond	1e-09	0,0,1,0,0,0,0	0		
-µs	µs	microsecond	1e-06	0,0,1,0,0,0,0	0		us
-mol	mol	mole	1.0	0,0,0,0,0,1,0	0		
-mmol	mmol	millimole	0.001	0,0,0,0,0,1,0	0		
-kmol	kmol	kilomole	1000.0	0,0,0,0,0,1,0	0		
-nm	nm	nanometer	1e-09	1,0,0,0,0,0,0	0		
-µm	µm	micrometer	1e-06	1,0,0,0,0,0,0	0		um|μm
-cm	cm	centimeter	0.01	1,0,0,0,0,0,0	0		
-km	km	kilometer	1000.0	1,0,0,0,0,0,0	0		
-in	in	inch	0.0254	1,0,0,0,0,0,0	0		
-ft	ft	foot	0.3048	1,0,0,0,0,0,0	0		
-yd	yd	yard	0.9144	1,0,0,0,0,0,0	0		
-mi	mi	mile	1609.344	1,0,0,0,0,0,0	0		
-nmi	nmi	nautical mile	1852.0	1,0,0,0,0,0,0	0		
-mil	mil	thousandth of an inch	2.54e-05	1,0,0,0,0,0,0	0		
-Å	Å	angstrom	1e-10	1,0,0,0,0,0,0	0		
-ha	ha	hectare	10000.0	2,0,0,0,0,0,0	0		
-acre	acre	international acre	4046.8564224	2,0,0,0,0,0,0	0		
-µL	µL	microliter	1e-09	3,0,0,0,0,0,0	0		uL
-mL	mL	milliliter	1e-06	3,0,0,0,0,0,0	0		
-L	L	liter	0.001	3,0,0,0,0,0,0	0		
-USgal	US gal	US liquid gallon	0.003785411784	3,0,0,0,0,0,0	0		gal
-impgal	imp gal	imperial gallon	0.00454609	3,0,0,0,0,0,0	0		gal
-µg	µg	microgram	1e-09	0,1,0,0,0,0,0	0		ug
-mg	mg	milligram	1e-06	0,1,0,0,0,0,0	0		
-g	g	gram	0.001	0,1,0,0,0,0,0	0		
-kg	kg	kilogram	1.0	0,1,0,0,0,0,0	0		
-t	t	metric tonne	1000.0	0,1,0,0,0,0,0	0		
-oz	oz	ounce	0.028349523125	0,1,0,0,0,0,0	0		
-lb	lb	pound	0.45359237	0,1,0,0,0,0,0	0		
-slug	slug	slug	14.5939029372	0,1,0,0,0,0,0	0		
-shortTon	shortTon	US short ton	907.18474	0,1,0,0,0,0,0	0		ton
-longTon	longTon	UK long ton	1016.0469088	0,1,0,0,0,0,0	0		ton
-rad	rad	radian	1.0	0,0,0,0,0,0,0	0		
-mrad	mrad	milliradian	0.001	0,0,0,0,0,0,0	0		
-sr	sr	steradian	1.0	0,0,0,0,0,0,0	0		
-%	%	percent	0.01	0,0,0,0,0,0,0	0		
-µε	µε	microstrain	1e-06	0,0,0,0,0,0,0	0		
-bit	bit	bit	1.0	0,0,0,0,0,0,0	0		
-B	B	byte	8.0	0,0,0,0,0,0,0	0		
-kbit	kbit	kilobit	1000.0	0,0,0,0,0,0,0	0		
-Mbit	Mbit	megabit	1000000.0	0,0,0,0,0,0,0	0		
-Gbit	Gbit	gigabit	1000000000.0	0,0,0,0,0,0,0	0		
-MB	MB	megabyte	8000000.0	0,0,0,0,0,0,0	0		
-GB	GB	gigabyte	8000000000.0	0,0,0,0,0,0,0	0		
-KiB	KiB	kibibyte	8192.0	0,0,0,0,0,0,0	0		
-MiB	MiB	mebibyte	8388608.0	0,0,0,0,0,0,0	0		
-GiB	GiB	gibibyte	8589934592.0	0,0,0,0,0,0,0	0		
-°	°	degree	0.017453292519943295	0,0,0,0,0,0,0	0		
-arcmin	arcmin	arcminute	0.0002908882086657216	0,0,0,0,0,0,0	0		
-arcsec	arcsec	arcsecond	4.84813681109536e-06	0,0,0,0,0,0,0	0		
-rev	rev	revolution	6.283185307179586	0,0,0,0,0,0,0	0		
-mph	mph	mile per hour	0.44704	1,0,-1,0,0,0,0	0		
-kn	kn	knot	0.5144444444444445	1,0,-1,0,0,0,0	0		
-Gal	Gal	galileo	0.01	1,0,-2,0,0,0,0	0		
-Hz	Hz	hertz	1.0	0,0,-1,0,0,0,0	0		
-kHz	kHz	kilohertz	1000.0	0,0,-1,0,0,0,0	0		
-MHz	MHz	megahertz	1000000.0	0,0,-1,0,0,0,0	0		
-GHz	GHz	gigahertz	1000000000.0	0,0,-1,0,0,0,0	0		
-rpm	rpm	revolutions per minute	0.10471975511965977	0,0,-1,0,0,0,0	0		
-N	N	newton	1.0	1,1,-2,0,0,0,0	0		
-kN	kN	kilonewton	1000.0	1,1,-2,0,0,0,0	0		
-MN	MN	meganewton	1000000.0	1,1,-2,0,0,0,0	0		
-mN	mN	millinewton	0.001	1,1,-2,0,0,0,0	0		
-dyn	dyn	dyne	1e-05	1,1,-2,0,0,0,0	0		
-gf	gf	gram-force	0.00980665	1,1,-2,0,0,0,0	0		
-kgf	kgf	kilogram-force	9.80665	1,1,-2,0,0,0,0	0		
-tf	tf	tonne-force	9806.65	1,1,-2,0,0,0,0	0		
-lbf	lbf	pound-force	4.4482216152605	1,1,-2,0,0,0,0	0		
-kip	kip	kilopound-force	4448.2216152605	1,1,-2,0,0,0,0	0		
-Pa	Pa	pascal	1.0	-1,1,-2,0,0,0,0	0		
-hPa	hPa	hectopascal	100.0	-1,1,-2,0,0,0,0	0		
-kPa	kPa	kilopascal	1000.0	-1,1,-2,0,0,0,0	0		
-MPa	MPa	megapascal	1000000.0	-1,1,-2,0,0,0,0	0		
-GPa	GPa	gigapascal	1000000000.0	-1,1,-2,0,0,0,0	0		
-mPa	mPa	millipascal	0.001	-1,1,-2,0,0,0,0	0		
-bar	bar	bar	100000.0	-1,1,-2,0,0,0,0	0		
-mbar	mbar	millibar	100.0	-1,1,-2,0,0,0,0	0		
-atm	atm	standard atmosphere	101325.0	-1,1,-2,0,0,0,0	0		
-Torr	Torr	torr	133.32236842105263	-1,1,-2,0,0,0,0	0		
-mmHg	mmHg	conventional millimeter of mercury	133.322387415	-1,1,-2,0,0,0,0	0		
-psi	psi	pound-force per square inch	6894.757293168	-1,1,-2,0,0,0,0	0		
-ksi	ksi	kilopound-force per square inch	6894757.293168	-1,1,-2,0,0,0,0	0		
-psf	psf	pound-force per square foot	47.88025898	-1,1,-2,0,0,0,0	0		
-J	J	joule	1.0	2,1,-2,0,0,0,0	0		
-kJ	kJ	kilojoule	1000.0	2,1,-2,0,0,0,0	0		
-MJ	MJ	megajoule	1000000.0	2,1,-2,0,0,0,0	0		
-Wh	Wh	watt hour	3600.0	2,1,-2,0,0,0,0	0		
-kWh	kWh	kilowatt hour	3600000.0	2,1,-2,0,0,0,0	0		
-MWh	MWh	megawatt hour	3600000000.0	2,1,-2,0,0,0,0	0		
-eV	eV	electronvolt	1.602176634e-19	2,1,-2,0,0,0,0	0		
-keV	keV	kiloelectronvolt	1.602176634e-16	2,1,-2,0,0,0,0	0		
-MeV	MeV	megaelectronvolt	1.602176634e-13	2,1,-2,0,0,0,0	0		
-calₜₕ	calₜₕ	thermochemical calorie	4.184	2,1,-2,0,0,0,0	0		
-kcalₜₕ	kcalₜₕ	thermochemical kilocalorie	4184.0	2,1,-2,0,0,0,0	0		
-Btu_IT	Btu_IT	International Table British thermal unit	1055.05585262	2,1,-2,0,0,0,0	0		Btu
-W	W	watt	1.0	2,1,-3,0,0,0,0	0		
-kW	kW	kilowatt	1000.0	2,1,-3,0,0,0,0	0		
-MW	MW	megawatt	1000000.0	2,1,-3,0,0,0,0	0		
-hp	hp	mechanical horsepower	745.699871582	2,1,-3,0,0,0,0	0		
-PS	PS	metric horsepower	735.49875	2,1,-3,0,0,0,0	0		
-TR	TR	US refrigeration ton	3516.85284207	2,1,-3,0,0,0,0	0		
-VA	VA	volt ampere	1.0	2,1,-3,0,0,0,0	0		
-kVA	kVA	kilovolt ampere	1000.0	2,1,-3,0,0,0,0	0		
-var	var	reactive volt ampere	1.0	2,1,-3,0,0,0,0	0		
-kvar	kvar	reactive kilovolt ampere	1000.0	2,1,-3,0,0,0,0	0		
-P	P	poise	0.1	-1,1,-1,0,0,0,0	0		
-cP	cP	centipoise	0.001	-1,1,-1,0,0,0,0	0		
-St	St	stokes	0.0001	2,0,-1,0,0,0,0	0		
-cSt	cSt	centistokes	1e-06	2,0,-1,0,0,0,0	0		
-K	K	kelvin	1	0,0,0,0,1,0,0	0	absolute	
-ΔK	ΔK	temperature interval in kelvin	1	0,0,0,0,1,0,0	0		
-°C	°C	degree Celsius	1	0,0,0,0,1,0,0	273.15	absolute	
-Δ°C	Δ°C	temperature interval in degree Celsius	1	0,0,0,0,1,0,0	0		
-°F	°F	degree Fahrenheit	0.5555555555555556	0,0,0,0,1,0,0	255.3722222222222	absolute	
-Δ°F	Δ°F	temperature interval in degree Fahrenheit	0.5555555555555556	0,0,0,0,1,0,0	0		
-°R	°R	degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0	absolute	
-Δ°R	Δ°R	temperature interval in degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0		
-A	A	ampere	1.0	0,0,0,1,0,0,0	0		
-mA	mA	milliampere	0.001	0,0,0,1,0,0,0	0		
-µA	µA	microampere	1e-06	0,0,0,1,0,0,0	0		uA
-kA	kA	kiloampere	1000.0	0,0,0,1,0,0,0	0		
-C	C	coulomb	1.0	0,0,1,1,0,0,0	0		
-mC	mC	millicoulomb	0.001	0,0,1,1,0,0,0	0		
-Ah	Ah	ampere hour	3600.0	0,0,1,1,0,0,0	0		
-mAh	mAh	milliampere hour	3.6	0,0,1,1,0,0,0	0		
-V	V	volt	1.0	2,1,-3,-1,0,0,0	0		
-mV	mV	millivolt	0.001	2,1,-3,-1,0,0,0	0		
-kV	kV	kilovolt	1000.0	2,1,-3,-1,0,0,0	0		
-Ω	Ω	ohm	1.0	2,1,-3,-2,0,0,0	0		ohm
-kΩ	kΩ	kilohm	1000.0	2,1,-3,-2,0,0,0	0		
-MΩ	MΩ	megohm	1000000.0	2,1,-3,-2,0,0,0	0		
-S	S	siemens	1.0	-2,-1,3,2,0,0,0	0		
-mS	mS	millisiemens	0.001	-2,-1,3,2,0,0,0	0		
-F	F	farad	1.0	-2,-1,4,2,0,0,0	0		
-µF	µF	microfarad	1e-06	-2,-1,4,2,0,0,0	0		uF
-nF	nF	nanofarad	1e-09	-2,-1,4,2,0,0,0	0		
-pF	pF	picofarad	1e-12	-2,-1,4,2,0,0,0	0		
-H	H	henry	1.0	2,1,-2,-2,0,0,0	0		
-mH	mH	millihenry	0.001	2,1,-2,-2,0,0,0	0		
-µH	µH	microhenry	1e-06	2,1,-2,-2,0,0,0	0		uH
-Wb	Wb	weber	1.0	2,1,-2,-1,0,0,0	0		
-T	T	tesla	1.0	0,1,-2,-1,0,0,0	0		
-mT	mT	millitesla	0.001	0,1,-2,-1,0,0,0	0		
-G	G	gauss	0.0001	0,1,-2,-1,0,0,0	0		
-kat	kat	katal	1.0	0,0,-1,0,0,1,0	0		
-cd	cd	candela	1.0	0,0,0,0,0,0,1	0		
-lm	lm	lumen	1.0	0,0,0,0,0,0,1	0		
-lx	lx	lux	1.0	-2,0,0,0,0,0,1	0		
-Bq	Bq	becquerel	1.0	0,0,-1,0,0,0,0	0		
-Gy	Gy	gray	1.0	2,0,-2,0,0,0,0	0		
-Sv	Sv	sievert	1.0	2,0,-2,0,0,0,0	0		
-π	π	pi	3.141592653589793	0,0,0,0,0,0,0	0	constant	pi
-e	e	Euler’s number	2.718281828459045	0,0,0,0,0,0,0	0	constant	
-g₀	g₀	standard gravity	9.80665	1,0,-2,0,0,0,0	0	constant	g0|g
-c	c	speed of light	299792458	1,0,-1,0,0,0,0	0	constant	
-e_c	e_c	elementary charge	1.602176634e-19	0,0,1,1,0,0,0	0	constant	
-Planck	h	Planck constant	6.62607015e-34	2,1,-1,0,0,0,0	0	constant	
-k_B	k_B	Boltzmann constant	1.380649e-23	2,1,-2,0,-1,0,0	0	constant	
-N_A	N_A	Avogadro constant	6.02214076e+23	0,0,0,0,0,-1,0	0	constant	
-compound_mm__0	mm²	mm² (derived unit)	1e-06	2,0,0,0,0,0,0	0		
-compound_cm__1	cm²	cm² (derived unit)	0.0001	2,0,0,0,0,0,0	0		
-compound_m__2	m²	m² (derived unit)	1.0	2,0,0,0,0,0,0	0		m^2
-compound_km__3	km²	km² (derived unit)	1000000.0	2,0,0,0,0,0,0	0		
-compound_in__4	in²	in² (derived unit)	0.00064516	2,0,0,0,0,0,0	0		
-compound_ft__5	ft²	ft² (derived unit)	0.09290304	2,0,0,0,0,0,0	0		
-compound_mm__6	mm³	mm³ (derived unit)	1e-09	3,0,0,0,0,0,0	0		
-compound_cm__7	cm³	cm³ (derived unit)	1.0000000000000002e-06	3,0,0,0,0,0,0	0		
-compound_m__8	m³	m³ (derived unit)	1.0	3,0,0,0,0,0,0	0		
-compound_in__9	in³	in³ (derived unit)	1.6387064e-05	3,0,0,0,0,0,0	0		
-compound_ft__10	ft³	ft³ (derived unit)	0.028316846592000004	3,0,0,0,0,0,0	0		
-compound_yd__11	yd³	yd³ (derived unit)	0.764554857984	3,0,0,0,0,0,0	0		
-compound_mm_s_12	mm/s	mm/s (derived unit)	0.001	1,0,-1,0,0,0,0	0		
-compound_m_s_13	m/s	m/s (derived unit)	1.0	1,0,-1,0,0,0,0	0		
-compound_m_min_14	m/min	m/min (derived unit)	0.016666666666666666	1,0,-1,0,0,0,0	0		
-compound_km_h_15	km/h	km/h (derived unit)	0.2777777777777778	1,0,-1,0,0,0,0	0		kph
-compound_ft_s_16	ft/s	ft/s (derived unit)	0.3048	1,0,-1,0,0,0,0	0		
-compound_ft_min_17	ft/min	ft/min (derived unit)	0.00508	1,0,-1,0,0,0,0	0		
-compound_m_s__18	m/s²	m/s² (derived unit)	1.0	1,0,-2,0,0,0,0	0		
-compound_mm_s__19	mm/s²	mm/s² (derived unit)	0.001	1,0,-2,0,0,0,0	0		
-compound_ft_s__20	ft/s²	ft/s² (derived unit)	0.3048	1,0,-2,0,0,0,0	0		
-compound_rev_s_21	rev/s	rev/s (derived unit)	6.283185307179586	0,0,-1,0,0,0,0	0		
-compound_rad_s_22	rad/s	rad/s (derived unit)	1.0	0,0,-1,0,0,0,0	0		
-compound___s_23	°/s	°/s (derived unit)	0.017453292519943295	0,0,-1,0,0,0,0	0		
-compound_N_mm__24	N/mm²	N/mm² (derived unit)	1000000.0	-1,1,-2,0,0,0,0	0		
-compound_kN_m__25	kN/m²	kN/m² (derived unit)	1000.0	-1,1,-2,0,0,0,0	0		
-compound_kgf_cm__26	kgf/cm²	kgf/cm² (derived unit)	98066.49999999999	-1,1,-2,0,0,0,0	0		
-compound_N_m_27	N/m	N/m (derived unit)	1.0	0,1,-2,0,0,0,0	0		
-compound_kN_m_28	kN/m	kN/m (derived unit)	1000.0	0,1,-2,0,0,0,0	0		
-compound_N_mm_29	N/mm	N/mm (derived unit)	1000.0	0,1,-2,0,0,0,0	0		
-compound_lbf_ft_30	lbf/ft	lbf/ft (derived unit)	14.593902937206362	0,1,-2,0,0,0,0	0		
-compound_lbf_in_31	lbf/in	lbf/in (derived unit)	175.12683524647636	0,1,-2,0,0,0,0	0		
-compound_N_m_32	N·m	N·m (derived unit)	1.0	2,1,-2,0,0,0,0	0		
-compound_N_mm_33	N·mm	N·mm (derived unit)	0.001	2,1,-2,0,0,0,0	0		
-compound_kN_m_34	kN·m	kN·m (derived unit)	1000.0	2,1,-2,0,0,0,0	0		
-compound_lbf_in_35	lbf·in	lbf·in (derived unit)	0.11298482902761668	2,1,-2,0,0,0,0	0		
-compound_lbf_ft_36	lbf·ft	lbf·ft (derived unit)	1.3558179483314003	2,1,-2,0,0,0,0	0		
-compound_mm__37	mm⁴	mm⁴ (derived unit)	1.0000000000000002e-12	4,0,0,0,0,0,0	0		
-compound_cm__38	cm⁴	cm⁴ (derived unit)	1e-08	4,0,0,0,0,0,0	0		
-compound_in__39	in⁴	in⁴ (derived unit)	4.162314255999999e-07	4,0,0,0,0,0,0	0		
-compound_kg_m__40	kg·m²	kg·m² (derived unit)	1.0	2,1,0,0,0,0,0	0		
-compound_lb_ft__41	lb·ft²	lb·ft² (derived unit)	0.042140110093804806	2,1,0,0,0,0,0	0		
-compound_mm_m_42	mm/m	mm/m (derived unit)	0.001	0,0,0,0,0,0,0	0		
-compound_Btu_IT_h_43	Btu_IT/h	Btu_IT/h (derived unit)	0.2930710701722222	2,1,-3,0,0,0,0	0		
-compound_kg_m__44	kg/m³	kg/m³ (derived unit)	1.0	-3,1,0,0,0,0,0	0		
-compound_g_cm__45	g/cm³	g/cm³ (derived unit)	999.9999999999999	-3,1,0,0,0,0,0	0		
-compound_kg_L_46	kg/L	kg/L (derived unit)	1000.0	-3,1,0,0,0,0,0	0		
-compound_lb_ft__47	lb/ft³	lb/ft³ (derived unit)	16.018463373960138	-3,1,0,0,0,0,0	0		
-compound_kN_m__48	kN/m³	kN/m³ (derived unit)	1000.0	-2,1,-2,0,0,0,0	0		
-compound_lbf_ft__49	lbf/ft³	lbf/ft³ (derived unit)	157.08746384624618	-2,1,-2,0,0,0,0	0		
-compound_m__s_50	m³/s	m³/s (derived unit)	1.0	3,0,-1,0,0,0,0	0		
-compound_m__h_51	m³/h	m³/h (derived unit)	0.0002777777777777778	3,0,-1,0,0,0,0	0		
-compound_L_s_52	L/s	L/s (derived unit)	0.001	3,0,-1,0,0,0,0	0		
-compound_L_min_53	L/min	L/min (derived unit)	1.6666666666666667e-05	3,0,-1,0,0,0,0	0		
-compound_mL_min_54	mL/min	mL/min (derived unit)	1.6666666666666667e-08	3,0,-1,0,0,0,0	0		
-compound_ft__min_55	ft³/min	ft³/min (derived unit)	0.0004719474432000001	3,0,-1,0,0,0,0	0		cfm
-compound_USgal_min_56	US gal/min	USgal/min (derived unit)	6.30901964e-05	3,0,-1,0,0,0,0	0		gpm
-compound_impgal_min_57	imp gal/min	impgal/min (derived unit)	7.576816666666667e-05	3,0,-1,0,0,0,0	0		gpm
-compound_kg_s_58	kg/s	kg/s (derived unit)	1.0	0,1,-1,0,0,0,0	0		
-compound_kg_h_59	kg/h	kg/h (derived unit)	0.0002777777777777778	0,1,-1,0,0,0,0	0		
-compound_t_h_60	t/h	t/h (derived unit)	0.2777777777777778	0,1,-1,0,0,0,0	0		
-compound_lb_h_61	lb/h	lb/h (derived unit)	0.00012599788055555556	0,1,-1,0,0,0,0	0		
-compound_Pa_s_62	Pa·s	Pa·s (derived unit)	1.0	-1,1,-1,0,0,0,0	0		
-compound_mPa_s_63	mPa·s	mPa·s (derived unit)	0.001	-1,1,-1,0,0,0,0	0		
-compound_m__s_64	m²/s	m²/s (derived unit)	1.0	2,0,-1,0,0,0,0	0		
-compound_mN_m_65	mN/m	mN/m (derived unit)	0.001	0,1,-2,0,0,0,0	0		
-compound_J_K_66	J/K	J/K (derived unit)	1.0	2,1,-2,0,-1,0,0	0		
-compound_J__kg_K__67	J/(kg·K)	J/(kg·K) (derived unit)	1.0	2,0,-2,0,-1,0,0	0		
-compound_kJ__kg_K__68	kJ/(kg·K)	kJ/(kg·K) (derived unit)	1000.0	2,0,-2,0,-1,0,0	0		
-compound_W__m_K__69	W/(m·K)	W/(m·K) (derived unit)	1.0	1,1,-3,0,-1,0,0	0		
-compound_W__m__K__70	W/(m²·K)	W/(m²·K) (derived unit)	1.0	0,1,-3,0,-1,0,0	0		
-compound_W_m__71	W/m²	W/m² (derived unit)	1.0	0,1,-3,0,0,0,0	0		
-compound_K_W_72	K/W	K/W (derived unit)	1.0	-2,-1,3,0,1,0,0	0		
-compound_m__K_W_73	m²·K/W	m²·K/W (derived unit)	1.0	0,-1,3,0,1,0,0	0		
-compound_K___74	K⁻¹	K⁻¹ (derived unit)	1.0	0,0,0,0,-1,0,0	0		
-compound_V_m_75	V/m	V/m (derived unit)	1.0	1,1,-3,-1,0,0,0	0		
-compound_kV_mm_76	kV/mm	kV/mm (derived unit)	1000000.0	1,1,-3,-1,0,0,0	0		
-compound_A_m_77	A/m	A/m (derived unit)	1.0	-1,0,0,1,0,0,0	0		
-compound_A_mm__78	A/mm²	A/mm² (derived unit)	1000000.0	-2,0,0,1,0,0,0	0		
-compound___m_79	Ω·m	Ω·m (derived unit)	1.0	3,1,-3,-2,0,0,0	0		
-compound_S_m_80	S/m	S/m (derived unit)	1.0	-3,-1,3,2,0,0,0	0		
-compound_F_m_81	F/m	F/m (derived unit)	1.0	-3,-1,4,2,0,0,0	0		
-compound_H_m_82	H/m	H/m (derived unit)	1.0	1,1,-2,-2,0,0,0	0		
-compound_mol_L_83	mol/L	mol/L (derived unit)	1000.0	-3,0,0,0,0,1,0	0		
-compound_mmol_L_84	mmol/L	mmol/L (derived unit)	1.0	-3,0,0,0,0,1,0	0		
-compound_mol_m__85	mol/m³	mol/m³ (derived unit)	1.0	-3,0,0,0,0,1,0	0		
-compound_mg_L_86	mg/L	mg/L (derived unit)	0.001	-3,1,0,0,0,0,0	0		
-compound_g_mol_87	g/mol	g/mol (derived unit)	0.001	0,1,0,0,0,-1,0	0		
-compound_kg_kmol_88	kg/kmol	kg/kmol (derived unit)	0.001	0,1,0,0,0,-1,0	0		
-compound_mol_s_89	mol/s	mol/s (derived unit)	1.0	0,0,-1,0,0,1,0	0		
-compound_cd_m__90	cd/m²	cd/m² (derived unit)	1.0	-2,0,0,0,0,0,1	0		
-compound_kbit_s_91	kbit/s	kbit/s (derived unit)	1000.0	0,0,-1,0,0,0,0	0		
-compound_Mbit_s_92	Mbit/s	Mbit/s (derived unit)	1000000.0	0,0,-1,0,0,0,0	0		
-compound_Gbit_s_93	Gbit/s	Gbit/s (derived unit)	1000000000.0	0,0,-1,0,0,0,0	0		
-compound_MB_s_94	MB/s	MB/s (derived unit)	8000000.0	0,0,-1,0,0,0,0	0		
+# ID	Symbol	English name	SI scale	SI exponents (m,kg,s,A,K,mol,cd)	Offset	Role	Search aliases	Bit exponent
+m	m	meter	1.0	1,0,0,0,0,0,0	0			0
+mm	mm	millimeter	0.001	1,0,0,0,0,0,0	0			0
+ms	ms	millisecond	0.001	0,0,1,0,0,0,0	0			0
+min	min	minute	60.0	0,0,1,0,0,0,0	0			0
+s	s	second	1.0	0,0,1,0,0,0,0	0			0
+h	h	hour	3600.0	0,0,1,0,0,0,0	0			0
+d	d	day	86400.0	0,0,1,0,0,0,0	0			0
+ns	ns	nanosecond	1e-09	0,0,1,0,0,0,0	0			0
+µs	µs	microsecond	1e-06	0,0,1,0,0,0,0	0		us	0
+mol	mol	mole	1.0	0,0,0,0,0,1,0	0			0
+mmol	mmol	millimole	0.001	0,0,0,0,0,1,0	0			0
+kmol	kmol	kilomole	1000.0	0,0,0,0,0,1,0	0			0
+nm	nm	nanometer	1e-09	1,0,0,0,0,0,0	0			0
+µm	µm	micrometer	1e-06	1,0,0,0,0,0,0	0		um|μm	0
+cm	cm	centimeter	0.01	1,0,0,0,0,0,0	0			0
+km	km	kilometer	1000.0	1,0,0,0,0,0,0	0			0
+in	in	inch	0.0254	1,0,0,0,0,0,0	0			0
+ft	ft	foot	0.3048	1,0,0,0,0,0,0	0			0
+yd	yd	yard	0.9144	1,0,0,0,0,0,0	0			0
+mi	mi	mile	1609.344	1,0,0,0,0,0,0	0			0
+nmi	nmi	nautical mile	1852.0	1,0,0,0,0,0,0	0			0
+mil	mil	thousandth of an inch	2.54e-05	1,0,0,0,0,0,0	0			0
+Å	Å	angstrom	1e-10	1,0,0,0,0,0,0	0			0
+ha	ha	hectare	10000.0	2,0,0,0,0,0,0	0			0
+acre	acre	international acre	4046.8564224	2,0,0,0,0,0,0	0			0
+µL	µL	microliter	1e-09	3,0,0,0,0,0,0	0		uL	0
+mL	mL	milliliter	1e-06	3,0,0,0,0,0,0	0			0
+L	L	liter	0.001	3,0,0,0,0,0,0	0			0
+USgal	US gal	US liquid gallon	0.003785411784	3,0,0,0,0,0,0	0		gal	0
+impgal	imp gal	imperial gallon	0.00454609	3,0,0,0,0,0,0	0		gal	0
+µg	µg	microgram	1e-09	0,1,0,0,0,0,0	0		ug	0
+mg	mg	milligram	1e-06	0,1,0,0,0,0,0	0			0
+g	g	gram	0.001	0,1,0,0,0,0,0	0			0
+kg	kg	kilogram	1.0	0,1,0,0,0,0,0	0			0
+t	t	metric tonne	1000.0	0,1,0,0,0,0,0	0			0
+oz	oz	ounce	0.028349523125	0,1,0,0,0,0,0	0			0
+lb	lb	pound	0.45359237	0,1,0,0,0,0,0	0			0
+slug	slug	slug	14.5939029372	0,1,0,0,0,0,0	0			0
+shortTon	shortTon	US short ton	907.18474	0,1,0,0,0,0,0	0		ton	0
+longTon	longTon	UK long ton	1016.0469088	0,1,0,0,0,0,0	0		ton	0
+rad	rad	radian	1.0	0,0,0,0,0,0,0	0			0
+mrad	mrad	milliradian	0.001	0,0,0,0,0,0,0	0			0
+sr	sr	steradian	1.0	0,0,0,0,0,0,0	0			0
+%	%	percent	0.01	0,0,0,0,0,0,0	0			0
+µε	µε	microstrain	1e-06	0,0,0,0,0,0,0	0			0
+bit	bit	bit	1.0	0,0,0,0,0,0,0	0			1
+B	B	byte	8.0	0,0,0,0,0,0,0	0			1
+kbit	kbit	kilobit	1000.0	0,0,0,0,0,0,0	0			1
+Mbit	Mbit	megabit	1000000.0	0,0,0,0,0,0,0	0			1
+Gbit	Gbit	gigabit	1000000000.0	0,0,0,0,0,0,0	0			1
+MB	MB	megabyte	8000000.0	0,0,0,0,0,0,0	0			1
+GB	GB	gigabyte	8000000000.0	0,0,0,0,0,0,0	0			1
+KiB	KiB	kibibyte	8192.0	0,0,0,0,0,0,0	0			1
+MiB	MiB	mebibyte	8388608.0	0,0,0,0,0,0,0	0			1
+GiB	GiB	gibibyte	8589934592.0	0,0,0,0,0,0,0	0			1
+°	°	degree	0.017453292519943295	0,0,0,0,0,0,0	0			0
+arcmin	arcmin	arcminute	0.0002908882086657216	0,0,0,0,0,0,0	0			0
+arcsec	arcsec	arcsecond	4.84813681109536e-06	0,0,0,0,0,0,0	0			0
+rev	rev	revolution	6.283185307179586	0,0,0,0,0,0,0	0			0
+mph	mph	mile per hour	0.44704	1,0,-1,0,0,0,0	0			0
+kn	kn	knot	0.5144444444444445	1,0,-1,0,0,0,0	0			0
+Gal	Gal	galileo	0.01	1,0,-2,0,0,0,0	0			0
+Hz	Hz	hertz	1.0	0,0,-1,0,0,0,0	0			0
+kHz	kHz	kilohertz	1000.0	0,0,-1,0,0,0,0	0			0
+MHz	MHz	megahertz	1000000.0	0,0,-1,0,0,0,0	0			0
+GHz	GHz	gigahertz	1000000000.0	0,0,-1,0,0,0,0	0			0
+rpm	rpm	revolutions per minute	0.10471975511965977	0,0,-1,0,0,0,0	0			0
+N	N	newton	1.0	1,1,-2,0,0,0,0	0			0
+kN	kN	kilonewton	1000.0	1,1,-2,0,0,0,0	0			0
+MN	MN	meganewton	1000000.0	1,1,-2,0,0,0,0	0			0
+mN	mN	millinewton	0.001	1,1,-2,0,0,0,0	0			0
+dyn	dyn	dyne	1e-05	1,1,-2,0,0,0,0	0			0
+gf	gf	gram-force	0.00980665	1,1,-2,0,0,0,0	0			0
+kgf	kgf	kilogram-force	9.80665	1,1,-2,0,0,0,0	0			0
+tf	tf	tonne-force	9806.65	1,1,-2,0,0,0,0	0			0
+lbf	lbf	pound-force	4.4482216152605	1,1,-2,0,0,0,0	0			0
+kip	kip	kilopound-force	4448.2216152605	1,1,-2,0,0,0,0	0			0
+Pa	Pa	pascal	1.0	-1,1,-2,0,0,0,0	0			0
+hPa	hPa	hectopascal	100.0	-1,1,-2,0,0,0,0	0			0
+kPa	kPa	kilopascal	1000.0	-1,1,-2,0,0,0,0	0			0
+MPa	MPa	megapascal	1000000.0	-1,1,-2,0,0,0,0	0			0
+GPa	GPa	gigapascal	1000000000.0	-1,1,-2,0,0,0,0	0			0
+mPa	mPa	millipascal	0.001	-1,1,-2,0,0,0,0	0			0
+bar	bar	bar	100000.0	-1,1,-2,0,0,0,0	0			0
+mbar	mbar	millibar	100.0	-1,1,-2,0,0,0,0	0			0
+atm	atm	standard atmosphere	101325.0	-1,1,-2,0,0,0,0	0			0
+Torr	Torr	torr	133.32236842105263	-1,1,-2,0,0,0,0	0			0
+mmHg	mmHg	conventional millimeter of mercury	133.322387415	-1,1,-2,0,0,0,0	0			0
+psi	psi	pound-force per square inch	6894.757293168	-1,1,-2,0,0,0,0	0			0
+ksi	ksi	kilopound-force per square inch	6894757.293168	-1,1,-2,0,0,0,0	0			0
+psf	psf	pound-force per square foot	47.88025898	-1,1,-2,0,0,0,0	0			0
+J	J	joule	1.0	2,1,-2,0,0,0,0	0			0
+kJ	kJ	kilojoule	1000.0	2,1,-2,0,0,0,0	0			0
+MJ	MJ	megajoule	1000000.0	2,1,-2,0,0,0,0	0			0
+Wh	Wh	watt hour	3600.0	2,1,-2,0,0,0,0	0			0
+kWh	kWh	kilowatt hour	3600000.0	2,1,-2,0,0,0,0	0			0
+MWh	MWh	megawatt hour	3600000000.0	2,1,-2,0,0,0,0	0			0
+eV	eV	electronvolt	1.602176634e-19	2,1,-2,0,0,0,0	0			0
+keV	keV	kiloelectronvolt	1.602176634e-16	2,1,-2,0,0,0,0	0			0
+MeV	MeV	megaelectronvolt	1.602176634e-13	2,1,-2,0,0,0,0	0			0
+calₜₕ	calₜₕ	thermochemical calorie	4.184	2,1,-2,0,0,0,0	0			0
+kcalₜₕ	kcalₜₕ	thermochemical kilocalorie	4184.0	2,1,-2,0,0,0,0	0			0
+Btu_IT	Btu_IT	International Table British thermal unit	1055.05585262	2,1,-2,0,0,0,0	0		Btu	0
+W	W	watt	1.0	2,1,-3,0,0,0,0	0			0
+kW	kW	kilowatt	1000.0	2,1,-3,0,0,0,0	0			0
+MW	MW	megawatt	1000000.0	2,1,-3,0,0,0,0	0			0
+hp	hp	mechanical horsepower	745.699871582	2,1,-3,0,0,0,0	0			0
+PS	PS	metric horsepower	735.49875	2,1,-3,0,0,0,0	0			0
+TR	TR	US refrigeration ton	3516.85284207	2,1,-3,0,0,0,0	0			0
+VA	VA	volt ampere	1.0	2,1,-3,0,0,0,0	0			0
+kVA	kVA	kilovolt ampere	1000.0	2,1,-3,0,0,0,0	0			0
+var	var	reactive volt ampere	1.0	2,1,-3,0,0,0,0	0			0
+kvar	kvar	reactive kilovolt ampere	1000.0	2,1,-3,0,0,0,0	0			0
+P	P	poise	0.1	-1,1,-1,0,0,0,0	0			0
+cP	cP	centipoise	0.001	-1,1,-1,0,0,0,0	0			0
+St	St	stokes	0.0001	2,0,-1,0,0,0,0	0			0
+cSt	cSt	centistokes	1e-06	2,0,-1,0,0,0,0	0			0
+K	K	kelvin	1	0,0,0,0,1,0,0	0	absolute		0
+ΔK	ΔK	temperature interval in kelvin	1	0,0,0,0,1,0,0	0			0
+°C	°C	degree Celsius	1	0,0,0,0,1,0,0	273.15	absolute		0
+Δ°C	Δ°C	temperature interval in degree Celsius	1	0,0,0,0,1,0,0	0			0
+°F	°F	degree Fahrenheit	0.5555555555555556	0,0,0,0,1,0,0	255.3722222222222	absolute		0
+Δ°F	Δ°F	temperature interval in degree Fahrenheit	0.5555555555555556	0,0,0,0,1,0,0	0			0
+°R	°R	degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0	absolute		0
+Δ°R	Δ°R	temperature interval in degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0			0
+A	A	ampere	1.0	0,0,0,1,0,0,0	0			0
+mA	mA	milliampere	0.001	0,0,0,1,0,0,0	0			0
+µA	µA	microampere	1e-06	0,0,0,1,0,0,0	0		uA	0
+kA	kA	kiloampere	1000.0	0,0,0,1,0,0,0	0			0
+C	C	coulomb	1.0	0,0,1,1,0,0,0	0			0
+mC	mC	millicoulomb	0.001	0,0,1,1,0,0,0	0			0
+Ah	Ah	ampere hour	3600.0	0,0,1,1,0,0,0	0			0
+mAh	mAh	milliampere hour	3.6	0,0,1,1,0,0,0	0			0
+V	V	volt	1.0	2,1,-3,-1,0,0,0	0			0
+mV	mV	millivolt	0.001	2,1,-3,-1,0,0,0	0			0
+kV	kV	kilovolt	1000.0	2,1,-3,-1,0,0,0	0			0
+Ω	Ω	ohm	1.0	2,1,-3,-2,0,0,0	0		ohm	0
+kΩ	kΩ	kilohm	1000.0	2,1,-3,-2,0,0,0	0			0
+MΩ	MΩ	megohm	1000000.0	2,1,-3,-2,0,0,0	0			0
+S	S	siemens	1.0	-2,-1,3,2,0,0,0	0			0
+mS	mS	millisiemens	0.001	-2,-1,3,2,0,0,0	0			0
+F	F	farad	1.0	-2,-1,4,2,0,0,0	0			0
+µF	µF	microfarad	1e-06	-2,-1,4,2,0,0,0	0		uF	0
+nF	nF	nanofarad	1e-09	-2,-1,4,2,0,0,0	0			0
+pF	pF	picofarad	1e-12	-2,-1,4,2,0,0,0	0			0
+H	H	henry	1.0	2,1,-2,-2,0,0,0	0			0
+mH	mH	millihenry	0.001	2,1,-2,-2,0,0,0	0			0
+µH	µH	microhenry	1e-06	2,1,-2,-2,0,0,0	0		uH	0
+Wb	Wb	weber	1.0	2,1,-2,-1,0,0,0	0			0
+T	T	tesla	1.0	0,1,-2,-1,0,0,0	0			0
+mT	mT	millitesla	0.001	0,1,-2,-1,0,0,0	0			0
+G	G	gauss	0.0001	0,1,-2,-1,0,0,0	0			0
+kat	kat	katal	1.0	0,0,-1,0,0,1,0	0			0
+cd	cd	candela	1.0	0,0,0,0,0,0,1	0			0
+lm	lm	lumen	1.0	0,0,0,0,0,0,1	0			0
+lx	lx	lux	1.0	-2,0,0,0,0,0,1	0			0
+Bq	Bq	becquerel	1.0	0,0,-1,0,0,0,0	0			0
+Gy	Gy	gray	1.0	2,0,-2,0,0,0,0	0			0
+Sv	Sv	sievert	1.0	2,0,-2,0,0,0,0	0			0
+π	π	pi	3.141592653589793	0,0,0,0,0,0,0	0	constant	pi	0
+e	e	Euler’s number	2.718281828459045	0,0,0,0,0,0,0	0	constant		0
+g₀	g₀	standard gravity	9.80665	1,0,-2,0,0,0,0	0	constant	g0|g	0
+c	c	speed of light	299792458	1,0,-1,0,0,0,0	0	constant		0
+e_c	e_c	elementary charge	1.602176634e-19	0,0,1,1,0,0,0	0	constant		0
+Planck	h	Planck constant	6.62607015e-34	2,1,-1,0,0,0,0	0	constant		0
+k_B	k_B	Boltzmann constant	1.380649e-23	2,1,-2,0,-1,0,0	0	constant		0
+N_A	N_A	Avogadro constant	6.02214076e+23	0,0,0,0,0,-1,0	0	constant		0
+compound_mm__0	mm²	mm² (derived unit)	1e-06	2,0,0,0,0,0,0	0			0
+compound_cm__1	cm²	cm² (derived unit)	0.0001	2,0,0,0,0,0,0	0			0
+compound_m__2	m²	m² (derived unit)	1.0	2,0,0,0,0,0,0	0		m^2	0
+compound_km__3	km²	km² (derived unit)	1000000.0	2,0,0,0,0,0,0	0			0
+compound_in__4	in²	in² (derived unit)	0.00064516	2,0,0,0,0,0,0	0			0
+compound_ft__5	ft²	ft² (derived unit)	0.09290304	2,0,0,0,0,0,0	0			0
+compound_mm__6	mm³	mm³ (derived unit)	1e-09	3,0,0,0,0,0,0	0			0
+compound_cm__7	cm³	cm³ (derived unit)	1.0000000000000002e-06	3,0,0,0,0,0,0	0			0
+compound_m__8	m³	m³ (derived unit)	1.0	3,0,0,0,0,0,0	0			0
+compound_in__9	in³	in³ (derived unit)	1.6387064e-05	3,0,0,0,0,0,0	0			0
+compound_ft__10	ft³	ft³ (derived unit)	0.028316846592000004	3,0,0,0,0,0,0	0			0
+compound_yd__11	yd³	yd³ (derived unit)	0.764554857984	3,0,0,0,0,0,0	0			0
+compound_mm_s_12	mm/s	mm/s (derived unit)	0.001	1,0,-1,0,0,0,0	0			0
+compound_m_s_13	m/s	m/s (derived unit)	1.0	1,0,-1,0,0,0,0	0			0
+compound_m_min_14	m/min	m/min (derived unit)	0.016666666666666666	1,0,-1,0,0,0,0	0			0
+compound_km_h_15	km/h	km/h (derived unit)	0.2777777777777778	1,0,-1,0,0,0,0	0		kph	0
+compound_ft_s_16	ft/s	ft/s (derived unit)	0.3048	1,0,-1,0,0,0,0	0			0
+compound_ft_min_17	ft/min	ft/min (derived unit)	0.00508	1,0,-1,0,0,0,0	0			0
+compound_m_s__18	m/s²	m/s² (derived unit)	1.0	1,0,-2,0,0,0,0	0			0
+compound_mm_s__19	mm/s²	mm/s² (derived unit)	0.001	1,0,-2,0,0,0,0	0			0
+compound_ft_s__20	ft/s²	ft/s² (derived unit)	0.3048	1,0,-2,0,0,0,0	0			0
+compound_rev_s_21	rev/s	rev/s (derived unit)	6.283185307179586	0,0,-1,0,0,0,0	0			0
+compound_rad_s_22	rad/s	rad/s (derived unit)	1.0	0,0,-1,0,0,0,0	0			0
+compound___s_23	°/s	°/s (derived unit)	0.017453292519943295	0,0,-1,0,0,0,0	0			0
+compound_N_mm__24	N/mm²	N/mm² (derived unit)	1000000.0	-1,1,-2,0,0,0,0	0			0
+compound_kN_m__25	kN/m²	kN/m² (derived unit)	1000.0	-1,1,-2,0,0,0,0	0			0
+compound_kgf_cm__26	kgf/cm²	kgf/cm² (derived unit)	98066.49999999999	-1,1,-2,0,0,0,0	0			0
+compound_N_m_27	N/m	N/m (derived unit)	1.0	0,1,-2,0,0,0,0	0			0
+compound_kN_m_28	kN/m	kN/m (derived unit)	1000.0	0,1,-2,0,0,0,0	0			0
+compound_N_mm_29	N/mm	N/mm (derived unit)	1000.0	0,1,-2,0,0,0,0	0			0
+compound_lbf_ft_30	lbf/ft	lbf/ft (derived unit)	14.593902937206362	0,1,-2,0,0,0,0	0			0
+compound_lbf_in_31	lbf/in	lbf/in (derived unit)	175.12683524647636	0,1,-2,0,0,0,0	0			0
+compound_N_m_32	N·m	N·m (derived unit)	1.0	2,1,-2,0,0,0,0	0			0
+compound_N_mm_33	N·mm	N·mm (derived unit)	0.001	2,1,-2,0,0,0,0	0			0
+compound_kN_m_34	kN·m	kN·m (derived unit)	1000.0	2,1,-2,0,0,0,0	0			0
+compound_lbf_in_35	lbf·in	lbf·in (derived unit)	0.11298482902761668	2,1,-2,0,0,0,0	0			0
+compound_lbf_ft_36	lbf·ft	lbf·ft (derived unit)	1.3558179483314003	2,1,-2,0,0,0,0	0			0
+compound_mm__37	mm⁴	mm⁴ (derived unit)	1.0000000000000002e-12	4,0,0,0,0,0,0	0			0
+compound_cm__38	cm⁴	cm⁴ (derived unit)	1e-08	4,0,0,0,0,0,0	0			0
+compound_in__39	in⁴	in⁴ (derived unit)	4.162314255999999e-07	4,0,0,0,0,0,0	0			0
+compound_kg_m__40	kg·m²	kg·m² (derived unit)	1.0	2,1,0,0,0,0,0	0			0
+compound_lb_ft__41	lb·ft²	lb·ft² (derived unit)	0.042140110093804806	2,1,0,0,0,0,0	0			0
+compound_mm_m_42	mm/m	mm/m (derived unit)	0.001	0,0,0,0,0,0,0	0			0
+compound_Btu_IT_h_43	Btu_IT/h	Btu_IT/h (derived unit)	0.2930710701722222	2,1,-3,0,0,0,0	0			0
+compound_kg_m__44	kg/m³	kg/m³ (derived unit)	1.0	-3,1,0,0,0,0,0	0			0
+compound_g_cm__45	g/cm³	g/cm³ (derived unit)	999.9999999999999	-3,1,0,0,0,0,0	0			0
+compound_kg_L_46	kg/L	kg/L (derived unit)	1000.0	-3,1,0,0,0,0,0	0			0
+compound_lb_ft__47	lb/ft³	lb/ft³ (derived unit)	16.018463373960138	-3,1,0,0,0,0,0	0			0
+compound_kN_m__48	kN/m³	kN/m³ (derived unit)	1000.0	-2,1,-2,0,0,0,0	0			0
+compound_lbf_ft__49	lbf/ft³	lbf/ft³ (derived unit)	157.08746384624618	-2,1,-2,0,0,0,0	0			0
+compound_m__s_50	m³/s	m³/s (derived unit)	1.0	3,0,-1,0,0,0,0	0			0
+compound_m__h_51	m³/h	m³/h (derived unit)	0.0002777777777777778	3,0,-1,0,0,0,0	0			0
+compound_L_s_52	L/s	L/s (derived unit)	0.001	3,0,-1,0,0,0,0	0			0
+compound_L_min_53	L/min	L/min (derived unit)	1.6666666666666667e-05	3,0,-1,0,0,0,0	0			0
+compound_mL_min_54	mL/min	mL/min (derived unit)	1.6666666666666667e-08	3,0,-1,0,0,0,0	0			0
+compound_ft__min_55	ft³/min	ft³/min (derived unit)	0.0004719474432000001	3,0,-1,0,0,0,0	0		cfm	0
+compound_USgal_min_56	US gal/min	USgal/min (derived unit)	6.30901964e-05	3,0,-1,0,0,0,0	0		gpm	0
+compound_impgal_min_57	imp gal/min	impgal/min (derived unit)	7.576816666666667e-05	3,0,-1,0,0,0,0	0		gpm	0
+compound_kg_s_58	kg/s	kg/s (derived unit)	1.0	0,1,-1,0,0,0,0	0			0
+compound_kg_h_59	kg/h	kg/h (derived unit)	0.0002777777777777778	0,1,-1,0,0,0,0	0			0
+compound_t_h_60	t/h	t/h (derived unit)	0.2777777777777778	0,1,-1,0,0,0,0	0			0
+compound_lb_h_61	lb/h	lb/h (derived unit)	0.00012599788055555556	0,1,-1,0,0,0,0	0			0
+compound_Pa_s_62	Pa·s	Pa·s (derived unit)	1.0	-1,1,-1,0,0,0,0	0			0
+compound_mPa_s_63	mPa·s	mPa·s (derived unit)	0.001	-1,1,-1,0,0,0,0	0			0
+compound_m__s_64	m²/s	m²/s (derived unit)	1.0	2,0,-1,0,0,0,0	0			0
+compound_mN_m_65	mN/m	mN/m (derived unit)	0.001	0,1,-2,0,0,0,0	0			0
+compound_J_K_66	J/K	J/K (derived unit)	1.0	2,1,-2,0,-1,0,0	0			0
+compound_J__kg_K__67	J/(kg·K)	J/(kg·K) (derived unit)	1.0	2,0,-2,0,-1,0,0	0			0
+compound_kJ__kg_K__68	kJ/(kg·K)	kJ/(kg·K) (derived unit)	1000.0	2,0,-2,0,-1,0,0	0			0
+compound_W__m_K__69	W/(m·K)	W/(m·K) (derived unit)	1.0	1,1,-3,0,-1,0,0	0			0
+compound_W__m__K__70	W/(m²·K)	W/(m²·K) (derived unit)	1.0	0,1,-3,0,-1,0,0	0			0
+compound_W_m__71	W/m²	W/m² (derived unit)	1.0	0,1,-3,0,0,0,0	0			0
+compound_K_W_72	K/W	K/W (derived unit)	1.0	-2,-1,3,0,1,0,0	0			0
+compound_m__K_W_73	m²·K/W	m²·K/W (derived unit)	1.0	0,-1,3,0,1,0,0	0			0
+compound_K___74	K⁻¹	K⁻¹ (derived unit)	1.0	0,0,0,0,-1,0,0	0			0
+compound_V_m_75	V/m	V/m (derived unit)	1.0	1,1,-3,-1,0,0,0	0			0
+compound_kV_mm_76	kV/mm	kV/mm (derived unit)	1000000.0	1,1,-3,-1,0,0,0	0			0
+compound_A_m_77	A/m	A/m (derived unit)	1.0	-1,0,0,1,0,0,0	0			0
+compound_A_mm__78	A/mm²	A/mm² (derived unit)	1000000.0	-2,0,0,1,0,0,0	0			0
+compound___m_79	Ω·m	Ω·m (derived unit)	1.0	3,1,-3,-2,0,0,0	0			0
+compound_S_m_80	S/m	S/m (derived unit)	1.0	-3,-1,3,2,0,0,0	0			0
+compound_F_m_81	F/m	F/m (derived unit)	1.0	-3,-1,4,2,0,0,0	0			0
+compound_H_m_82	H/m	H/m (derived unit)	1.0	1,1,-2,-2,0,0,0	0			0
+compound_mol_L_83	mol/L	mol/L (derived unit)	1000.0	-3,0,0,0,0,1,0	0			0
+compound_mmol_L_84	mmol/L	mmol/L (derived unit)	1.0	-3,0,0,0,0,1,0	0			0
+compound_mol_m__85	mol/m³	mol/m³ (derived unit)	1.0	-3,0,0,0,0,1,0	0			0
+compound_mg_L_86	mg/L	mg/L (derived unit)	0.001	-3,1,0,0,0,0,0	0			0
+compound_g_mol_87	g/mol	g/mol (derived unit)	0.001	0,1,0,0,0,-1,0	0			0
+compound_kg_kmol_88	kg/kmol	kg/kmol (derived unit)	0.001	0,1,0,0,0,-1,0	0			0
+compound_mol_s_89	mol/s	mol/s (derived unit)	1.0	0,0,-1,0,0,1,0	0			0
+compound_cd_m__90	cd/m²	cd/m² (derived unit)	1.0	-2,0,0,0,0,0,1	0			0
+compound_kbit_s_91	kbit/s	kbit/s (derived unit)	1000.0	0,0,-1,0,0,0,0	0			1
+compound_Mbit_s_92	Mbit/s	Mbit/s (derived unit)	1000000.0	0,0,-1,0,0,0,0	0			1
+compound_Gbit_s_93	Gbit/s	Gbit/s (derived unit)	1000000000.0	0,0,-1,0,0,0,0	0			1
+compound_MB_s_94	MB/s	MB/s (derived unit)	8000000.0	0,0,-1,0,0,0,0	0			1

@@ -32,12 +32,18 @@ public static class SMathReader
             using var zlib=new ZLibStream(file,CompressionMode.Decompress);
             return ReadXml(zlib);
         }
+        if(Path.GetExtension(path).Equals(".smz",StringComparison.OrdinalIgnoreCase) && a<16)
+        {
+            using var expanded=SMathCompression.Decode(file,Limit);
+            return ReadXml(expanded);
+        }
         return ReadXml(file);
     }
     private static Sheet ReadXml(Stream stream)
     {
         using var reader=XmlReader.Create(stream,new(){DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null,MaxCharactersInDocument=Limit});
         var root=XDocument.Load(reader).Root;
+        if(root?.Name.LocalName=="worksheet") root=root.Elements().FirstOrDefault(e=>e.Name.LocalName=="regions" && ((string?)e.Attribute("type") is null or "content"));
         if(root?.Name.LocalName!="regions") throw new InvalidDataException("Unrecognized SMath worksheet.");
         var regions=root.Elements().Where(e=>e.Name.LocalName=="region").Select(ConvertRegion).ToArray();
         var sheet=Sheet.Blank() with {Regions=regions};
@@ -61,7 +67,7 @@ public static class SMathReader
             {
                 var formula=Postfix(input);
                 string unit="";
-                if(Child(math,"unit") is {} u && u.HasElements)
+                if((Child(math,"contract") ?? Child(math,"unit")) is {} u && u.HasElements)
                 {
                     var requested=Postfix(u);
                     unit=requested.Source().Replace("@","").Replace("$","");

@@ -36,6 +36,7 @@ public sealed class FormulaParser
     private string Current => pos < tokens.Count ? tokens[pos].Value : "";
     private FormulaParser(string source)
     {
+        if (source.Length>16384) throw new MathError("Expression exceeds the input size limit.");
         source = source.Trim().Replace('−','-').Replace('×','*').Replace('·','*')
             .Replace("⁻¹","^(-1)").Replace("²","^2").Replace("³","^3").Replace("⁴","^4");
         for (int i = 0; i < source.Length;)

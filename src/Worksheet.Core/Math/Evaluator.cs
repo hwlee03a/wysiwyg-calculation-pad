@@ -33,7 +33,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
             Unit u;
             try { u=Catalog.Get(n.Text); } catch(MathError) { throw new MathError($"Undefined name '{n.Text}'."); }
             if(u.Offset!=0) throw new MathError("Attach the temperature unit to a number.");
-            return new(u.Scale,u.Dim);
+            return new(u.Scale,u.Dim,false,u.InformationPower,u.Symbol=="N·m"?"N·m":null);
         }
         if(n.Op=="call")
         {
@@ -47,7 +47,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
                 return Value(f.Body,local,depth+1);
             }
             if(args.Length==1 && n.Text=="sqrt") return args[0].Sqrt();
-            if(args.Length==1 && n.Text=="abs") return new(Math.Abs(args[0].Value),args[0].Dim,args[0].Absolute);
+            if(args.Length==1 && n.Text=="abs") return new(Math.Abs(args[0].Value),args[0].Dim,args[0].Absolute,args[0].InformationPower,args[0].Preferred);
             var a=args.Select(Quantity.Scalar).ToArray();
             double v=(n.Text,a.Length) switch {
                 ("sin",1)=>Math.Sin(a[0]),("cos",1)=>Math.Cos(a[0]),("tan",1)=>Math.Tan(a[0]),
@@ -57,9 +57,9 @@ public sealed class Evaluator(CancellationToken cancel = default)
         }
         if(n.Op=="hole") throw new MathError("Incomplete expression.");
         var left=Child(n.A);
-        if(n.Op=="neg") return new(-left.Value,left.Dim,left.Absolute);
+        if(n.Op=="neg") return new(-left.Value,left.Dim,left.Absolute,left.InformationPower,left.Preferred);
         if(n.Op=="*" && n.B.Op is "unit" or "name" && (n.B.Op=="unit" || !env.Items.ContainsKey(n.B.Text)) &&
-            Catalog.All.FirstOrDefault(u=>u.Id==n.B.Text && u.Absolute) is {} t && left.Dim==default)
+            Catalog.Lookup(n.B.Text) is {Absolute:true} t && left.Dim==default)
             return new(left.Value*t.Scale+t.Offset,t.Dim,true);
         var right=Child(n.B);
         return n.Op switch { "+"=>left.Add(right,false), "-"=>left.Add(right,true), "*"=>left.Product(right,false),

@@ -37,13 +37,13 @@ public static class Calculation
                     var value=evaluator.Value(n.B,scope);
                     scope=scope.Set(defining,new(value));
                     defining=null; // A display error must not invalidate the binding.
-                    output[r.Id]=new(UnitDisplay.Format(value,r.Unit),Value:value);
+                    output[r.Id]=Display(value,r.Unit);
                 }
                 else if(r.Mode!="Numeric") output[r.Id]=new(Symbolics.Run(n,r.Mode,r.Variable,scope,token));
                 else
                 {
                     var value=evaluator.Value(n,scope);
-                    output[r.Id]=new(UnitDisplay.Format(value,r.Unit),Value:value);
+                    output[r.Id]=Display(value,r.Unit);
                 }
             }
             catch(Exception ex) when(ex is MathError or OverflowException or ArgumentException or FormatException)
@@ -54,6 +54,11 @@ public static class Calculation
             }
         }
         return output;
+    }
+    public static Answer Display(Quantity value,string unit)
+    {
+        try{return new(UnitDisplay.Format(value,unit),Value:value);}
+        catch(Exception e) when(e is MathError or OverflowException){return new(e.Message,true,value);}
     }
     private static SurfaceMesh Sample(Region r,Scope scope,CancellationToken token)
     {

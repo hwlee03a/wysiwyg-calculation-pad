@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Worksheet.Core;
 
@@ -25,6 +26,8 @@ public partial class MainWindow : Window
     private TextBox? editor;
     private Func<bool>? finishEdit;
     private bool closing;
+    private DispatcherTimer? previewTimer;
+    private bool previewed;
     private readonly Dictionary<Guid,Border> cards=[];
     private Region? Current=>sheet.Regions.FirstOrDefault(r=>r.Id==selected);
     public MainWindow()
@@ -86,6 +89,7 @@ public partial class MainWindow : Window
     private bool Finish()=>finishEdit?.Invoke()??true;
     private void EndEditor()
     {
+        previewTimer?.Stop();previewTimer=null;
         if(editor!=null) Paper.Children.Remove(editor);
         editor=null;finishEdit=null;
     }
@@ -97,16 +101,23 @@ public partial class MainWindow : Window
         if(recalc) Recalculate();
         if(redraw) Render();else TitleBar();
     }
-    private async void Recalculate()
+    private async void Recalculate(Sheet? draft=null)
     {
         calculation?.Cancel();
         var cts=new CancellationTokenSource();calculation=cts;
-        var snapshot=sheet;answers=[];Status.Text="Calculating…";
+        var snapshot=draft??sheet;answers=[];Status.Text="Calculating…";
         try
         {
             var result=await Task.Run(()=>Calculation.Run(snapshot,cts.Token),cts.Token);
             if(calculation!=cts || closing) return;
             answers=result;
+            // A display-unit edit may have been made while the graph sampler was running.
+            foreach(var row in snapshot.Regions)
+            {
+                var live=draft==null && snapshot!=sheet ? sheet.Regions.FirstOrDefault(r=>r.Id==row.Id) : null;
+                if(live!=null && live.Unit!=row.Unit && answers.TryGetValue(row.Id,out var a) && a.Value is {} q)
+                    answers[row.Id]=Calculation.Display(q,live.Unit);
+            }
             int errors=result.Values.Count(a=>a.Failed);
             Status.Text=errors==0?"Ready":$"{errors} region(s) need attention.";
             Render();
@@ -140,9 +151,10 @@ public partial class MainWindow : Window
         var handle=new Thumb{Width=8,Cursor=Cursors.SizeAll,Opacity=active?.8:.18,ToolTip="Drag region"};
         DockPanel.SetDock(handle,Dock.Left);panel.Children.Add(handle);
         double x=0,y=0;
-        handle.DragStarted+=(_,_)=>{selected=r.Id;path=[];x=r.X;y=r.Y;};
+        handle.DragStarted+=(_,_)=>{if(editor!=null) {handle.CancelDrag();return;}selected=r.Id;path=[];x=r.X;y=r.Y;};
         handle.DragDelta+=(_,e)=>{x=Math.Max(0,x+e.HorizontalChange);y=Math.Max(0,y+e.VerticalChange);Canvas.SetLeft(border,x);Canvas.SetTop(border,y);};
-        handle.DragCompleted+=(_,_)=>{
+        handle.DragCompleted+=(_,e)=>{
+            if(e.Canceled)return;
             if(!Finish())return;
             var actual=Current;
             if(actual!=null && (actual.X!=x || actual.Y!=y))
@@ -239,6 +251,25 @@ public partial class MainWindow : Window
             location=element.TranslatePoint(new Point(),Paper);
         Canvas.SetLeft(box,location.X);Canvas.SetTop(box,location.Y);Paper.Children.Add(box);
         box.Focus();if(seed==null)box.SelectAll();else box.CaretIndex=box.Text.Length;
+        previewed=false;
+        Expr Parsed()=>string.IsNullOrWhiteSpace(box.Text)?new Expr("hole","?"):Bind(FormulaParser.Parse(box.Text),r);
+        if(!note)
+        {
+            previewTimer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(150)};
+            previewTimer.Tick+=(_,_)=>{
+                previewTimer?.Stop();
+                Expr value;
+                try{value=Parsed();}
+                catch(MathError)
+                {
+                    // Invalidate dependent answers while the user is between tokens.
+                    value=new("hole","?");
+                    if(path.Length==0 && r.Formula.Op==":=")value=Expr.Bin(":=",r.Formula.A,value);
+                }
+                previewed=true;Recalculate(sheet.Replace(r with{Formula=Replace(r.Formula,value)}));Render();
+            };
+            box.TextChanged+=(_,_)=>{previewTimer?.Stop();previewTimer?.Start();};
+        }
         finishEdit=()=>{
             try
             {
@@ -246,19 +277,19 @@ public partial class MainWindow : Window
                 if(note)next=r with{Text=box.Text};
                 else
                 {
-                    var parsed=string.IsNullOrWhiteSpace(box.Text)?new Expr("hole","?"):Bind(FormulaParser.Parse(box.Text),r);
+                    var parsed=Parsed();
                     next=r with{Formula=Replace(r.Formula,parsed)};
                 }
                 EndEditor();
                 if(source!=box.Text || seed!=null)Change(sheet.Replace(next),!note);
-                else Render();
+                else {if(previewed)Recalculate();Render();}
                 Paper.Focus();return true;
             }
             catch(MathError ex){Status.Text=ex.Message;box.Focus();return false;}
         };
         box.KeyDown+=(_,e)=>{
             if(e.Key==Key.Enter && (!note || Keyboard.Modifiers.HasFlag(ModifierKeys.Control))){Finish();e.Handled=true;}
-            if(e.Key==Key.Escape){EndEditor();Render();Paper.Focus();e.Handled=true;}
+            if(e.Key==Key.Escape){EndEditor();if(previewed)Recalculate();Render();Paper.Focus();e.Handled=true;}
         };
         Status.Text=note?"Ctrl+Enter to apply note":"Enter to apply expression";
     }
@@ -286,7 +317,11 @@ public partial class MainWindow : Window
     {
         if(!Finish()||Current is not {Kind:"Math"} r)return;
         var fields=Fields("Result unit",[("Unit",r.Unit)],true);
-        if(fields!=null)Change(sheet.Replace(r with{Unit=fields[0]}));
+        if(fields!=null)
+        {
+            if(answers.GetValueOrDefault(r.Id)?.Value is {} q)answers[r.Id]=Calculation.Display(q,fields[0]);
+            Change(sheet.Replace(r with{Unit=fields[0]}),false);
+        }
     }
     private void SetMode(string mode)
     {

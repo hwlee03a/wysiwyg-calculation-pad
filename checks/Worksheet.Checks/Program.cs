@@ -1,5 +1,19 @@
 using Worksheet.Core.Units;
 
+if (args.Length>0)
+{
+    foreach(var path in args)
+    {
+        var sheet=Worksheet.Core.SheetFile.Read(path);
+        var answers=Worksheet.Core.Calculation.Run(sheet);
+        Console.WriteLine($"{Path.GetFileName(path)}: {sheet.Regions.Length} regions");
+        foreach(var r in sheet.Ordered())
+            if(answers.TryGetValue(r.Id,out var a))
+                Console.WriteLine($"  ({r.X},{r.Y}) {r.Kind} {(a.Failed ? "Uncalculated" : "OK")}  {a.Display}");
+    }
+    return 0;
+}
+
 var checks = new (string Name, Action Run)[]
 {
     ("Pressure divided by force has dimensions of inverse area", () =>
@@ -37,7 +51,7 @@ var checks = new (string Name, Action Run)[]
     ("Ordered bindings, function capture and typed units", WorksheetCases.WorksheetOrder),
     ("Exact symbolic operations and domain preservation", WorksheetCases.Symbolic),
     ("Worksheet and camera round trip with recalculated surface", WorksheetCases.SurfaceAndFile),
-    ("SMath XML and ZIP import, edits and unsupported regions", WorksheetCases.Import),
+    ("SMath XML, packed LZW and ZIP import, edits and unsupported regions", WorksheetCases.Import),
 };
 
 int failures = 0;

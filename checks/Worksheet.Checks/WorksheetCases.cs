@@ -19,11 +19,12 @@ internal static class WorksheetCases
             ("1 L/min","m³/h","0.06 m³/h"),("1 cP","Pa·s","0.001 Pa·s"),("1 kWh","MJ","3.6 MJ"),
             ("32 °F","°C","0 °C"),("18 Δ°F","Δ°C","10 Δ°C"),("50 °F - 32 °F","Δ°C","10 Δ°C"),
             ("1 USgal","L","3.78541 L"),("1 impgal","L","4.54609 L"),("60 rpm","rev/s","1 rev/s"),
-            ("2 kg * g₀","N","19.6133 N"),("ln(e)","","1"),("sqrt(9 m²)","m","3 m")})
+            ("2 kg * g₀","N","19.6133 N"),("ln(e)","","1"),("sqrt(9 m²)","m","3 m"),("1 GiB","MiB","1024 MiB"),("1 MB/s","Mbit/s","8 Mbit/s")})
         {
             var actual=Calculate(MathRow(source,target))[0];
             Require(actual.Display==expected,$"{source} in {target}: {actual.Display}");
         }
+        Require(Calculate(MathRow("1 GiB + 2 rad"))[0].Failed);
         Require(Calculate(MathRow("5 °C + 2 °C"))[0].Failed);
         Require(Calculate(MathRow("1 m + 2 s"))[0].Failed);
         Require(Catalog.Find("h").Count(u=>u.Symbol=="h")==2);
@@ -70,12 +71,12 @@ internal static class WorksheetCases
     public static void Import()
     {
         string xml="""
-        <regions xmlns="http://smath.info/schemas/worksheet/1.0">
+        <worksheet xmlns="http://smath.info/schemas/worksheet/1.0"><regions type="content">
           <region left="9" top="20"><math><input><e type="operand">area</e><e type="operand">20</e><e type="operand" style="unit">cm</e><e type="operand">2</e><e type="operator" args="2">^</e><e type="operator" args="2">*</e><e type="operator" args="2">:</e></input></math></region>
-          <region left="9" top="80"><math><input><e type="operand">2</e><e type="operand" style="unit">kN</e><e type="operator" args="2">*</e><e type="operand">area</e><e type="operator" args="2">/</e></input><unit><e type="operand" style="unit">MPa</e></unit><result>obsolete</result></math></region>
+          <region left="9" top="80"><math><input><e type="operand">2</e><e type="operand" style="unit">kN</e><e type="operator" args="2">*</e><e type="operand">area</e><e type="operator" args="2">/</e></input><contract><e type="operand" style="unit">MPa</e></contract><result>obsolete</result></math></region>
           <region left="9" top="120"><text><p>면적</p></text></region>
           <region left="9" top="160"><plugin/></region>
-        </regions>
+        </regions></worksheet>
         """;
         string dir=Directory.CreateTempSubdirectory().FullName;
         try
@@ -83,7 +84,9 @@ internal static class WorksheetCases
             var sm=Path.Combine(dir,"pressure.sm"); var smz=sm+"z";
             File.WriteAllText(sm,xml);
             using(var zip=ZipFile.Open(smz,ZipArchiveMode.Create)) zip.CreateEntryFromFile(sm,"sheet.sm");
-            foreach(var file in new[]{sm,smz})
+            string lzw=Path.Combine(dir,"native.smz");
+            File.WriteAllBytes(lzw,EncodeSmz(Encoding.UTF8.GetBytes(xml)));
+            foreach(var file in new[]{sm,smz,lzw})
             {
                 var s=SheetFile.Read(file);
                 Require(s.Regions.Length==4 && s.Regions[2].Text=="면적" && s.Regions[3].ImportedXml!.Contains("plugin"));
@@ -93,5 +96,28 @@ internal static class WorksheetCases
             }
         }
         finally {Directory.Delete(dir,true);}
+    }
+
+    // Independent encoder for a matched plain/compressed worksheet pair.
+    private static byte[] EncodeSmz(byte[] xml)
+    {
+        var dict=Enumerable.Range(0,256).ToDictionary(i=>((char)i).ToString(),i=>i);
+        var codes=new List<int>();string word="";
+        foreach(byte b in xml)
+        {
+            string next=word+(char)b;
+            if(dict.ContainsKey(next)){word=next;continue;}
+            codes.Add(dict[word]);if(dict.Count<4096)dict.Add(next,dict.Count);
+            word=((char)b).ToString();
+        }
+        if(word!="")codes.Add(dict[word]);
+        using var stream=new MemoryStream();
+        for(int i=0;i<codes.Count;i+=2)
+        {
+            int high=codes[i],low=i+1<codes.Count?codes[i+1]:0;
+            stream.WriteByte((byte)(high>>4));stream.WriteByte((byte)((high<<4)|(low>>8)));
+            if(i+1<codes.Count)stream.WriteByte((byte)low);
+        }
+        return stream.ToArray();
     }
 }
