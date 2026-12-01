@@ -6,10 +6,12 @@ Calculation Pad는 수식, 계산 결과, 메모와 그래프를 용지 위에 �
 
 ## 1. 압력 예제의 값 바꾸기
 
-1. **웹**에서는 계산지를 열고 **Open Pressure example**을 누릅니다. **Windows**에서는 앱 ZIP 전체의 압축을 풀고, 필요하면 .NET 10 Windows Desktop Runtime을 설치합니다. `Worksheet.Wpf.exe`를 실행한 뒤 **File → Open**에서 `Examples/Pressure.sm`을 엽니다.
+1. **Examples → Pressure under load**를 선택합니다. 웹에서는 **Open worksheet** 옆의 드롭다운을, Windows에서는 `Worksheet.Wpf.exe`를 실행한 뒤 상단의 **Examples** 메뉴를 사용합니다.
 2. 면적을 **20 cm²**로 정의한 셀을 찾습니다. 웹에서는 **20**을 클릭하고, Windows에서는 더블클릭합니다. **40**으로 바꾸고 **Enter**를 누릅니다.
 3. 40 cm²에 2 kN의 하중이 작용할 때 압력은 **0.5 MPa**입니다. **Undo**를 누르면 **1 MPa**로 돌아갑니다. 다른 셀이 별도의 표시 단위를 사용해도 물리적인 압력값은 같습니다.
 4. 웹에서 **Save .wmws**, Windows에서 **File → Save As**를 선택해 편집용 사본을 저장합니다. 저장한 사본은 두 편집기 중 어느 쪽에서든 다시 열 수 있습니다.
+
+같은 메뉴에서 **Unit conversions**(단위 환산), **Equation solving**(방정식 풀이), **Integration and differentiation**(미적분), **Piecewise functions**(구간별 함수), **Matrices and data plots**(행렬과 그래프), **Oscillator dynamics**(진동 응답)도 열 수 있습니다. 각 계산지의 메모에서 바꿔 볼 입력값과 예상 결과를 확인하세요. 작업한 내용을 보관하려면 다른 예제를 고르기 전에 저장하세요. 같은 예제를 다시 고르면 처음 값으로 열립니다. [예제별 안내와 파일](../README.md#try-the-browser-worksheet)
 
 ## 2. 셀 입력·선택·이동
 

@@ -112,6 +112,7 @@ internal static class Program
         WpfEditorChecks.Run();
         WpfMatrixChecks.Run();
         WpfEditorChecks.RunAdvanced();
+        WpfEditorChecks.RunExamples();
         if (args.Length > 1)
         {
             PdfSpool.Print(output, args[1]);

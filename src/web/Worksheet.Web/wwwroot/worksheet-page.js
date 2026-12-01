@@ -207,7 +207,7 @@ window.worksheetPage = (() => {
         document.body.append(printArea);
     }
     window.addEventListener('afterprint', cleanPrint);
-    return { attach, detach() { events?.abort(); cleanPrint(); },
+    return { attach, scrollHome(paper) { paper.parentElement.scrollTo(0, 0); }, detach() { events?.abort(); cleanPrint(); },
         async print(paper, width, height, margin) {
             prepare(paper, width, height, margin);
             await Promise.allSettled(Array.from(printArea.querySelectorAll('img')).map(img => img.decode()));

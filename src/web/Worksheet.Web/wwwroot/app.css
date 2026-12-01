@@ -77,6 +77,7 @@ summary { cursor: pointer; font-size:.87rem; }
   .command-bar, .inspector, .move-handle, .masthead, .bench-head { display:none; }
 }
 .worksheet-files { position:relative; display:inline-flex; flex-wrap:wrap; align-items:center; gap:.4rem; }
+.worksheet-files select { width:7.4rem; padding:.42rem .5rem; background:white; border:1px solid var(--line); border-radius:4px; }
 .worksheet-files label { cursor:pointer; padding:.42rem .67rem; background:white; border:1px solid var(--line); border-radius:4px; }
 .worksheet-files input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
 .worksheet-files label:has(+input:focus-visible) { outline:2px solid #167c67; }

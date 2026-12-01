@@ -1,0 +1,564 @@
+{
+  "documentId": "5756c017-7482-4ce4-9991-2d52d88b802e",
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 8.5
+  },
+  "formatId": "wmws",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "regions": [
+    {
+      "id": "f2caa65b-16e2-4d41-bb2b-32f18fe39528",
+      "kind": "Note",
+      "x": 28,
+      "y": 24,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Matrices and data plots \u2022 A four-station survey",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "6ec029dd-52db-4739-8ec7-9f36dc03acca",
+      "kind": "Note",
+      "x": 28,
+      "y": 68,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Each row gives X, Y and elevation in metres, followed by a temperature in \u00B0C. In the grid, change the last temperature from 40 to 80. The mean rises from 25 to 35 and the 3D color scale updates.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "73b9617b-1231-4f89-91de-ca14b01c4d95",
+      "kind": "Math",
+      "x": 38,
+      "y": 158,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "survey",
+            "args": []
+          },
+          {
+            "op": "call",
+            "text": "matrix",
+            "args": [
+              {
+                "op": "number",
+                "text": "4",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "4",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "10",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "1",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0.5",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0.2",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "20",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "2",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "1",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0.1",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "30",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "3",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "1.5",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "0.4",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "40",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "ad85897c-ffac-483f-8428-0b173ca1b964",
+      "kind": "Math",
+      "x": 38,
+      "y": 299,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "average",
+        "args": [
+          {
+            "op": "call",
+            "text": "column",
+            "args": [
+              {
+                "op": "variable",
+                "text": "survey",
+                "args": []
+              },
+              {
+                "op": "number",
+                "text": "4",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "cc359e09-0495-4f53-866b-4812524e0aa7",
+      "kind": "Note",
+      "x": 28,
+      "y": 374,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Elevation profile \u2022 X is distance along the survey, Y is elevation.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "406fe8e4-4f43-4e34-8d1b-41ddec0cbbe5",
+      "kind": "DataPlot",
+      "x": 38,
+      "y": 423,
+      "width": 390,
+      "height": 250,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Columns",
+        "table": "survey",
+        "x": "1",
+        "y": "3",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "c7430d05-a30b-4e5e-b4fb-c79b8241b56c",
+      "kind": "Note",
+      "x": 28,
+      "y": 710,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Spatial track \u2022 X, Y and Z use the first three columns. Color shows temperature.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "145f3303-2bec-4972-b6e8-c462500ff7b2",
+      "kind": "DataPlot",
+      "x": 38,
+      "y": 759,
+      "width": 390,
+      "height": 250,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Columns",
+        "table": "survey",
+        "x": "1",
+        "y": "2",
+        "z": "3",
+        "color": "4",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Heat"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  ]
+}

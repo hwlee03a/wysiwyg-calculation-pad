@@ -1,0 +1,624 @@
+{
+  "documentId": "eca6f35b-051f-4444-a19e-98ee90382f5a",
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 8.5
+  },
+  "formatId": "wmws",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "regions": [
+    {
+      "id": "238b79f0-2010-492a-b47b-902575cb0ff4",
+      "kind": "Note",
+      "x": 28,
+      "y": 24,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Equation solving \u2022 Sizing a square opening",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "710766e9-2dbf-4d40-8b1c-3774333db79a",
+      "kind": "Note",
+      "x": 28,
+      "y": 68,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Use metres for side lengths and square metres for areas. Change the target from 9 to 16. The positive side length changes from 3 to 4.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "c801be72-d24b-4ade-9822-9c80f5b16c78",
+      "kind": "Math",
+      "x": 38,
+      "y": 144,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "target",
+            "args": []
+          },
+          {
+            "op": "number",
+            "text": "9",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "3639b275-1009-4efb-9cce-2bd6d9496fd2",
+      "kind": "Note",
+      "x": 28,
+      "y": 209,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "All real solutions. A square with area 9 has algebraic roots \u22123 and 3.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "11b8500f-d016-4df1-8231-36f9a265dc2b",
+      "kind": "Math",
+      "x": 38,
+      "y": 251,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "solve",
+        "args": [
+          {
+            "op": "==",
+            "text": "",
+            "args": [
+              {
+                "op": "^",
+                "text": "",
+                "args": [
+                  {
+                    "op": "variable",
+                    "text": "side",
+                    "args": []
+                  },
+                  {
+                    "op": "number",
+                    "text": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "variable",
+                "text": "target",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "side",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "713ae04a-899c-4cde-9a1c-d5f2517b91f0",
+      "kind": "Note",
+      "x": 28,
+      "y": 353,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Positive design solution. Newton starts at 2.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "5efd8a95-9345-44f0-beaf-6e56dbbdeed8",
+      "kind": "Math",
+      "x": 38,
+      "y": 395,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "newton",
+        "args": [
+          {
+            "op": "-",
+            "text": "",
+            "args": [
+              {
+                "op": "^",
+                "text": "",
+                "args": [
+                  {
+                    "op": "variable",
+                    "text": "side",
+                    "args": []
+                  },
+                  {
+                    "op": "number",
+                    "text": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "variable",
+                "text": "target",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "side",
+            "args": []
+          },
+          {
+            "op": "number",
+            "text": "2",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "8dbdf9b5-08ef-4a2c-a3be-a53fbf0306c5",
+      "kind": "Note",
+      "x": 28,
+      "y": 479,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Check the positive crossing by searching the interval from 0 to 6.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "60cbe224-7d1d-4d37-8806-68d972c299f6",
+      "kind": "Math",
+      "x": 38,
+      "y": 521,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "bracket",
+        "args": [
+          {
+            "op": "-",
+            "text": "",
+            "args": [
+              {
+                "op": "^",
+                "text": "",
+                "args": [
+                  {
+                    "op": "variable",
+                    "text": "side",
+                    "args": []
+                  },
+                  {
+                    "op": "number",
+                    "text": "2",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "variable",
+                "text": "target",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "side",
+            "args": []
+          },
+          {
+            "op": "number",
+            "text": "0",
+            "args": []
+          },
+          {
+            "op": "number",
+            "text": "6",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  ]
+}

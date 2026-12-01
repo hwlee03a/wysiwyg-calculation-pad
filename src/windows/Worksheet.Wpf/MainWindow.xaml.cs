@@ -16,6 +16,7 @@ public partial class MainWindow : Window
 {
     private Sheet sheet = Sheet.Blank();
     private Sheet saved;
+    private string? exampleName;
     private AreaLayout layout = new(Sheet.Blank());
     private readonly List<Border> areaEnds = [];
     private string? file;
@@ -88,6 +89,12 @@ public partial class MainWindow : Window
         Item(math, "Result unit…", ResultUnit);
         foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" })
             Item(math, mode, () => SetMode(mode));
+        var examples = Menu("E_xamples");
+        foreach (var example in WorksheetExamples.All)
+            Item(examples, example.Title, () =>
+            {
+                if (MayLeave()) LoadSheet(WorksheetExamples.Open(example), null, exampleName: Path.ChangeExtension(example.FileName, ".wmws"));
+            });
         var help = Menu("_Help");
         Item(help, "Worksheet controls", () => MessageBox.Show(this,
             "Click the paper to write a formula. Enter applies an edit. Use := to define a variable or a function.\n\n" +
@@ -135,7 +142,8 @@ public partial class MainWindow : Window
         if (editor != null) Paper.Children.Remove(editor);
         editor = null; finishEdit = null; previewRegion = null; activeScript = null;
     }
-    private void TitleBar() => Title = $"{(file == null ? "Untitled" : Path.GetFileName(file))}{(sheet == saved ? "" : " *")} — Calculation Pad";
+    private string? DocumentName => Path.GetFileName(file) ?? exampleName;
+    private void TitleBar() => Title = $"{DocumentName ?? "Untitled"}{(sheet == saved ? "" : " *")} — Calculation Pad";
     private void Change(Sheet next, bool recalc = true, bool redraw = true)
     {
         if (ReferenceEquals(sheet, next)) return;
@@ -591,8 +599,9 @@ public partial class MainWindow : Window
         var choice = MessageBox.Show(this, "Save changes to this worksheet?", "Calculation Pad", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
         return choice == MessageBoxResult.No || (choice == MessageBoxResult.Yes && Save(false));
     }
-    private void LoadSheet(Sheet next, string? filename, bool imported = false)
+    private void LoadSheet(Sheet next, string? filename, bool imported = false, string? exampleName = null)
     {
+        this.exampleName = exampleName;
         EndEditor(); sheet = next; saved = imported ? Sheet.Blank() : next; file = filename; undo.Clear(); redo.Clear();
         selected = null; path = []; insert = new(30, Math.Min(3000, next.Regions.Select(r => r.Y + Math.Max(48, r.Height)).DefaultIfEmpty(30).Max()));
         Scroll.ScrollToHome(); Recalculate(); Render();
@@ -618,7 +627,7 @@ public partial class MainWindow : Window
         var dest = file;
         if (choose || dest == null)
         {
-            var dialog = new SaveFileDialog { Filter = "Calculation Pad worksheet (*.wmws)|*.wmws", DefaultExt = ".wmws", AddExtension = true, FileName = dest == null ? "Worksheet" : Path.GetFileName(dest) };
+            var dialog = new SaveFileDialog { Filter = "Calculation Pad worksheet (*.wmws)|*.wmws", DefaultExt = ".wmws", AddExtension = true, FileName = DocumentName ?? "Worksheet" };
             if (dialog.ShowDialog(this) != true) return false; dest = dialog.FileName;
         }
         try { SheetFile.Save(sheet, dest); file = dest; saved = sheet; TitleBar(); return true; }

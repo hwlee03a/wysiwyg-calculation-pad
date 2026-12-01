@@ -16,6 +16,7 @@ if (args.Length > 0)
 
 var checks = new (string Name, Action Run)[]
 {
+    ("Bundled example worksheets recalculate when their inputs change", ExampleChecks.Run),
     ("Matrix-valued functions, unit-aware vectors, ranges and arithmetic", MatrixChecks.Calculations),
     ("Excel ranges, CSV round trips and coordinate-preserving matrix resize", MatrixChecks.Tables),
     ("Real polynomial roots, Newton convergence and bracketed roots", EquationSolverChecks.Run),

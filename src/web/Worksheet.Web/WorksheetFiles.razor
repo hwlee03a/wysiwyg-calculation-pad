@@ -8,7 +8,13 @@
 <div class="worksheet-files" role="group" aria-label="Worksheet files">
     <label for="open-worksheet">Open worksheet</label>
     <InputFile id="open-worksheet" accept=".wmws,.sm,.smz" OnChange="OpenFile" disabled="@busy" />
-    <button type="button" disabled="@busy" @onclick="OpenExample">Open Pressure example</button>
+    <select aria-label="Examples" title="Open an example worksheet" disabled="@busy" @bind:get='""' @bind:set="OpenExample">
+        <option value="">Examples</option>
+        @foreach (var example in WorksheetExamples.All)
+        {
+            <option value="@example.FileName">@example.Title</option>
+        }
+    </select>
     <button type="button" disabled="@busy" @onclick="Save">Save .wmws</button>
     <span role="status" class="@(failed ? "error" : null)">@status</span>
 </div>
@@ -44,12 +50,11 @@
         });
     }
 
-    private Task OpenExample() => Run(async () =>
+    private Task OpenExample(string? fileName)
     {
-        using var input = typeof(WorksheetFiles).Assembly.GetManifestResourceStream("Examples.Pressure.sm")
-            ?? throw new IOException("The Pressure example is unavailable.");
-        await Adopt(SheetFile.Read(input, ".sm"), "Pressure.sm");
-    });
+        var example = WorksheetExamples.All.FirstOrDefault(entry => entry.FileName == fileName);
+        return example == null ? Task.CompletedTask : Run(() => Adopt(WorksheetExamples.Open(example), example.FileName));
+    }
 
     private async Task Adopt(Sheet loaded, string sourceName)
     {

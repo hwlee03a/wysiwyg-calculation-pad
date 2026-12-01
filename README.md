@@ -33,7 +33,7 @@ dotnet run --project checks/Worksheet.Checks -c Release --no-build
 dotnet run --project src/windows/Worksheet.Wpf -c Release --no-build
 ```
 
-The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksheet.Wpf.exe`. Both project references and the path to the bundled pressure example are relative to the source tree. Keep the extracted folders together.
+The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksheet.Wpf.exe`. Project references and bundled examples use paths relative to the source tree. Keep the extracted folders together.
 
 ## Source layout
 
@@ -46,7 +46,17 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 ## Try the browser worksheet
 
-Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
+Choose **Examples** in the toolbar to open a worksheet. The same seven worksheets are available under **Examples** in the Windows menu. Each opens as a fresh editable copy. Use **Save .wmws** to keep your changes before switching examples.
+
+| Example | Try changing |
+|---|---|
+| [Pressure under load](examples/Pressure.sm) | Double the area from 20 to 40 cm². Pressure falls from 1 to 0.5 MPa. |
+| [Unit conversions](examples/UnitConversions.wmws) | Raise the pump rate from 2 to 3 L/s. The 180 L tank fills in 1 minute. |
+| [Equation solving](examples/EquationSolving.wmws) | Change the target area from 9 to 16. Compare both algebraic roots with the positive root from Newton and bracketed searches. |
+| [Integration and differentiation](examples/Calculus.wmws) | Change elapsed time from 2 to 3 s. Both integrals give 27 m of travel and the derivative gives 18 m/s². |
+| [Piecewise functions](examples/PiecewiseFunctions.wmws) | Give the tension-only spring a negative extension. Its force drops to zero. |
+| [Matrices and data plots](examples/MatrixDataPlots.wmws) | Edit the last survey temperature from 40 to 80. The mean rises to 35 and the XYZ plot updates its color scale. |
+| [Oscillator dynamics](examples/Oscillator.wmws) | Double the initial displacement. Follow one period in the ODE table and the displacement–time graph. |
 
 - Click blank paper to place the red insertion cursor, then type an expression such as `load := 3 m`. Press **Enter** to start another expression below it. When the suggestions are open, **Enter** accepts the highlighted name first. Click a number or other part of an existing formula to edit it on the paper.
 - With the red cursor on blank paper, press the arrow keys to move it in 8-pixel steps at 100% zoom. Type to start a formula at the new position.
@@ -80,7 +90,7 @@ Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm
 
 ## Try a calculation in the Windows editor
 
-1. Use **File → Open** and choose `Examples/Pressure.sm` from the extracted app, or [Pressure.sm](examples/Pressure.sm) from the source tree. The worksheet divides a load of 2 kN by an area of 20 cm².
+1. Choose **Examples → Pressure under load**. You can also use **File → Open** to open [Pressure.sm](examples/Pressure.sm). The worksheet divides a load of 2 kN by an area of 20 cm².
 2. Double-click the **20**, replace it with **40**, and press **Enter**. The pressure changes from **1 MPa** to **0.5 MPa**. A second result requests kN and shows **(500/m²) · kN**. Both results refer to the same physical pressure.
 3. Use **File → Save As** to save an editable `.wmws` copy. Use **File → Print / PDF** and select **Microsoft Print to PDF** to print the worksheet.
 

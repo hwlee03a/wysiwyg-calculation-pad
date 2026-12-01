@@ -6,10 +6,12 @@ Calculation Pad is a worksheet for engineering calculations. You place definitio
 
 ## 1. Change a pressure calculation
 
-1. **Browser** — Open the worksheet and choose **Open Pressure example**. **Windows** — Extract the entire application ZIP, install the .NET 10 Windows Desktop Runtime if needed, launch `Worksheet.Wpf.exe`, then choose **File → Open** and open `Examples/Pressure.sm`.
+1. Open **Examples → Pressure under load**. In the browser, **Examples** is the dropdown beside **Open worksheet**. On Windows, launch `Worksheet.Wpf.exe` and use the **Examples** menu.
 2. Find the definition containing **20 cm²**. Click **20** in the browser or double-click it on Windows. Replace it with **40** and press **Enter**.
 3. The 2 kN load spread across 40 cm² produces **0.5 MPa**. Choose **Undo** to restore **1 MPa**. If another result uses a different display unit, the underlying physical pressure is the same.
 4. Keep an editable copy using **Save .wmws** in the browser or **File → Save As** on Windows. Open the copy in either editor to continue working.
+
+Use the same menu to try **Unit conversions**, **Equation solving**, **Integration and differentiation**, **Piecewise functions**, **Matrices and data plots**, or **Oscillator dynamics**. The notes on each sheet give an input to change and a result to look for. Save your current worksheet before switching. Reopening an example starts with its original values. [Example guide and files](../README.md#try-the-browser-worksheet)
 
 ## 2. Write, select and move cells
 

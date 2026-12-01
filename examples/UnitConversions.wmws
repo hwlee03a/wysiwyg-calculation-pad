@@ -1,0 +1,511 @@
+{
+  "documentId": "8c73528a-d19c-44b1-a032-f50298f8baf4",
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 8.5
+  },
+  "formatId": "wmws",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "regions": [
+    {
+      "id": "568f3c1b-4e6a-42de-8e7e-d4b92715098d",
+      "kind": "Note",
+      "x": 28,
+      "y": 24,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Unit conversions \u2022 Filling a tank",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "76d28743-2379-42bd-afb2-de94eeb63c6c",
+      "kind": "Note",
+      "x": 28,
+      "y": 70,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "A pump delivers 2 litres per second to a 180-litre tank. Set the pump rate to 3 L/s. The flow becomes 180 L/min and the fill time drops to 1 min.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "17ccdc1f-c0ed-4869-b756-a5a0abc03749",
+      "kind": "Math",
+      "x": 38,
+      "y": 142,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "pumpRate",
+            "args": []
+          },
+          {
+            "op": "/",
+            "text": "",
+            "args": [
+              {
+                "op": "*",
+                "text": "",
+                "args": [
+                  {
+                    "op": "number",
+                    "text": "2",
+                    "args": []
+                  },
+                  {
+                    "op": "unit",
+                    "text": "L",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "unit",
+                "text": "s",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "L/s",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "789b7ba3-a336-4ad6-83ab-a7f35858ddec",
+      "kind": "Math",
+      "x": 38,
+      "y": 202,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "volume",
+            "args": []
+          },
+          {
+            "op": "*",
+            "text": "",
+            "args": [
+              {
+                "op": "number",
+                "text": "180",
+                "args": []
+              },
+              {
+                "op": "unit",
+                "text": "L",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "L",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "9836f74e-7143-4ab5-98f3-4859c1e3fa3a",
+      "kind": "Note",
+      "x": 28,
+      "y": 272,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "The same flow rate in litres per minute",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "ae6fd879-f871-4719-9b36-ae3d0205ea6c",
+      "kind": "Math",
+      "x": 38,
+      "y": 314,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "variable",
+        "text": "pumpRate",
+        "args": []
+      },
+      "text": "",
+      "unit": "L/min",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "ef7d6fca-d989-457d-aa69-9106d8cb344c",
+      "kind": "Note",
+      "x": 28,
+      "y": 388,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Time to fill the tank in minutes",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "504df0d8-bf59-4798-80ae-ed32a646f1b4",
+      "kind": "Math",
+      "x": 38,
+      "y": 430,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "/",
+        "text": "",
+        "args": [
+          {
+            "op": "variable",
+            "text": "volume",
+            "args": []
+          },
+          {
+            "op": "variable",
+            "text": "pumpRate",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "min",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  ]
+}

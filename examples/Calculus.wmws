@@ -1,0 +1,892 @@
+{
+  "documentId": "270b07f1-41df-4080-8f85-1ac8158c5455",
+  "page": {
+    "widthMm": 210,
+    "heightMm": 297,
+    "marginMm": 8.5
+  },
+  "formatId": "wmws",
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "regions": [
+    {
+      "id": "ba16e241-c519-49c1-98da-a9874e179df6",
+      "kind": "Note",
+      "x": 28,
+      "y": 24,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Integration and differentiation \u2022 Motion from rest",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "e0ab75b7-cb9a-4fb9-ae7e-dfe638d240d9",
+      "kind": "Note",
+      "x": 28,
+      "y": 68,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "The acceleration increases at a constant rate. Change the elapsed time from 2 s to 3 s. Distance increases from 8 m to 27 m, and acceleration from 12 m/s\u00B2 to 18 m/s\u00B2.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "c3106770-b1c4-4b2c-8380-d8e8353b9c6c",
+      "kind": "Math",
+      "x": 38,
+      "y": 144,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "jerk",
+            "args": []
+          },
+          {
+            "op": "/",
+            "text": "",
+            "args": [
+              {
+                "op": "*",
+                "text": "",
+                "args": [
+                  {
+                    "op": "number",
+                    "text": "6",
+                    "args": []
+                  },
+                  {
+                    "op": "unit",
+                    "text": "m",
+                    "args": []
+                  }
+                ]
+              },
+              {
+                "op": "^",
+                "text": "",
+                "args": [
+                  {
+                    "op": "unit",
+                    "text": "s",
+                    "args": []
+                  },
+                  {
+                    "op": "number",
+                    "text": "3",
+                    "args": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "m/s\u00B3",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "8137153f-5b85-4f0a-82e5-72b0c3adbb77",
+      "kind": "Math",
+      "x": 38,
+      "y": 202,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "call",
+            "text": "speed",
+            "args": [
+              {
+                "op": "name",
+                "text": "t",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "/",
+            "text": "",
+            "args": [
+              {
+                "op": "*",
+                "text": "",
+                "args": [
+                  {
+                    "op": "variable",
+                    "text": "jerk",
+                    "args": []
+                  },
+                  {
+                    "op": "^",
+                    "text": "",
+                    "args": [
+                      {
+                        "op": "variable",
+                        "text": "t",
+                        "args": []
+                      },
+                      {
+                        "op": "number",
+                        "text": "2",
+                        "args": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "number",
+                "text": "2",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "a27cd963-e31e-439a-9578-f1bf7f671092",
+      "kind": "Math",
+      "x": 38,
+      "y": 270,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": ":=",
+        "text": "",
+        "args": [
+          {
+            "op": "name",
+            "text": "elapsed",
+            "args": []
+          },
+          {
+            "op": "*",
+            "text": "",
+            "args": [
+              {
+                "op": "number",
+                "text": "2",
+                "args": []
+              },
+              {
+                "op": "unit",
+                "text": "s",
+                "args": []
+              }
+            ]
+          }
+        ]
+      },
+      "text": "",
+      "unit": "s",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "29a80886-9199-4ea7-abbd-bf30722a71a4",
+      "kind": "Note",
+      "x": 28,
+      "y": 338,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Distance travelled \u2022 Analytic and numerical integrals of speed over time",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "3aac586e-af51-44a9-ab6c-5e6afff061c8",
+      "kind": "Math",
+      "x": 38,
+      "y": 386,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "exactint",
+        "args": [
+          {
+            "op": "call",
+            "text": "speed",
+            "args": [
+              {
+                "op": "variable",
+                "text": "t",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "t",
+            "args": []
+          },
+          {
+            "op": "*",
+            "text": "",
+            "args": [
+              {
+                "op": "number",
+                "text": "0",
+                "args": []
+              },
+              {
+                "op": "unit",
+                "text": "s",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "elapsed",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "m",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "f03b49d0-e070-44e6-92b8-dfe930e8be80",
+      "kind": "Math",
+      "x": 38,
+      "y": 478,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "quad",
+        "args": [
+          {
+            "op": "call",
+            "text": "speed",
+            "args": [
+              {
+                "op": "variable",
+                "text": "t",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "t",
+            "args": []
+          },
+          {
+            "op": "*",
+            "text": "",
+            "args": [
+              {
+                "op": "number",
+                "text": "0",
+                "args": []
+              },
+              {
+                "op": "unit",
+                "text": "s",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "elapsed",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "m",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "3587828e-728b-42fb-a038-5d7c8eb9cbb1",
+      "kind": "Note",
+      "x": 28,
+      "y": 566,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Instantaneous acceleration \u2022 Derivative of speed at the end of the interval",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "2a57921d-edb7-49d1-9585-4cd68efd3ac3",
+      "kind": "Math",
+      "x": 38,
+      "y": 613,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "ndiff",
+        "args": [
+          {
+            "op": "call",
+            "text": "speed",
+            "args": [
+              {
+                "op": "variable",
+                "text": "t",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "t",
+            "args": []
+          },
+          {
+            "op": "variable",
+            "text": "elapsed",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "m/s\u00B2",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "626cf44b-2331-4fbe-a619-4edb83cc5da9",
+      "kind": "Note",
+      "x": 28,
+      "y": 690,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Indefinite integral \u2022 The position includes an arbitrary initial offset C.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "1c371fe8-5df9-4c72-b901-b57ada8d435f",
+      "kind": "Math",
+      "x": 38,
+      "y": 740,
+      "width": 0,
+      "height": 0,
+      "formula": {
+        "op": "call",
+        "text": "primitive",
+        "args": [
+          {
+            "op": "call",
+            "text": "speed",
+            "args": [
+              {
+                "op": "variable",
+                "text": "t",
+                "args": []
+              }
+            ]
+          },
+          {
+            "op": "variable",
+            "text": "t",
+            "args": []
+          }
+        ]
+      },
+      "text": "",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    }
+  ]
+}

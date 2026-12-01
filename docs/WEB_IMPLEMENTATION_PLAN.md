@@ -83,3 +83,7 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 - 수식의 `call` 노드는 `Text`에 함수명, `Args`에 순서가 있는 부분식을 보관한다. `AdvancedEvaluation.Locals(call, childIndex)`가 식의 로컬 기호를 정의한다. 적분의 경계, solver 추정값과 ODE 초기 상태는 바깥 계산지의 값을 사용한다. `piecewise`는 처음으로 참인 조건의 식만 계산한다.
 - `Region.ShowSubstitution`, `ResultFormat` 및 `Digits`는 셀별 설정이다. 예전 문서를 읽을 때 기본값은 각각 false, General, 6이다. `Answer.Value`는 표시하기 전의 스칼라이고, 배열은 `MatrixValue(Rows,Columns,Cells)`에 행 우선으로 보관한다. 확정된 부정적분은 `Answer.Primitive`에 수식 트리를 넣어 양쪽 화면에서 수식으로 그린다.
 - `Region.Kind="DataPlot"`의 `Plot`에 Source, Table, X, Y, Z, Color, Minimum, Maximum, Samples, Style, Palette를 저장한다. 결과 X/Y 및 선택적인 Z/Color는 같은 길이의 배열이다. 축별 단위와 시점까지 인쇄에 반영한다. 행렬·계산 결과·그래프 점은 저장 파일을 열 때 다시 구한다.
+
+## 0.3.1 예제 계산지
+
+두 호스트는 `WorksheetExamples.All`의 순서와 `WorksheetExample.Title`로 Examples 메뉴를 구성한다. `WorksheetExample.FileName`은 공통 어셈블리에 포함된 원본을 식별한다. `WorksheetExamples.Open(example)`은 그 파일을 읽어 문서와 셀에 새 ID를 부여하고 영역 소속 관계를 보존한 `Sheet`를 반환한다. 두 호스트 모두 일반 파일과 같은 경로로 표시·재계산하며, 브라우저는 앱을 연 뒤 네트워크를 끊어도 모든 예제를 열 수 있다.

@@ -127,6 +127,7 @@ public partial class App
         sheet = document;
         selected = sheet.Ordered().FirstOrDefault(r => r.Kind == "Math" && Layout.IsVisible(r))?.Id ?? sheet.Ordered().FirstOrDefault(Layout.IsVisible)?.Id;
         undo.Clear(); redo.Clear(); pendingPath = null; pendingScript = null; status = "";
+        await JS.InvokeVoidAsync("worksheetPage.scrollHome", paper);
         await Recalculate();
     }
 

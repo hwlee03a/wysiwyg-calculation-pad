@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from example_checks import example_gallery
 from advanced_math_checks import workbench
 from matrix_checks import matrix_checks
 from data_plot_checks import data_plots
@@ -72,6 +73,7 @@ def check(site_url, chromium):
         expect(math.nth(2).locator("output")).to_have_text("8 m³")
         expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
         function_and_modes(page)
+        example_gallery(page)
         workbench(page)
         matrix_checks(page)
         type_on_paper(page)

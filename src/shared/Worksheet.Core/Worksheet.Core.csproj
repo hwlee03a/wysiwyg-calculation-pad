@@ -4,5 +4,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup><EmbeddedResource Include="Units/catalog.tsv" /></ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Units/catalog.tsv" />
+    <EmbeddedResource Include="../../../examples/*.wmws;../../../examples/Pressure.sm"
+                      LogicalName="Examples.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>
