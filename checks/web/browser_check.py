@@ -1,7 +1,6 @@
 """Exercise the published WASM app at the same depth as the GitHub Pages site."""
 
 import argparse
-import json
 import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -11,8 +10,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from document_checks import import_pressure, open_bytes, rejected_files, roundtrip, save_document
-from editor_checks import button, calculators, check_reopened_math, names, scripts_and_bits, variants
+from document_checks import import_pressure, rejected_files, reopen_saved, roundtrip, save_document
+from editor_checks import button, calculators, check_reopened_math, function_and_modes, names, scripts_and_bits, variants
 
 
 PROJECT_PATH = "/wysiwyg-calculation-pad/"
@@ -56,11 +55,15 @@ def check(site_url, chromium):
         calculators(page)
         scripts_and_bits(page)
         variants(page)
-        edited = save_document(page)
-        open_bytes(page, "notations.wmws", json.dumps(edited).encode())
-        expect(page.locator(".worksheet-files [role=status]")).to_have_text("Opened notations.wmws.")
+        reopen_saved(page, "notations.wmws")
         check_reopened_math(page)
         names(page)
+        reopen_saved(page, "names.wmws")
+        math = page.locator('.sheet-region[data-kind="Math"]')
+        expect(math.nth(1).locator("output")).to_have_text("4 m²")
+        expect(math.nth(2).locator("output")).to_have_text("8 m³")
+        expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
+        function_and_modes(page)
         import_pressure(page)
         saved = roundtrip(page)
 

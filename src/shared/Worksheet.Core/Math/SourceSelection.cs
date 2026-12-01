@@ -9,6 +9,19 @@ public static partial class ExpressionEdit
     private static readonly Regex EditToken = new(@"[@$]?(?:" + ScriptedName.Pattern + "|" + ScriptedName.Identifier +
         @")|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[^\s]", RegexOptions.CultureInvariant);
 
+    private static readonly Regex CompletionPrefix = new(@"[@$]?" + ScriptedName.Identifier + @"\z", RegexOptions.CultureInvariant);
+
+    public static (int Start, int Length, string Prefix) CompletionToken(string source, int caret)
+    {
+        if ((uint)caret > (uint)source.Length) throw new ArgumentOutOfRangeException(nameof(caret));
+        var prefix = CompletionPrefix.Match(source[..caret]);
+        if (!prefix.Success) return (caret, 0, "");
+        // Lex from the start of the prefix so a replacement includes existing
+        // name scripts and the baseline tail, even when editing inside the base.
+        var token = EditToken.Match(source, prefix.Index);
+        return (prefix.Index, token.Length, prefix.Value.TrimStart('@', '$'));
+    }
+
     private static int OperandStart(string source, int end)
     {
         var tokens = EditToken.Matches(source[..end]);

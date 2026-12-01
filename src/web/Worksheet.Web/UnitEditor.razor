@@ -40,7 +40,7 @@
     [JSInvokable] public void Typed(string text, int caret)
     {
         current = text;
-        var token = EditorChoice.Token(text, caret);
+        var token = ExpressionEdit.CompletionToken(text, caret);
         if (caret == text.Length && text.Length > 0 && Catalog.Find(text).Any())
             token = (0, text.Length, text);
         (tokenStart, tokenLength) = (token.Start, token.Length);

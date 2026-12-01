@@ -67,6 +67,7 @@
     int[] path = [];
     bool? script;
     int tokenStart, tokenLength, active;
+    private sealed record EditorChoice(string Name, Unit? Unit);
     EditorChoice[] choices = [];
     (int Start, int Length)? focus;
 
@@ -176,7 +177,7 @@
     [JSInvokable] public void Typed(string text, int caret)
     {
         Apply(text);
-        var token = EditorChoice.Token(text, caret);
+        var token = ExpressionEdit.CompletionToken(text, caret);
         (tokenStart, tokenLength) = (token.Start, token.Length);
         choices = script is not null || token.Prefix.Length == 0 ? [] :
             ExpressionEdit.VisibleVariables(Sheet, Region, token.Prefix).Select(n => new EditorChoice(n, null))

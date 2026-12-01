@@ -111,7 +111,8 @@ def scripts_and_bits(page):
     style = box.evaluate("""el => {
         const s=getComputedStyle(el); return [s.backgroundColor, s.borderTopWidth];
     }""")
-    assert style[0] not in ("rgba(0, 0, 0, 0)", "rgb(255, 255, 255)"), style
+    red, green, blue = [int(v) for v in re.findall(r"\d+", style[0])]
+    assert red >= green > blue and green >= 190, style
     assert float(style[1].removesuffix("px")) > 0, style
     replace(page, "load := 3 m")
     button(page, "Add math").click()
@@ -237,3 +238,25 @@ def check_reopened_math(page):
     assert_result(page, 0, "5")
     expect(rows.first.locator(".bit-tag")).to_have_count(0)
     expect(rows.first).not_to_have_class(re.compile(r"worksheet-bit"))
+
+
+def function_and_modes(page):
+    button(page, "New worksheet").click()
+    for source in ("a := 2", "f(t) := a * t", "a := 5", "f(3)"):
+        button(page, "Add math").click()
+        replace(page, source)
+    assert_result(page, 3, "6")
+    math_rows(page).first.get_by_text("2", exact=True).first.click()
+    replace(page, "4")
+    assert_result(page, 3, "12")
+
+    button(page, "Add math").click()
+    replace(page, "(x+1)²")
+    mode = page.get_by_role("combobox", name="Mode", exact=True)
+    mode.select_option("Expand")
+    assert_result(page, 4, "x² + 2x + 1")
+    replace(page, "x²-1")
+    mode.select_option("Factor")
+    assert_result(page, 4, "(x − 1)(x + 1)")
+    mode.select_option("Differentiate")
+    assert_result(page, 4, "2x")

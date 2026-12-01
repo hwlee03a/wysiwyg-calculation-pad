@@ -31,6 +31,13 @@ def save_document(page):
         return json.loads(path.read_bytes())
 
 
+def reopen_saved(page, filename):
+    document = save_document(page)
+    open_bytes(page, filename, json.dumps(document).encode())
+    expect(page.locator(".worksheet-files [role=status]")).to_have_text(f"Opened {filename}.")
+    assert save_document(page) == document
+
+
 def node(op, text="", args=()):
     return {"op": op, "text": text, "args": list(args)}
 

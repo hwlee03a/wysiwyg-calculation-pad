@@ -81,6 +81,15 @@ internal static class InteractiveMathChecks
 
     public static void Commands()
     {
+        foreach (string name in new[] { "$load_{in}", "$load^{rated}_{in}max", "$load_{}_suffix", "load_factor" })
+        {
+            string sourceText = "2 + " + name + " / 3";
+            int caret = sourceText.IndexOf("lo", StringComparison.Ordinal) + 2;
+            var token = ExpressionEdit.CompletionToken(sourceText, caret);
+            Require(token == (4, name.Length, "lo"));
+            Require(sourceText.Remove(token.Start, token.Length).Insert(token.Start, "$load_{out}") == "2 + $load_{out} / 3");
+        }
+        Require(ExpressionEdit.CompletionToken("5^3", 3) == (3, 0, ""));
         var e = ExpressionEdit.Insert("1+e", 3, 0, "^");
         Require(e.Source == "1+e**?" && e.Start == 5 && e.Length == 1);
         Require(Math.Abs(Value(Parse(e.Source.Replace("?", "2"))) - (1 + Math.Exp(2))) < 1e-12);
