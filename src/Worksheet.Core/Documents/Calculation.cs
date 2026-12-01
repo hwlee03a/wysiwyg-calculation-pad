@@ -1,0 +1,86 @@
+using Worksheet.Core.Graphing;
+using System.Globalization;
+
+namespace Worksheet.Core;
+
+public record Answer(string Display="",bool Failed=false,Quantity? Value=null,SurfaceMesh? Mesh=null);
+public static class Calculation
+{
+    public static Dictionary<Guid,Answer> Run(Sheet sheet,CancellationToken token=default)
+    {
+        var output=new Dictionary<Guid,Answer>();
+        var scope=Scope.Empty;
+        foreach(var r in sheet.Ordered())
+        {
+            token.ThrowIfCancellationRequested();
+            var n=r.Formula;
+            string? defining=null;
+            try
+            {
+                var evaluator=new Evaluator(token);
+                if(r.Kind=="Unsupported") throw new MathError(r.Text);
+                if(r.Kind=="Surface") {output[r.Id]=new(Mesh:Sample(r,scope,token)); continue;}
+                if(r.Kind!="Math") continue;
+                if(n.Op==":=")
+                {
+                    if(n.A.Op is not ("name" or "variable" or "call")) throw new MathError("The left side must be a variable or function.");
+                    defining=n.A.Text;
+                    if(n.A.Op=="call")
+                    {
+                        var args=n.A.Args.Select(a=>a.Text).ToArray();
+                        if(n.A.Args.Any(a=>a.Op is not ("name" or "variable")) || args.Distinct().Count()!=args.Length) throw new MathError("Use distinct parameter names.");
+                        var closure=scope.Set(defining,new(Error:"Recursive calls are unsupported."));
+                        scope=scope.Set(defining,new(Function:new(args,n.B,closure)));
+                        output[r.Id]=new();
+                        continue;
+                    }
+                    var value=evaluator.Value(n.B,scope);
+                    scope=scope.Set(defining,new(value));
+                    defining=null; // A display error must not invalidate the binding.
+                    output[r.Id]=new(UnitDisplay.Format(value,r.Unit),Value:value);
+                }
+                else if(r.Mode!="Numeric") output[r.Id]=new(Symbolics.Run(n,r.Mode,r.Variable,scope,token));
+                else
+                {
+                    var value=evaluator.Value(n,scope);
+                    output[r.Id]=new(UnitDisplay.Format(value,r.Unit),Value:value);
+                }
+            }
+            catch(Exception ex) when(ex is MathError or OverflowException or ArgumentException or FormatException)
+            {
+                if(defining!=null) scope=scope.Set(defining,new(Error:ex.Message));
+                if(r.Kind=="Unsupported" && n.Op==":=") scope=scope.Set(n.A.Text,new(Error:r.Text));
+                output[r.Id]=new(ex.Message,true);
+            }
+        }
+        return output;
+    }
+    private static SurfaceMesh Sample(Region r,Scope scope,CancellationToken token)
+    {
+        var s=r.Surface;
+        var xu=UnitDisplay.Resolve(s.XUnit); var yu=UnitDisplay.Resolve(s.YUnit); var zu=UnitDisplay.Resolve(s.ZUnit);
+        Quantity Axis(double value,Unit unit)=>new(value*unit.Scale+unit.Offset,unit.Dim,unit.Absolute);
+        double Bound(string input,Unit u)
+        {
+            var q=new Evaluator(token).Value(FormulaParser.Parse(input),scope);
+            if(q.Dim==default) return q.Value;
+            if(q.Dim!=u.Dim || q.Absolute!=u.Absolute) throw new MathError("Axis bound has incompatible units.");
+            return (q.Value-u.Offset)/u.Scale;
+        }
+        string? failure=null;
+        double Height(double x,double y)
+        {
+            var local=scope.Set("x",new(Axis(x,xu))).Set("y",new(Axis(y,yu)));
+            try
+            {
+                var q=new Evaluator(token).Value(r.Formula,local);
+                if(q.Dim!=zu.Dim || q.Absolute!=zu.Absolute) throw new MathError("Choose a Z axis unit matching the surface value.");
+                return (q.Value-zu.Offset)/zu.Scale;
+            }
+            catch(MathError e){ failure=e.Message; return double.NaN; }
+        }
+        var mesh=SurfaceMeshBuilder.Build(Height,Bound(s.XMin,xu),Bound(s.XMax,xu),Bound(s.YMin,yu),Bound(s.YMax,yu),s.Samples,s.Samples,token);
+        if(mesh.Vertices.Count==0) throw new MathError(failure ?? "No drawable surface.");
+        return mesh;
+    }
+}

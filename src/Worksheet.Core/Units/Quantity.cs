@@ -1,0 +1,92 @@
+using System.Globalization;
+using Worksheet.Core.Units;
+
+namespace Worksheet.Core;
+
+public readonly record struct Quantity
+{
+    public double Value { get; }
+    public Dimension Dim { get; }
+    public bool Absolute { get; }
+    public Quantity(double value, Dimension dim = default, bool absolute = false)
+    {
+        if (!double.IsFinite(value)) throw new MathError("The result is outside the finite real domain.");
+        Value = value;
+        Dim = dim;
+        Absolute = absolute;
+    }
+    public Quantity Add(Quantity b, bool subtract)
+    {
+        if (Dim != b.Dim) throw new MathError($"Incompatible dimensions: {Catalog.DimensionText(Dim)} and {Catalog.DimensionText(b.Dim)}.");
+        if ((!subtract && Absolute && b.Absolute) || (subtract && !Absolute && b.Absolute))
+            throw new MathError("This operation is undefined for absolute temperatures.");
+        return new(Value + (subtract ? -b.Value : b.Value), Dim, subtract ? Absolute && !b.Absolute : Absolute || b.Absolute);
+    }
+    public Quantity Product(Quantity b,bool divide)
+    {
+        if (Absolute || b.Absolute) throw new MathError("Use a temperature interval in products.");
+        return divide ? new(Value/b.Value,Dim/b.Dim) : new(Value*b.Value,Dim*b.Dim);
+    }
+    public Quantity Power(Quantity b)
+    {
+        if (Absolute || b.Dim != default) throw new MathError("A power requires a dimensionless exponent and a linear base.");
+        if (Dim != default && (b.Value != Math.Truncate(b.Value) || Math.Abs(b.Value)>int.MaxValue))
+            throw new MathError("A dimensioned base requires an integer exponent.");
+        return new(Math.Pow(Value,b.Value),Dim == default ? default : Dim.Pow((int)b.Value));
+    }
+    public Quantity Sqrt()
+    {
+        var p=Catalog.Powers(Dim);
+        if (Absolute || p.Any(i=>i%2!=0)) throw new MathError("Square root requires even dimension exponents.");
+        return new(Math.Sqrt(Value),new(p[0]/2,p[1]/2,p[2]/2,p[3]/2,p[4]/2,p[5]/2,p[6]/2));
+    }
+    public static double Scalar(Quantity q) => q.Dim == default ? q.Value : throw new MathError("Expected a dimensionless argument.");
+}
+
+public static class UnitDisplay
+{
+    public static Unit Resolve(string text)
+    {
+        try { var direct=Catalog.Get(text); if(!direct.Constant) return direct; }
+        catch(MathError) { }
+        var expr=FormulaParser.Parse(text);
+        Quantity Visit(Expr n)
+        {
+            if(n.Op is "brace" or "round") return Visit(n.A);
+            if(n.Op=="number" && n.Text=="1") return new(1);
+            if(n.Op=="^") return Visit(n.A).Power(new(Exponent(n.B)));
+            if(n.Op is "*" or "/" or "frac") return Visit(n.A).Product(Visit(n.B),n.Op!="*");
+            if(n.Op is "name" or "unit")
+            {
+                var u=Catalog.Get(n.Text);
+                if(!u.Constant && u.Offset==0) return new(u.Scale,u.Dim);
+            }
+            throw new MathError("Expected a linear unit expression.");
+        }
+        var q=Visit(expr);
+        return new(text,text,text,q.Value,q.Dim);
+    }
+    private static int Exponent(Expr n) => n.Op switch {
+        "round" or "brace" => Exponent(n.A), "neg"=>checked(-Exponent(n.A)),
+        "number" when int.TryParse(n.Text,out var i)=>i,
+        _=>throw new MathError("Expected an integer unit exponent.") };
+    public static string Format(Quantity q,string requested)
+    {
+        Unit u;
+        if (string.IsNullOrWhiteSpace(requested))
+        {
+            string[] defaults=["Pa","N","J","W","V","Ω","C","Wb","T","Hz","m","kg","s","A","mol","cd"];
+            if(q.Dim==Dimension.TemperatureBase) u=Catalog.Get(q.Absolute ? "K":"ΔK");
+            else u=defaults.Select(Catalog.Get).FirstOrDefault(x=>x.Dim==q.Dim) ?? new("",q.Dim==default?"":Catalog.DimensionText(q.Dim),"",1,q.Dim);
+        }
+        else u=Resolve(requested.Trim());
+        if(q.Absolute!=u.Absolute) throw new MathError("Choose a compatible absolute temperature or interval.");
+        var residual=q.Dim/u.Dim;
+        double value=(q.Value-u.Offset)/u.Scale;
+        if(!double.IsFinite(value)) throw new MathError("Value exceeds display range.");
+        string number=value.ToString("G6",CultureInfo.InvariantCulture);
+        if(residual==default) return (number+" "+u.Symbol).Trim();
+        string symbol=Catalog.DimensionText(residual);
+        return (symbol.StartsWith("1/") ? "("+number+symbol[1..]+")" : "("+number+" "+symbol+")")+" · "+u.Symbol;
+    }
+}

@@ -33,6 +33,11 @@ var checks = new (string Name, Action Run)[]
     ("Nonfinite samples leave holes in the surface", SurfaceChecks.Holes),
     ("Invalid bounds and grid sizes are rejected before evaluation", SurfaceChecks.InvalidInputs),
     ("Cancellation interrupts evaluation and function errors reach the caller", SurfaceChecks.Interruption),
+    ("Engineering catalog, unit completion and temperature roles", WorksheetCases.UnitsAndTemperatures),
+    ("Ordered bindings, function capture and typed units", WorksheetCases.WorksheetOrder),
+    ("Exact symbolic operations and domain preservation", WorksheetCases.Symbolic),
+    ("Worksheet and camera round trip with recalculated surface", WorksheetCases.SurfaceAndFile),
+    ("SMath XML and ZIP import, edits and unsupported regions", WorksheetCases.Import),
 };
 
 int failures = 0;
