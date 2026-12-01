@@ -2,7 +2,7 @@ name: Windows worksheet acceptance
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'checks/**', '*.sln', 'global.json', 'NuGet.Config', '.github/workflows/windows.yml']
+    paths: ['src/**', 'checks/**', '*.sln', 'global.json', 'NuGet.Config', 'Directory.Build.props', 'examples/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: read

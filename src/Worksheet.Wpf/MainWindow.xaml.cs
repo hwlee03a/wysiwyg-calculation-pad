@@ -72,6 +72,14 @@ public partial class MainWindow : Window
         Tool("Math",()=>Add("Math"));Tool("Note",()=>Add("Note"));Tool("3D Surface",()=>Add("Surface"));
         Tool("Fraction",()=>InsertTemplate("frac"));Tool("Result unit",ResultUnit);
         Tool("Properties",Properties);Tool("Print / PDF",()=>Print(false));
+        var paperMenu=new ContextMenu();
+        foreach(var kind in new[]{"Math","Note","Surface"})
+        {
+            var item=new MenuItem{Header=kind=="Surface"?"Insert 3D surface":"Insert "+kind.ToLowerInvariant()};
+            item.Click+=(_,_)=>Safe(()=>Add(kind));paperMenu.Items.Add(item);
+        }
+        Paper.ContextMenu=paperMenu;
+        Paper.PreviewMouseRightButtonDown+=(_,e)=>{if(e.OriginalSource==Paper)insert=e.GetPosition(Paper);};
         Paper.MouseLeftButtonDown+=(_,e)=>{
             if(e.OriginalSource!=Paper) return;
             var pt=e.GetPosition(Paper);
@@ -309,9 +317,11 @@ public partial class MainWindow : Window
             "round" or "brace"=>old.Op is "round" or "brace"?old with{Op=kind}:new(kind,"",old),
             "sqrt"=>new("call","sqrt",old),"log"=>new("call","log",old,hole),
             _=>Expr.Bin(kind,old,hole)};
+        bool sameMath=(old.Op is "/" or "frac" && next.Op is "/" or "frac") ||
+            (old.Op is "round" or "brace" && next.Op is "round" or "brace");
         var changed=Replace(r.Formula,next);
         if(next.Args.LastOrDefault()?.Op=="hole")path=[..path,next.Args.Length-1];
-        Change(sheet.Replace(r with{Formula=changed}));Paper.Focus();
+        Change(sheet.Replace(r with{Formula=changed}),!sameMath);Paper.Focus();
     }
     private void ResultUnit()
     {

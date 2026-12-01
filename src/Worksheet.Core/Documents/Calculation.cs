@@ -65,12 +65,12 @@ public static class Calculation
     {
         var s=r.Surface;
         var xu=UnitDisplay.Resolve(s.XUnit); var yu=UnitDisplay.Resolve(s.YUnit); var zu=UnitDisplay.Resolve(s.ZUnit);
-        Quantity Axis(double value,Unit unit)=>new(value*unit.Scale+unit.Offset,unit.Dim,unit.Absolute);
+        Quantity Axis(double value,Unit unit)=>new(value*unit.Scale+unit.Offset,unit.Dim,unit.Absolute,unit.InformationPower);
         double Bound(string input,Unit u)
         {
             var q=new Evaluator(token).Value(FormulaParser.Parse(input),scope);
-            if(q.Dim==default) return q.Value;
-            if(q.Dim!=u.Dim || q.Absolute!=u.Absolute) throw new MathError("Axis bound has incompatible units.");
+            if(q.Dim==default && q.InformationPower==0) return q.Value;
+            if(q.Dim!=u.Dim || q.Absolute!=u.Absolute || q.InformationPower!=u.InformationPower) throw new MathError("Axis bound has incompatible units.");
             return (q.Value-u.Offset)/u.Scale;
         }
         string? failure=null;
@@ -80,7 +80,7 @@ public static class Calculation
             try
             {
                 var q=new Evaluator(token).Value(r.Formula,local);
-                if(q.Dim!=zu.Dim || q.Absolute!=zu.Absolute) throw new MathError("Choose a Z axis unit matching the surface value.");
+                if(q.Dim!=zu.Dim || q.Absolute!=zu.Absolute || q.InformationPower!=zu.InformationPower) throw new MathError("Choose a Z axis unit matching the surface value.");
                 return (q.Value-zu.Offset)/zu.Scale;
             }
             catch(MathError e){ failure=e.Message; return double.NaN; }
