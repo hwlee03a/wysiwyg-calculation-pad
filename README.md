@@ -4,6 +4,8 @@ An engineering scratchpad with Windows and browser worksheet editors. Both run t
 Note1: Still under construction... trying to move on web version...
 Note2:If you build on this project, I’d appreciate a link back to the original repository.
 
+[Open the web worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Download the Windows app ZIP for 0.2.0](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635305985/artifacts/15481556175)
+
 ## Run on Windows
 
 Download **Calculation-Pad-Windows** under **Artifacts** at the bottom of a successful run in [Windows builds](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml), extract the whole ZIP and launch `Worksheet.Wpf.exe`. The app uses the .NET 10 Windows Desktop Runtime. The Windows .NET 10 SDK also includes the runtime.
@@ -34,7 +36,7 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 ## Try the browser worksheet
 
-[Open the browser worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
+Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
 
 - Choose **Add math**, **Add note**, or **Add surface**, or double-click blank paper for a math region. Drag a region by its left handle. Click a subexpression on the paper to edit that slot in the side panel.
 - In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.
