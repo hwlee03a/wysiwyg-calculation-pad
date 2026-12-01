@@ -1,23 +1,55 @@
 # WYSIWYG Calculation Pad
 
-A Windows engineering scratchpad for placing equations, notes and 3D surfaces on a worksheet. Calculations run locally. Definitions are evaluated from top to bottom, then left to right at the same height.
+An engineering scratchpad with a Windows worksheet editor and an early browser calculator. Both run the same C# engine on your device. The Windows editor places equations, notes and 3D surfaces on a worksheet. Definitions are evaluated from top to bottom, then left to right at the same height.
 Note1: Still under construction... trying to move on web version...
 Note2:If you build on this project, I’d appreciate a link back to the original repository.
 
 ## Run on Windows
 
-Download **Calculation-Pad-Windows** from a successful [Windows build](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml), extract the whole ZIP and launch `Worksheet.Wpf.exe`. The app uses the .NET 10 Windows Desktop Runtime. The Windows .NET 10 SDK also includes the runtime.
+Download **Calculation-Pad-Windows** under **Artifacts** at the bottom of a successful run in [Windows builds](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/windows.yml), extract the whole ZIP and launch `Worksheet.Wpf.exe`. The app uses the .NET 10 Windows Desktop Runtime. The Windows .NET 10 SDK also includes the runtime.
 
-To build from source with the Windows .NET 10 SDK, run these commands from the repository root. All application dependencies come from the installed SDK packs.
+### Build the WPF application from the source ZIP
+
+1. Download the [main branch source ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/archive/refs/heads/main.zip), or select **main → Code → Download ZIP** on GitHub.
+2. Extract the whole archive. Open PowerShell in the extracted directory containing `WisywigMath.sln` and `NuGet.Config`.
+3. With the **Windows .NET 10 SDK** installed, run each line below as a separate command. The solution restores the shared engine, WPF app and their checks from installed SDK packs.
 
 ```powershell
 dotnet restore WisywigMath.sln
 dotnet build WisywigMath.sln -c Release --no-restore
 dotnet run --project checks/Worksheet.Checks -c Release --no-build
-dotnet run --project src/Worksheet.Wpf -c Release --no-build
+dotnet run --project src/windows/Worksheet.Wpf -c Release --no-build
 ```
 
-## Try a calculation
+The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksheet.Wpf.exe`. Both project references and the path to the bundled pressure example are relative to the source tree. Keep the extracted folders together.
+
+## Source layout
+
+| Project | Responsibility | Project reference |
+|---|---|---|
+| [Worksheet.Core](src/shared/Worksheet.Core) | Worksheet model, expression editing, numeric and symbolic evaluation, units, surface sampling and file formats | .NET 10 |
+| [Worksheet.Wpf](src/windows/Worksheet.Wpf) | Windows editor, file dialogs, 3D viewport and printing | Worksheet.Core |
+| [Worksheet.Web](src/web/Worksheet.Web) | Standalone Blazor WebAssembly app. The current screen evaluates one expression with a requested result unit | Worksheet.Core |
+| [Checks](checks) | Shared engine, Windows UI/print and published browser checks | Respective project |
+
+## Build the browser calculator
+
+From the same source root, use the .NET 10 SDK. The web project has a separate NuGet configuration for the WebAssembly build dependencies.
+
+```sh
+dotnet restore src/web/Worksheet.Web --configfile src/web/NuGet.Config
+dotnet publish src/web/Worksheet.Web -c Release --no-restore -o out/web
+```
+
+Serve the generated `out/web/wwwroot` directory with a static HTTP server. For a local preview with Python:
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory out/web/wwwroot
+```
+
+Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm². The server delivers the app files. Expressions, units and answers stay in browser memory. The [web implementation plan](docs/WEB_IMPLEMENTATION_PLAN.md) specifies the interfaces, worksheet editor milestones, WPF compatibility checks and future GitHub Pages deployment.
+
+## Try a calculation in the Windows editor
 
 1. Use **File → Open** and choose `Examples/Pressure.sm` from the extracted app, or [Pressure.sm](examples/Pressure.sm) from the source tree. The worksheet divides a load of 2 kN by an area of 20 cm².
 2. Double-click the **20**, replace it with **40**, and press **Enter**. The pressure changes from **1 MPa** to **0.5 MPa**. A second result requests kN and shows **(500/m²) · kN**. Both results refer to the same physical pressure.
