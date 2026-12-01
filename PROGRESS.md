@@ -74,6 +74,16 @@
 
 **이중정적분.** 0.3.4 웹 빌드를 Chromium에서 연 뒤 네트워크를 끄고 중첩 적분을 입력했다. 삼각형 0 ≤ y ≤ x ≤ 1에서 `integral(integral(x+y,y,0,x),x,0,1)`은 **0.5**이며, 순서를 바꾼 `integral(integral(x+y,x,y,1),y,0,1)`도 **0.5**이다. 두 단계 모두 수치 적분 또는 안쪽 해석·바깥 수치 적분으로도 같은 값을 얻었다. 두 단계 모두 `exactint`로 지정하면 이 예제에서 바깥 적분의 원시함수 미지원 진단이 표시된다.
 
+**이중 부정적분 · 중첩 계산 미지원(0.3.4).** 오프라인 Chromium에서 `primitive(primitive(x,x),x)`와 `primitive(primitive(x*y,x),y)`는 적분 기호 두 개를 표시한 뒤 원시함수 미지원 진단을 냈다. 혼합 적분의 순서를 뒤집어도 같았다. `primitive(primitive(x,x),y)`는 오류 없이 안쪽 ∫를 결과에 남겼다. 재현과 수학적 기대값은 다음과 같다.
+
+| 입력 | 기대하는 일반형 | 현재 결과 |
+|---|---|---|
+| `primitive(primitive(x,x),x)` | x³/6 + C₁x + C₂ | `No supported analytic primitive for this integrand.` |
+| `primitive(primitive(x*y,x),y)` | x²y²/4 + F(x) + G(y) | 같은 진단 |
+| `primitive(primitive(x,x),y)` | x²y/2 + F(x) + G(y) | (∫ x dx)·y + C |
+
+같은 변수 적분을 두 셀로 나눌 때는 첫 셀에 `primitive(x,x)`, 다음 셀에 `primitive(x**2/2+C1,x)`를 직접 입력하면 x³/6 + C₁x + C와 동치인 결과가 나온다. 서로 다른 변수로 적분할 때 첫 적분의 상수는 다른 변수의 임의함수일 수 있다.
+
 ## 후속 기능과 검토 요청
 
 | 번호 | 항목 | 현재 결정 |
@@ -123,3 +133,4 @@
 | 2026-12-01 | 34 | 0.3.2에 과거 worker 스크립트를 조합해 보고된 byte array 오류와 네 개의 미표시 그래프를 재현했다. 새 버전은 내용 해시와 무결성을 확인한 스크립트와 단일 JSON 응답을 사용한다. 공개 Pages에서 61점, 4점 XY·XYZ, 25점 곡선을 확인했다. [양쪽에서 검증된 버전](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/aaaa0d527c8895ad5e02968d01ce86a312548ff8) |
 | 2026-12-01 | 16 | 기본 적분을 후속 목록에서 구현 완료로 옮겼다. 해석 적분 규칙을 확장하고 일반 입력·역방향 구간·서로 가까운 두 극점·사용자 함수에 대한 검사를 추가했다. Windows와 공개 Pages에서 asinh(x) + C, −0.549306, 0.145833을 확인했다. [검증한 0.3.4 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/adc5d7e9647399ed28297ed4b6c15c01c167cd04) |
 | 2026-12-01 | 16 | 0.3.4 브라우저에서 이중정적분의 직사각형·삼각형, 순서 교환, 경계 반전, 수치·해석 혼합, 면적 단위(6 m²)를 대조하고 공통 회귀 검사에 추가했다. |
+| 2026-12-01 | 16 | 0.3.4 웹 계산지에서 이중 부정적분의 동일 변수·혼합 변수 미지원, 결과에 안쪽 적분이 남는 사례, 첫 적분상수를 직접 포함한 두 단계 입력을 확인했다. |
