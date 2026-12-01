@@ -49,7 +49,9 @@ Mathcad는 결과 오른쪽에 사용자가 쓸 수 있는 단위 칸을 둔다.
 
 ## 우선 구현할 수식 입력 기능
 
-- [ ] **#22 · WPF와 웹 편집 1순위.** 위첨자 거듭제곱, 이름용 아래첨자, 선언 변수의 갈색 이탤릭·키보드 자동완성, 선언 변수의 제곱·세제곱을 두 앱에서 확인한다. [키 입력별 완료 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables)
+- [ ] **#22 · WPF와 웹 편집 1순위.** 키 입력 순서가 보이는 메뉴에서 위첨자 거듭제곱, 이름용 아래첨자·위아래첨자를 삽입한다. 선언 변수의 갈색 이탤릭·키보드 자동완성, 선언 변수의 제곱·세제곱을 두 앱에서 확인한다. [키 입력별 완료 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables)
+
+- [ ] **#23 · 정수 XOR와 경고 표시.** 5³ = 125, `5^3` = 6을 확인한다. XOR가 있는 식은 왼쪽 위 `BIT_OPERATION` 태그·필수 테두리·옅은 노란 배경으로 표시한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#bit-operation)
 
 ## 첫 버전 구현 체크리스트
 
