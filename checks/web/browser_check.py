@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from canvas_checks import group_selection, type_on_paper
 from document_checks import check_annotation, import_pressure, rejected_files, reopen_saved, roundtrip, save_document
 from editor_checks import button, calculators, check_reopened_math, function_and_modes, names, scripts_and_bits, variants
 
@@ -64,6 +65,8 @@ def check(site_url, chromium):
         expect(math.nth(2).locator("output")).to_have_text("8 m³")
         expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
         function_and_modes(page)
+        type_on_paper(page)
+        group_selection(page)
         import_pressure(page)
         check_annotation(page)
         saved = roundtrip(page)

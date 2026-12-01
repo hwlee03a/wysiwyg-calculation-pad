@@ -1,0 +1,12 @@
+.paper .move-handle { touch-action: none; }
+.sheet-region { user-select: none; }
+.sheet-region :is(input, textarea, [contenteditable=true]) { user-select: text; }
+.selection-marquee {
+    position: fixed; pointer-events: none; z-index: 1000;
+    box-sizing: border-box; border: 1px solid #386f99; background: rgb(61 137 193 / 12%);
+}
+.selection-marquee.show-crossing { border-style: dashed; border-color: #26765e; background: rgb(56 146 102 / 14%); }
+.paper .sheet-region.selection-hit { outline: 1px solid #26765e; }
+.paper .worksheet-bit.active:not(.selection-miss) { outline: 1px solid #26765e; outline-offset: 1px; }
+.paper .sheet-region.selection-miss.active:not(.worksheet-bit) { outline: none; border-color: transparent; }
+@media print { .selection-marquee { display: none !important; } }

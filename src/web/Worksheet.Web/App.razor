@@ -30,16 +30,23 @@
             </select></label>
         </div>
         <div class="sheet-scroll">
-            <div class="paper" data-width="@N(sheet.Page.WidthMm)" data-height="@N(sheet.Page.HeightMm)" data-margin="@N(sheet.Page.MarginMm)" @ref="paper" style="@PaperStyle">
-                @foreach (var item in sheet.Regions)
+            <div class="paper" data-document="@sheet.DocumentId" data-width="@N(sheet.Page.WidthMm)" data-height="@N(sheet.Page.HeightMm)" data-margin="@N(sheet.Page.MarginMm)" @ref="paper" style="@PaperStyle">
+                @foreach (var item in PaperRegions)
                 {
 
                     var answer = answers.GetValueOrDefault(item.Id);
-                    <div @key="item.Id" class="sheet-region @(item.Id == selected ? "active" : "") @(item.Kind == "Math" && item.Formula.HasBitOperation ? "worksheet-bit" : "")"
-                         data-region="@item.Id" data-kind="@item.Kind" style="@Position(item)" @onclick="() => Select(item.Id)">
+                    <div @key="item.Id" class="@(item == insertion ? "paper-insertion-region" : "sheet-region") @(IsSelected(item.Id) ? "active" : "") @(item.Kind == "Math" && item.Formula.HasBitOperation ? "worksheet-bit" : "")"
+                         data-region="@(item == insertion ? null : item.Id.ToString())" data-kind="@item.Kind" style="@Position(item)" @onclick="() => Select(item.Id)">
                         <button class="move-handle" aria-label="@($"Move {item.Kind} region")" title="Drag to move" tabindex="-1">⠿</button>
                         @if (item.Kind == "Math")
                         {
+                            @if (paperEditor == item.Id)
+                            {
+                                <span class="paper-editor @(item == insertion ? "paper-insertion" : "")" data-owner="@item.Id">
+                                    <input aria-label="Worksheet expression" tabindex="-1" spellcheck="false" autocomplete="off" />
+                                    <span class="paper-caret" aria-hidden="true"></span>
+                                </span>
+                            }
                             @if (item.Formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
                             <div class="math-region-body">
                                 <div class="math-line">
@@ -76,7 +83,7 @@
             <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind)</h2></div>
             @if (region.Kind is "Math" or "Surface")
             {
-                <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" FormulaChanged="value => UpdateFormula(region.Id, value)" />
+                <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" PendingInsertion="@(region.Id == insertion?.Id)" PaperActive="@(paperEditor == region.Id)" Advance="AdvancePaper" FormulaChanged="value => UpdateFormula(region.Id, value)" />
             }
             @if (region.Kind == "Math")
             {
@@ -103,7 +110,7 @@
             </div></details>
             <div class="region-actions">
                 <button @onclick="CopyRegion">Copy</button><button disabled="@(copied == null)" @onclick="PasteRegion">Paste</button>
-                <button class="delete" @onclick="DeleteRegion">Delete region</button>
+                <button class="delete" @onclick="DeleteRegion">@(additionalSelection.Count > 0 ? "Delete selected regions" : "Delete region")</button>
             </div>
         }
         else { <h2>Region editor</h2><p>Select a region or add an expression to begin.</p> }

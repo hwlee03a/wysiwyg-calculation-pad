@@ -12,7 +12,10 @@ public partial class App
     private Dictionary<Guid, Answer> answers = [];
     private Region? copied;
     private Guid? selected;
-    private Region? Current => sheet.Regions.FirstOrDefault(r => r.Id == selected);
+    private Region? insertion;
+    private Guid? paperEditor;
+    private Region? Current => insertion is { } cursor && cursor.Id == selected ? cursor : sheet.Regions.FirstOrDefault(r => r.Id == selected);
+    private IEnumerable<Region> PaperRegions => insertion is { } cursor ? sheet.Regions.Append(cursor) : sheet.Regions;
     private MathEditor? editor;
     private int[]? pendingPath;
     private MathScriptSelection? pendingScript;
@@ -28,7 +31,7 @@ public partial class App
     private static bool Number(ChangeEventArgs e, out double value) =>
         double.TryParse(Text(e), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
 
-    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, sheet.Regions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, sheet.Regions.Select(r => r.Y + EstimatedHeight(r) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
+    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => r.Y + EstimatedHeight(r) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
     private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind == "Surface" ? 275 : 40);
     private static string Position(Region r) => $"left:{N(r.X)}px;top:{N(r.Y)}px;" +
         (r.Kind is "Note" or "Picture" && r.Width > 0 ? $"width:{N(r.Width)}px;" : "");
@@ -54,13 +57,13 @@ public partial class App
         if (pendingScript is {} script && editor != null)
         {
             pendingScript = null;
-            editor.SelectScript(script);
+            editor.EditPaperScript(script);
         }
         if (pendingPath != null && editor != null)
         {
             var path = pendingPath;
             pendingPath = null;
-            editor.SelectPath(path);
+            editor.EditPaperPath(path);
         }
     }
 
@@ -108,9 +111,11 @@ public partial class App
 
     private async Task OpenDocument(Sheet document)
     {
+        insertion = null; paperEditor = null;
+        ClearGroupSelection();
         sheet = document;
         selected = sheet.Ordered().FirstOrDefault(r => r.Kind == "Math")?.Id ?? sheet.Ordered().FirstOrDefault()?.Id;
-        undo.Clear(); redo.Clear(); pendingPath = null; status = "";
+        undo.Clear(); redo.Clear(); pendingPath = null; pendingScript = null; status = "";
         await Recalculate();
     }
 
@@ -131,12 +136,19 @@ public partial class App
 
     private void Select(Guid id)
     {
-        if (selected != id) { selected = id; pendingPath = null; }
+        ClearGroupSelection();
+        if (selected != id)
+        {
+            if (insertion?.Id != id) insertion = null;
+            paperEditor = null;
+            selected = id; pendingPath = null; pendingScript = null;
+        }
     }
 
     private void Pick(Guid id, int[] path)
     {
         Select(id);
+        paperEditor = id;
         pendingPath = path;
     }
 
@@ -144,11 +156,17 @@ public partial class App
     {
         Select(id);
         pendingPath = null;
+        paperEditor = id;
         pendingScript = slot;
     }
 
     private Task UpdateFormula(Guid id, Expr value)
     {
+        if (insertion is { } cursor && cursor.Id == id)
+        {
+            insertion = null;
+            return Change(sheet with { Regions = [.. sheet.Regions, cursor with { Formula = value }] });
+        }
         var region = sheet.Regions.FirstOrDefault(r => r.Id == id);
         return region == null ? Task.CompletedTask : UpdateRegion(region with { Formula = value });
     }
@@ -165,18 +183,23 @@ public partial class App
     private async Task Restore(List<Sheet> from, List<Sheet> to)
     {
         if (from.Count == 0) return;
+        insertion = null; paperEditor = null;
         Remember(to, sheet);
         sheet = from[^1]; from.RemoveAt(from.Count - 1);
+        PruneGroupSelection();
         if (Current == null) selected = sheet.Ordered().LastOrDefault()?.Id;
-        pendingPath = null;
+        pendingPath = null; pendingScript = null;
         await Recalculate();
     }
 
-    private void CopyRegion() => copied = Current;
+    private void CopyRegion()
+    {
+        if (Current is { } region && region.Id != insertion?.Id) copied = region;
+    }
     [JSInvokable]
     public string[] CopyDocumentFragment()
     {
-        if (Current is not { } region) return [];
+        if (Current is not { } region || region.Id == insertion?.Id) return [];
         copied = region;
         using var output = new MemoryStream();
         SheetFile.Write(sheet with { Regions = [region] }, output);
@@ -224,7 +247,15 @@ public partial class App
     private Task DeleteRegion()
     {
         if (Current == null) return Task.CompletedTask;
-        var remaining = sheet.Regions.Where(r => r.Id != selected).ToArray();
+        paperEditor = null;
+        if (insertion != null && selected == insertion.Id)
+        {
+            insertion = null; selected = null;
+            return Task.CompletedTask;
+        }
+        var ids = SelectionIds().ToHashSet();
+        var remaining = sheet.Regions.Where(r => !ids.Contains(r.Id)).ToArray();
+        ClearGroupSelection();
         selected = remaining.LastOrDefault()?.Id;
         return Change(sheet with { Regions = remaining });
     }
@@ -265,23 +296,31 @@ public partial class App
         }).ToArray();
     }
 
-    [JSInvokable]
-    public async Task MoveRegion(Guid id, double x, double y)
+    private void DismissPaperEditor()
     {
-        var r = sheet.Regions.FirstOrDefault(item => item.Id == id);
-        if (r != null)
-        {
-            Select(id);
-            await UpdateRegion(r with { X = Math.Clamp(Math.Round(x / 4) * 4, 0, 1_000_000), Y = Math.Clamp(Math.Round(y / 4) * 4, 0, 1_000_000) });
-            StateHasChanged();
-        }
+        if (insertion?.Id == selected) selected = null;
+        insertion = null;
+        paperEditor = null;
+        pendingPath = null;
+        pendingScript = null;
     }
 
     [JSInvokable]
-    public async Task InsertAt(double x, double y)
+    public void InsertAt(double x, double y)
     {
-        await AddAt("Math", Math.Clamp(x, 0, 1_000_000), Math.Clamp(y, 0, 1_000_000));
+        DismissPaperEditor();
+        ClearGroupSelection();
+        var cursor = new Region { X = Math.Clamp(x, 0, 1_000_000), Y = Math.Clamp(y, 0, 1_000_000) };
+        Select(cursor.Id);
+        insertion = cursor;
+        paperEditor = cursor.Id;
+        pendingPath = [];
         StateHasChanged();
+    }
+
+    private void AdvancePaper(double y)
+    {
+        if (Current is { } current) InsertAt(current.X, y);
     }
 
     [JSInvokable]

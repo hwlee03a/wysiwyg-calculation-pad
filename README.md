@@ -38,7 +38,9 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
 
-- Choose **Add math**, **Add note**, or **Add surface**, or double-click blank paper for a math region. Drag a region by its left handle. Click a subexpression on the paper to edit that slot in the side panel.
+- Click blank paper to place the red insertion cursor, then type an expression such as `load := 3 m`. Press **Enter** to start another expression below it. When the suggestions are open, **Enter** accepts the highlighted name first. Click a number or other part of an existing formula to edit it on the paper.
+- **Ctrl+click** toggles individual cells. Starting on blank paper, drag left to select every cell the box touches, or right to select cells fully inside it. Drag a selected cell by its handle to move the group together. **Undo** reverses the whole move.
+- Use **Add note** or **Add surface** to place other elements on the worksheet.
 - In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.
 - Use **Open worksheet** for local `.wmws`, `.sm` and `.smz` files, **Save .wmws** to download an editable copy, and **Print** for paginated printing or PDF. Use **Save .wmws** before closing the tab. Calculations and file contents stay on your device.
 

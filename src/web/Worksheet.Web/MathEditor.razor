@@ -57,10 +57,13 @@
 @code {
     [Parameter, EditorRequired] public Sheet Sheet { get; set; } = null!;
     [Parameter, EditorRequired] public Region Region { get; set; } = null!;
+    [Parameter] public bool PendingInsertion { get; set; }
+    [Parameter] public bool PaperActive { get; set; }
+    [Parameter] public EventCallback<double> Advance { get; set; }
     [Parameter] public EventCallback<Expr> FormulaChanged { get; set; }
 
     ElementReference input;
-    bool disposed;
+    bool disposed, requestPaperFocus;
     IJSInProcessObjectReference? module;
     DotNetObjectReference<MathEditor>? self;
     Expr formula = new("hole", "?");
@@ -96,6 +99,12 @@
             StateHasChanged();
             return;
         }
+        if (PaperActive && module is not null)
+        {
+            module.InvokeVoid("syncPaper", input, Region.Id.ToString(), self, draft, string.Join(".", path),
+                script is null ? "" : script.Value ? "upper" : "lower", error.Length > 0, requestPaperFocus);
+            requestPaperFocus = false;
+        }
         if (focus is { } requested && module is not null)
         {
             focus = null;
@@ -106,6 +115,22 @@
     static string UnitDetails(Unit u) => (u.Constant ? u.Scale.ToString("G7", System.Globalization.CultureInfo.InvariantCulture) + " " : "") + Catalog.DimensionText(u.Dim);
     RenderFragment Command(string code, string label, string keys) => @<button type="button" @onmousedown:preventDefault @onclick="() => Menu(code)"><span>@label</span><kbd>@keys</kbd></button>;
     static string Editable(Expr node) => node.Op == "hole" ? "" : node.Source();
+
+    public void EditPaperPath(int[] selected)
+    {
+        requestPaperFocus = true;
+        SelectPath(selected);
+    }
+    public void EditPaperScript(MathScriptSelection selected)
+    {
+        requestPaperFocus = true;
+        SelectScript(selected);
+    }
+    [JSInvokable] public void NextPaper(double y)
+    {
+        static bool Incomplete(Expr node) => node.Op == "hole" || node.Args.Any(Incomplete);
+        if (error.Length == 0 && !Incomplete(formula)) _ = Advance.InvokeAsync(y);
+    }
 
     public void SelectPath(int[] selected)
     {
@@ -142,7 +167,7 @@
 
     void Publish(Expr value)
     {
-        if (ExpressionEdit.At(formula, path) == value) return;
+        if (ExpressionEdit.At(formula, path) == value && !(PendingInsertion && draft.Length > 0)) return;
         formula = ExpressionEdit.Replace(formula, path, value);
         observed = formula;
         _ = FormulaChanged.InvokeAsync(formula);

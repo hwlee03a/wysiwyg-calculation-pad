@@ -12,35 +12,131 @@ window.worksheetPage = (() => {
             if (!printArea) prepare(paper, Number(paper.dataset.width), Number(paper.dataset.height), Number(paper.dataset.margin));
         }, options);
         const zoom = () => paper.getBoundingClientRect().width / paper.offsetWidth || 1;
-        let drag;
-        paper.addEventListener('pointerdown', event => {
-            const handle = event.target.closest('.move-handle');
-            if (!handle || event.button !== 0) return;
-            event.preventDefault();
-            const card = handle.closest('.sheet-region');
-            handle.setPointerCapture(event.pointerId);
-            drag = { card, startX: event.clientX, startY: event.clientY,
-                x: card.offsetLeft, y: card.offsetTop, id: event.pointerId };
-        }, options);
-        paper.addEventListener('pointermove', event => {
-            if (drag?.id !== event.pointerId) return;
-            const dx = (event.clientX - drag.startX) / zoom(), dy = (event.clientY - drag.startY) / zoom();
-            drag.card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-        }, options);
-        function finish(event) {
-            if (drag?.id !== event.pointerId) return;
-            drag.card.style.transform = '';
-            if (event.type === 'pointerup') owner.invokeMethodAsync('MoveRegion', drag.card.dataset.region,
-                drag.x + (event.clientX - drag.startX) / zoom(), drag.y + (event.clientY - drag.startY) / zoom());
-            drag = null;
+        const cards = () => Array.from(paper.querySelectorAll(':scope > .sheet-region[data-region]'));
+        const selectedCards = () => cards().filter(card => card.classList.contains('active'));
+        const ids = items => items.map(card => card.dataset.region);
+        const blank = target => target === paper;
+        const isEditor = target => target.closest('.paper-editor,.cell-editor,.paper-insertion-region,input,textarea,select,[contenteditable=true]');
+        let gesture;
+        let suppressClick = false;
+
+        function cleanGesture() {
+            if (!gesture) return;
+            const { marker, members, candidates, pointer } = gesture;
+            gesture = null;
+            marker?.remove();
+            members?.forEach(card => card.style.removeProperty('transform'));
+            candidates?.forEach(card => card.classList.remove('selection-hit', 'selection-miss'));
+            if (paper.hasPointerCapture(pointer)) paper.releasePointerCapture(pointer);
         }
-        paper.addEventListener('pointerup', finish, options);
-        paper.addEventListener('pointercancel', finish, options);
-        paper.addEventListener('dblclick', event => {
-            if (event.target !== paper) return;
+        events.signal.addEventListener('abort', cleanGesture);
+        paper.addEventListener('pointerdown', event => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            cleanGesture();
+            suppressClick = false;
+            const card = event.target.closest('.sheet-region[data-region]');
+            if (isEditor(event.target) || (!card && !blank(event.target))) return;
+            const modifier = event.ctrlKey || event.metaKey;
+            if (card && !modifier && event.target.closest('canvas,button:not(.move-handle),a,[role=button]')) return;
+            // Ctrl-click on a surface selects its cell before the canvas can start a camera gesture.
+            if (card && modifier) { event.stopPropagation(); event.preventDefault(); }
+            gesture = { card, modifier, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
+                documentId: paper.dataset.document, moved: false };
+        }, { ...options, capture: true });
+
+        paper.addEventListener('dragstart', event => {
+            // The browser otherwise turns an imported picture into an HTML drag payload.
+            if (gesture?.card) event.preventDefault();
+        }, options);
+
+        function startDrag() {
+            const g = gesture;
+            g.moved = true;
+            paper.setPointerCapture(g.pointer);
+            if (g.card) {
+                g.members = g.card.classList.contains('active') ? selectedCards() : [g.card];
+                const x = card => parseFloat(card.style.left);
+                const y = card => parseFloat(card.style.top);
+                g.anchorX = x(g.card); g.anchorY = y(g.card);
+                g.minX = Math.min(...g.members.map(x)); g.maxX = Math.max(...g.members.map(x));
+                g.minY = Math.min(...g.members.map(y)); g.maxY = Math.max(...g.members.map(y));
+            } else {
+                g.candidates = cards();
+                g.previous = new Set(g.modifier ? selectedCards() : []);
+                g.marker = document.createElement('div');
+                g.marker.className = 'selection-marquee';
+                g.marker.setAttribute('aria-hidden', 'true');
+                document.body.append(g.marker);
+            }
+        }
+        function preview(event) {
+            const g = gesture;
+            const dx = event.clientX - g.startX, dy = event.clientY - g.startY;
+            if (!g.moved) {
+                if (Math.hypot(dx, dy) < 4) return;
+                startDrag();
+            }
+            if (g.card) {
+                const snap = (delta, origin, min, max) =>
+                    delta === 0 ? 0 : Math.max(-min, Math.min(1e6-max, 4*Math.round((origin+delta)/4)-origin));
+                g.dx = dx / zoom(); g.dy = dy / zoom();
+                const x = snap(g.dx, g.anchorX, g.minX, g.maxX), y = snap(g.dy, g.anchorY, g.minY, g.maxY);
+                g.members.forEach(card => card.style.transform = `translate(${x}px,${y}px)`);
+            } else {
+                const left = Math.min(g.startX, event.clientX), right = Math.max(g.startX, event.clientX);
+                const top = Math.min(g.startY, event.clientY), bottom = Math.max(g.startY, event.clientY);
+                const crossing = dx < 0;
+                g.marker.classList.toggle('show-crossing', crossing);
+                Object.assign(g.marker.style, { left:left+'px', top:top+'px', width:(right-left)+'px', height:(bottom-top)+'px' });
+                g.hits = g.candidates.filter(card => {
+                    const r = card.getBoundingClientRect();
+                    const hit = g.previous.has(card) || (crossing
+                        ? r.right >= left && r.left <= right && r.bottom >= top && r.top <= bottom
+                        : r.left >= left && r.right <= right && r.top >= top && r.bottom <= bottom);
+                    card.classList.toggle('selection-hit', hit);
+                    card.classList.toggle('selection-miss', !hit);
+                    return hit;
+                });
+            }
+        }
+        window.addEventListener('pointermove', event => {
+            if (gesture?.pointer !== event.pointerId) return;
+            if (gesture.documentId !== paper.dataset.document) { cleanGesture(); return; }
+            preview(event);
+        }, options);
+        window.addEventListener('pointerup', event => {
+            const g = gesture;
+            if (g?.pointer !== event.pointerId) return;
+            if (g.documentId !== paper.dataset.document) { cleanGesture(); return; }
+            preview(event);
+            if (g.moved) {
+                suppressClick = true;
+                if (g.card) owner.invokeMethodAsync('MoveSelection', g.documentId, ids(g.members), g.card.dataset.region, g.dx, g.dy);
+                else owner.invokeMethodAsync('SelectCells', g.documentId, ids(g.hits));
+            } else if (g.card && g.modifier) {
+                suppressClick = true;
+                owner.invokeMethodAsync('ToggleCell', g.documentId, g.card.dataset.region);
+            } else if (!g.card && g.modifier) suppressClick = true;
+            cleanGesture();
+        }, options);
+        function cancel(event) {
+            if (gesture && (event.pointerId === undefined || gesture.pointer === event.pointerId)) {
+                suppressClick = true;
+                cleanGesture();
+            }
+        }
+        paper.addEventListener('lostpointercapture', cancel, options);
+        window.addEventListener('pointercancel', cancel, options);
+        window.addEventListener('blur', cancel, options);
+        window.addEventListener('keydown', event => { if (event.key === 'Escape') cancel(event); }, options);
+        paper.addEventListener('click', event => {
+            if (suppressClick && event.detail !== 0) {
+                suppressClick = false; event.preventDefault(); event.stopPropagation(); return;
+            }
+            if (!blank(event.target) || event.detail > 1) return;
             const box = paper.getBoundingClientRect();
             owner.invokeMethodAsync('InsertAt', (event.clientX - box.left) / zoom(), (event.clientY - box.top) / zoom());
-        }, options);
+        }, { ...options, capture: true });
         const editable = target => target.closest('input,textarea,select,[contenteditable=true]');
         window.addEventListener('copy', event => {
             if (editable(event.target) || !event.clipboardData || !window.getSelection()?.isCollapsed) return;
@@ -76,7 +172,7 @@ window.worksheetPage = (() => {
         const style = document.createElement('style');
         style.textContent = '@page { size: ' + widthMm + 'mm ' + heightMm + 'mm; margin: 0 }';
         printArea.append(style);
-        const cards = Array.from(paper.querySelectorAll(':scope > .sheet-region'));
+        const cards = Array.from(paper.querySelectorAll(':scope > .sheet-region[data-region]'));
         const placements = host.invokeMethod('LayoutPrint', cards.map(c => c.dataset.region),
             cards.map(c => [c.offsetWidth, c.offsetHeight]));
         function page() {
@@ -91,7 +187,8 @@ window.worksheetPage = (() => {
             const [number, left, top, fit] = placements[index];
             while (pages.length <= number) pages.push(page());
             const clone = card.cloneNode(true);
-            clone.querySelectorAll('.move-handle').forEach(node => node.remove());
+            clone.querySelectorAll('.move-handle,.paper-editor,.cell-editor').forEach(node => node.remove());
+            clone.classList.remove('active','selection-hit','selection-miss');
             const canvases = card.querySelectorAll('canvas');
             clone.querySelectorAll('canvas').forEach((c,i) => {
                 const img = new Image();

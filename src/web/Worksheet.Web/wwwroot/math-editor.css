@@ -49,3 +49,16 @@
     .math-node.chosen,.math-node:hover { outline:0; box-shadow:none; background:transparent; }
     .bit-operation { print-color-adjust:exact; }
 }
+
+.paper-insertion-region { position:absolute; }
+.paper-insertion-region > :not(.paper-editor) { visibility:hidden; }
+.paper-editor { position:absolute; z-index:2; pointer-events:none; font:1rem/1.15 "Cambria Math", Georgia, serif; }
+.paper-editor input { position:absolute; top:0; left:0; width:100%; min-width:3px; height:100%; padding:0; margin:0; border:0; border-radius:0; outline:0; background:transparent; color:transparent; caret-color:transparent; font:inherit; }
+.paper-editor input::selection { background:transparent; }
+.paper-editor.paper-raw:focus-within input { width:max(100%, min(65ch, calc(1ch * var(--draft-length, 6)))); color:#233530; background:white; caret-color:transparent; }
+.paper-editor.paper-raw input::selection { background:#d7e8ec; }
+.paper-caret { display:none; position:absolute; top:0; left:var(--caret-x,0px); height:100%; min-height:16px; width:2px; background:#bf2626; }
+.paper-editor:focus-within .paper-caret { display:block; }
+.paper-caret::before,.paper-caret::after { content:""; position:absolute; left:-3px; width:8px; height:2px; background:inherit; }
+.paper-caret::before { top:0; } .paper-caret::after { bottom:0; }
+@media print { .paper-insertion-region,.paper-editor { display:none!important; } }
