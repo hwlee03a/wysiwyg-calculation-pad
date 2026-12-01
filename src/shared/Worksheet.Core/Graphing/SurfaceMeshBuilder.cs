@@ -8,7 +8,7 @@ public readonly record struct SurfacePoint(double X, double Y, double Z);
 
 public sealed class SurfaceMesh
 {
-    internal SurfaceMesh(List<SurfacePoint> vertices, List<int> triangleIndices)
+    public SurfaceMesh(List<SurfacePoint> vertices, List<int> triangleIndices)
     {
         Vertices = vertices.AsReadOnly();
         TriangleIndices = triangleIndices.AsReadOnly();

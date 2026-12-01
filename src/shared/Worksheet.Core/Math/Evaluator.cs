@@ -43,12 +43,19 @@ public sealed class Evaluator(CancellationToken cancel = default)
         }
         foreach (var child in n.Args) CheckFunction(child, parameters, closure, name);
     }
+    private static int BitOperand(Quantity q)
+    {
+        if (q.Dim != default || q.InformationPower != 0 || q.Absolute || q.Value != Math.Truncate(q.Value) || q.Value < int.MinValue || q.Value > int.MaxValue)
+            throw new MathError("XOR requires dimensionless signed 32-bit integers.");
+        return (int)q.Value;
+    }
+
     public Quantity Value(Expr n, Scope env, int depth = 0)
     {
         Step(depth);
         Quantity Child(Expr e) => Value(e, env, depth + 1);
         if (n.Op == "number") return new(double.Parse(n.Text, CultureInfo.InvariantCulture));
-        if (n.Op is "round" or "brace") return Child(n.A);
+        if (n.Op is "round" or "square" or "brace") return Child(n.A);
         if (n.Op is "name" or "unit" or "variable")
         {
             if (n.Op != "unit" && env.Items.TryGetValue(n.Text, out var b))
@@ -98,8 +105,9 @@ public sealed class Evaluator(CancellationToken cancel = default)
             "+" => left.Add(right, false),
             "-" => left.Add(right, true),
             "*" => left.Product(right, false),
-            "/" or "frac" => left.Product(right, true),
+            "/" or "skew" or "frac" => left.Product(right, true),
             "^" => left.Power(right),
+            "xor" => new(BitOperand(left) ^ BitOperand(right)),
             _ => throw new MathError("Expected a value expression.")
         };
     }

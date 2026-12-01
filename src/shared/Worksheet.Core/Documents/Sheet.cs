@@ -47,18 +47,46 @@ public sealed record Sheet
     public IEnumerable<Region> Ordered() => Regions.OrderBy(r => r.Y).ThenBy(r => r.X).ThenBy(r => r.Id);
     public Sheet Replace(Region region) => this with { Regions = Regions.Select(r => r.Id == region.Id ? region : r).ToArray() };
 }
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true, MaxDepth = 200)]
+[JsonSerializable(typeof(Sheet))]
+internal partial class SheetJsonContext : JsonSerializerContext;
+
 public static class SheetFile
 {
-    private static readonly JsonSerializerOptions Options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true, MaxDepth = 200 };
+    public static int SizeLimit(string extension) => extension.ToLowerInvariant() switch
+    {
+        ".wmws" => 64_000_000,
+        ".sm" or ".smz" => SMathReader.Limit,
+        _ => throw new InvalidDataException("Choose a .wmws, .sm or .smz worksheet.")
+    };
+
     public static Sheet Read(string path)
     {
-        if (!Path.GetExtension(path).Equals(".wmws", StringComparison.OrdinalIgnoreCase)) return SMathReader.Read(path);
         using var file = File.OpenRead(path);
-        if (file.Length > 64000000) throw new InvalidDataException("Worksheet exceeds the supported file size.");
-        var sheet = JsonSerializer.Deserialize<Sheet>(file, Options) ?? throw new InvalidDataException("Empty worksheet.");
+        return Read(file, Path.GetExtension(path));
+    }
+
+    // Decoders sniff archive headers and rewind. The caller owns the seekable stream.
+    public static Sheet Read(Stream input, string extension)
+    {
+        int limit = SizeLimit(extension);
+        if (!input.CanSeek) throw new ArgumentException("A seekable worksheet stream is required.", nameof(input));
+        if (input.Length > limit) throw new InvalidDataException("Worksheet exceeds the supported file size.");
+        input.Position = 0;
+        if (!extension.Equals(".wmws", StringComparison.OrdinalIgnoreCase))
+            return SMathReader.Read(input, extension);
+        var sheet = JsonSerializer.Deserialize(input, SheetJsonContext.Default.Sheet) ?? throw new InvalidDataException("Empty worksheet.");
         Validate(sheet);
         return sheet;
     }
+
+    public static void Write(Sheet sheet, Stream output)
+    {
+        Validate(sheet);
+        JsonSerializer.Serialize(output, sheet, SheetJsonContext.Default.Sheet);
+    }
+
     public static void Validate(Sheet sheet)
     {
         if (sheet.FormatId != "wmws" || sheet.SchemaVersion != 1 || sheet.CatalogVersion != 1) throw new InvalidDataException("Unsupported worksheet or catalog version.");
@@ -92,8 +120,8 @@ public static class SheetFile
         int arity = e.Op switch
         {
             "number" or "unit" or "name" or "variable" or "hole" => 0,
-            "neg" or "round" or "brace" => 1,
-            "+" or "-" or "*" or "/" or "frac" or "^" or ":=" => 2,
+            "neg" or "round" or "square" or "brace" => 1,
+            "+" or "-" or "*" or "/" or "frac" or "skew" or "xor" or "^" or ":=" => 2,
             "call" => e.Args.Length,
             _ => -1
         };
@@ -105,13 +133,12 @@ public static class SheetFile
     public static void Save(Sheet sheet, string path)
     {
         if (!Path.GetExtension(path).Equals(".wmws", StringComparison.OrdinalIgnoreCase)) throw new IOException("Save the worksheet with the .wmws extension.");
-        Validate(sheet);
         var temp = path + "." + Guid.NewGuid() + ".tmp";
         try
         {
             using (var file = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(file, sheet, Options);
+                Write(sheet, file);
                 file.Flush(true);
             }
             File.Move(temp, path, true);

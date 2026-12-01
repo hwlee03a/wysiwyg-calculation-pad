@@ -78,8 +78,18 @@ internal static class WorksheetCases
         try
         {
             SheetFile.Save(sheet, path);
+            Sheet browserCopy;
+            using (var desktopBytes = File.OpenRead(path))
+            {
+                browserCopy = SheetFile.Read(desktopBytes, ".WMWS");
+                Require(desktopBytes.CanRead);
+            }
+            using var download = new MemoryStream();
+            SheetFile.Write(browserCopy, download);
+            File.WriteAllBytes(path, download.ToArray());
             var copy = SheetFile.Read(path);
-            Require(copy.Regions[3].Camera == rows[3].Camera && copy.Regions[4].Text == "한글 메모");
+            Require(copy.DocumentId == sheet.DocumentId && copy.Regions.Select(r => r.Id).SequenceEqual(rows.Select(r => r.Id)));
+            Require(copy.Regions[3].Camera == rows[3].Camera && copy.Regions[3].Surface == rows[3].Surface && copy.Regions[4].Text == "한글 메모");
             var mesh = Calculation.Run(copy)[rows[3].Id].Mesh!;
             Require(mesh.TriangleIndices.Count == 8192 * 3 && mesh.Vertices.Single(v => v.X == 0 && v.Y == 0).Z == 2);
             var changed = copy.Replace(rows[1] with { Formula = FormulaParser.Parse("p₀:=3 MPa") });

@@ -46,7 +46,7 @@ public static class Symbolics
         {
             Step();
             if (depth > 80) throw new MathError("Symbolic expression nesting limit exceeded.");
-            if (n.Op is "round" or "brace") return Inline(n.A, env, local, depth + 1);
+            if (n.Op is "round" or "square" or "brace") return Inline(n.A, env, local, depth + 1);
             if (n.Op is "variable" or "name" && local.TryGetValue(n.Text, out var bound)) return bound;
             var args = n.Args.Select(a => Inline(a, env, local, depth + 1)).ToArray();
             if (n.Op == "call" && env.Items.TryGetValue(n.Text, out var b))
@@ -72,7 +72,7 @@ public static class Symbolics
                 "+" or "-" => B(n.Op, Diff(n.A), Diff(n.B)),
                 "neg" => new("neg", "", Diff(n.A)),
                 "*" => B("+", B("*", Diff(n.A), n.B), B("*", n.A, Diff(n.B))),
-                "/" or "frac" => B("/", B("-", B("*", Diff(n.A), n.B), B("*", n.A, Diff(n.B))), B("^", n.B, N(2))),
+                "/" or "skew" or "frac" => B("/", B("-", B("*", Diff(n.A), n.B), B("*", n.A, Diff(n.B))), B("^", n.B, N(2))),
                 "^" when Integer(n.B) is int k => B("*", B("*", N(k), B("^", n.A, N(checked(k - 1)))), Diff(n.A)),
                 "call" when n.Args.Length == 1 => B("*", n.Text switch
                 {
@@ -114,10 +114,10 @@ public static class Symbolics
                 for (int i = 0; i < Integer(n.B); i++) p = Multiply(p, a);
                 return p;
             }
-            if (n.Op is not ("+" or "-" or "*" or "/" or "frac")) throw new NotSupportedException();
+            if (n.Op is not ("+" or "-" or "*" or "/" or "skew" or "frac")) throw new NotSupportedException();
             var b = Poly(n.B);
             if (n.Op == "*") return Multiply(a, b);
-            if (n.Op is "/" or "frac")
+            if (n.Op is "/" or "skew" or "frac")
             {
                 if (b.Count != 1 || !b.TryGetValue("", out var divisor)) throw new NotSupportedException();
                 return a.ToDictionary(k => k.Key, k => k.Value * new Rational(divisor.Den, divisor.Num));

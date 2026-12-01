@@ -1,7 +1,22 @@
 namespace Worksheet.Core;
 
-public static class ExpressionEdit
+public static partial class ExpressionEdit
 {
+    public static string[] VisibleVariables(Sheet sheet, Region region, string prefix = "")
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var row in sheet.Ordered().TakeWhile(row => row.Id != region.Id))
+        {
+            if (row.Kind != "Math" || row.Formula.Op != ":=") continue;
+            var lhs = row.Formula.A;
+            if (lhs.Op is "name" or "variable") names.Add(lhs.Text);
+            if (lhs.Op == "call") names.Remove(lhs.Text);
+        }
+        if (region.Formula.Op == ":=" && region.Formula.A.Op == "call")
+            foreach (var parameter in region.Formula.A.Args) names.Add(parameter.Text);
+        return names.Where(n => n.StartsWith(prefix, StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray();
+    }
+
     public static Expr At(Expr root, ReadOnlySpan<int> path)
     {
         foreach (int index in path) root = root.Args[index];

@@ -7,38 +7,57 @@ namespace Worksheet.Core;
 
 public static class SMathReader
 {
-    private const int Limit = 32 * 1024 * 1024;
+    internal const int Limit = 32 * 1024 * 1024;
     public static Sheet Read(string path)
     {
         using var file = File.OpenRead(path);
         if (file.Length > Limit) throw new InvalidDataException("SMath file exceeds 32 MiB.");
+        return Read(file, Path.GetExtension(path));
+    }
+
+    internal static Sheet Read(Stream file, string extension)
+    {
         int a = file.ReadByte(), b = file.ReadByte(); file.Position = 0;
         if (a == 0x50 && b == 0x4b)
         {
-            using var zip = new ZipArchive(file);
+            using var zip = new ZipArchive(file, ZipArchiveMode.Read, leaveOpen: true);
             var files = zip.Entries.Where(e => e.Name.EndsWith(".sm", StringComparison.OrdinalIgnoreCase)).ToList();
             if (files.Count == 0) files = zip.Entries.Where(e => e.Name.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)).ToList();
             if (files.Count != 1 || files[0].Length > Limit) throw new InvalidDataException("Expected one worksheet in the SMath archive.");
             using var xml = files[0].Open();
-            return ReadXml(xml);
+            return ReadCompressedXml(xml);
         }
         if (a == 0x1f && b == 0x8b)
         {
-            using var gzip = new GZipStream(file, CompressionMode.Decompress);
-            return ReadXml(gzip);
+            using var gzip = new GZipStream(file, CompressionMode.Decompress, leaveOpen: true);
+            return ReadCompressedXml(gzip);
         }
         if (a == 0x78 && ((a << 8) + b) % 31 == 0)
         {
-            using var zlib = new ZLibStream(file, CompressionMode.Decompress);
-            return ReadXml(zlib);
+            using var zlib = new ZLibStream(file, CompressionMode.Decompress, leaveOpen: true);
+            return ReadCompressedXml(zlib);
         }
-        if (Path.GetExtension(path).Equals(".smz", StringComparison.OrdinalIgnoreCase) && a < 16)
+        if (extension.Equals(".smz", StringComparison.OrdinalIgnoreCase) && a < 16)
         {
             using var expanded = SMathCompression.Decode(file, Limit);
             return ReadXml(expanded);
         }
         return ReadXml(file);
     }
+    private static Sheet ReadCompressedXml(Stream compressed)
+    {
+        using var expanded = new MemoryStream();
+        var buffer = new byte[81920];
+        int count;
+        while ((count = compressed.Read(buffer)) > 0)
+        {
+            if (expanded.Length + count > Limit) throw new InvalidDataException("Expanded SMath file exceeds 32 MiB.");
+            expanded.Write(buffer, 0, count);
+        }
+        expanded.Position = 0;
+        return ReadXml(expanded);
+    }
+
     private static Sheet ReadXml(Stream stream)
     {
         using var reader = XmlReader.Create(stream, new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Limit });
@@ -70,7 +89,7 @@ public static class SMathReader
                 if ((Child(math, "contract") ?? Child(math, "unit")) is { } u && u.HasElements)
                 {
                     var requested = Postfix(u);
-                    unit = requested.Source().Replace("@", "").Replace("$", "");
+                    unit = requested.Source().Replace("**", "^").Replace("@", "").Replace("$", "");
                     UnitDisplay.Resolve(unit);
                 }
                 return r with { Formula = formula, Unit = unit, Text = Paragraphs(English(math, "description")) };
