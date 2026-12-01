@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.2.3 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523/artifacts/15487472272) · [Windows 실행·빌드 안내](README.md#run-on-windows)
+**0.2.4 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770/artifacts/15489856652) · [Windows 실행·빌드 안내](README.md#run-on-windows)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,7 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 28 | 년·월·주와 단위 입력 별칭 | Release 빌드 · Windows 실행 검증 대기 | 오프라인 Chromium 검증 완료 | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
+| 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
 | 27 | SMath의 암묵적 단항 괄호와 결과 단위 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523) | 원본 재현 및 [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
 | 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
 | 25 | 용지에 직접 수식 입력 · 방향별 다중 선택 | 기존 단일 셀 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46640173454/attempts/2) | 빨간 삽입 커서, Enter로 다음 수식 입력, Ctrl+클릭 선택 전환, 왼쪽 교차·오른쪽 포함 선택, 그룹 이동 및 실행 취소 |
@@ -89,5 +89,5 @@
 | 2026-12-01 | 26 | 웹 용지의 빈 삽입 커서에 방향키 이동을 추가했다. 수치 결과를 클릭해 단위를 확정·취소·초기화할 수 있다. Chromium에서 커서 좌표, 수식 안의 방향키, 단위 변경, 실행 취소, 저장·재열기를 확인했다. [브라우저 검사](checks/web/canvas_checks.py) |
 | 2026-12-01 | 10, 27 | SMath 1.3 문서에서 args 없는 소괄호가 본문과 결과 단위에서 각각 실패하는 동작을 브라우저로 재현했다. [원인 및 구현 순서](docs/SMATH_IMPORT_PLAN.md) |
 | 2026-12-01 | 10, 27 | SMath 1.3 원본의 수식 5개와 메모 1개를 복원했다. 원본을 로컬에서 웹 앱으로 열어 두 결과를 대조하고, 선행 값 편집·저장·재열기를 확인했다. 공통 검사와 두 호스트의 회귀 검사는 [합성 문서](checks/fixtures/grouped-units.sm)를 사용한다. |
-| 2026-12-01 | 28 | 공유 단위표에 평균 년·월·주, 복수형과 공학 단위 별칭을 추가했다. Chromium에서 1년과 1개월의 합, 월 단위 변경, 저장·재열기를 확인했다. |
+| 2026-12-01 | 28 | 공유 단위표에 고정 길이의 연·월·주, 복수형과 공학 단위 별칭을 추가했다. Chromium에서 1년과 1개월의 합, 월 단위 변경, 저장·재열기를 확인했다. |
 | 2026-12-01 | 14, 29 | 행·열 벡터의 방향, Excel 범위 붙여넣기, 오른쪽 격자 편집, 크기 변경·실행 취소, 행렬 연산의 두 호스트 인수 기준을 정했다. |
