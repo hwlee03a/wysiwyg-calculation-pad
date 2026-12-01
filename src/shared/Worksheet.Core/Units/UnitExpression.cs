@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Worksheet.Core;
 
 public static partial class UnitDisplay
@@ -41,13 +39,7 @@ public static partial class UnitDisplay
                 source = WriteUnit(node.A, 1) + "/" + WriteUnit(node.B, 2); break;
             case "^":
                 precedence = 2;
-                int power = Exponent(node.B);
-                string suffix = power switch
-                {
-                    -1 => "⁻¹", 2 => "²", 3 => "³", 4 => "⁴",
-                    _ => "^" + power.ToString(CultureInfo.InvariantCulture)
-                };
-                source = WriteUnit(node.A, 3) + suffix; break;
+                source = WriteUnit(node.A, 3) + Exponent(node.B).Suffix(); break;
             default: throw new MathError("Expected a product, quotient or power of units.");
         }
         return precedence < minimum ? "(" + source + ")" : source;

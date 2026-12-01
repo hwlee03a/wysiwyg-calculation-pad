@@ -58,6 +58,7 @@ var checks = new (string Name, Action Run)[]
     ("Nonfinite samples leave holes in the surface", SurfaceChecks.Holes),
     ("Invalid bounds and grid sizes are rejected before evaluation", SurfaceChecks.InvalidInputs),
     ("Cancellation interrupts evaluation and function errors reach the caller", SurfaceChecks.Interruption),
+    ("Rational powers of unit-bearing quantities and the rectangular integral", UnitPowerChecks.Run),
     ("Engineering catalog, unit completion and temperature roles", WorksheetCases.UnitsAndTemperatures),
     ("Duration and engineering aliases in formulas, results and completion", WorksheetCases.UnitAliases),
     ("Ordered bindings, function capture and typed units", WorksheetCases.WorksheetOrder),

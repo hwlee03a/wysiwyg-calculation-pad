@@ -62,6 +62,8 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 | worker → UI | `kind: "result"`, 현재 documentId·revision, `json: string` | worker가 생성한 JSON 문자열을 그대로 전달하고 UI가 같은 형식 정보로 한 번 읽는다. 행은 id, display, failed, warning, value, mesh, plot, matrix, primitive를 가진다. plot의 X·Y와 선택적인 Z·Color는 숫자 배열이고 units는 문자열 배열이다. mesh는 XYZ 정점과 0 기반 삼각형 인덱스를 가진다. |
 | worker → UI | `kind: "error"`, 같은 식별자, `message: string` | 전달이나 역직렬화가 실패하면 현재 요청만 같은 탭에서 로컬 재계산한다. 복구할 수 없는 오류는 셀에 표시한다. 식 하나의 오류는 해당 행의 failed/display로 전달한다. 현재 문서·세대가 일치하는 응답만 적용해 이전 계산이나 취소된 결과가 최근 편집을 덮지 못하게 한다. |
 
+0.3.5의 `WorkerValue`에서 `powers: int[7]`는 SI 차원 지수의 분자, `informationPower: int`는 정보 단위 지수의 분자다. 하나라도 분수이면 `denominators: int[8]`에 같은 순서로 양의 분모 7개와 정보 단위의 분모를 보낸다. 생략하면 모든 분모는 1이다. .wmws는 원래의 수식과 표시 단위를 저장하고 열 때 재계산한다.
+
 ## 4. 구현 순서와 인수 기준
 
 단일 식 데모에 이어 편집기, 표면, 인쇄를 포함한 계산지를 배포했다. main의 웹 워크플로가 브라우저 검사를 마치면 같은 빌드의 wwwroot를 게시하고 공개 URL에서 다시 검사한다. [웹 워크플로](../.github/workflows/web.yml)

@@ -96,7 +96,7 @@ public static class DataPlots
             if (unit != null && (unit.Dim != first.Dim || unit.InformationPower != first.InformationPower || unit.Absolute != first.Absolute || unit.Constant)) unit = null;
             var symbol = Catalog.DimensionText(first.Dim);
             units[k] = unit?.Symbol ?? (symbol == "1" ? "" : symbol);
-            if (unit == null && first.InformationPower != 0) units[k] = (units[k].Length == 0 ? "" : units[k] + "·") + (first.InformationPower == 1 ? "bit" : $"bit^{first.InformationPower}");
+            if (unit == null && first.InformationPower != 0) units[k] = (units[k].Length == 0 ? "" : units[k] + "·") + first.InformationPower.InformationUnit();
             var coords = new double[series.Length];
             for (int i = 0; i < series.Length; i++)
             {

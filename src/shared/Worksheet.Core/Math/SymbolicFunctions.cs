@@ -6,15 +6,15 @@ internal static class SymbolicFunctions
 {
     private static Expr Captured(Quantity value)
     {
-        var result = Expr.Num(value.Value.ToString("R", CultureInfo.InvariantCulture));
+        var result = value.ExactFraction?.ToExpression() ?? Expr.Num(value.Value.ToString("R", CultureInfo.InvariantCulture));
         if (value.Absolute) return Expr.Bin("*", result, new("unit", Catalog.Get("K").Id));
         string[] symbols = ["m", "kg", "s", "A", "ΔK", "mol", "cd", "bit"];
-        int[] powers = [.. Catalog.Powers(value.Dim), value.InformationPower];
+        Units.UnitPower[] powers = [.. Catalog.Powers(value.Dim), value.InformationPower];
         for (int i = 0; i < powers.Length; i++)
         {
             if (powers[i] == 0) continue;
             Expr unit = new("unit", Catalog.Get(symbols[i]).Id);
-            if (powers[i] != 1) unit = Expr.Bin("^", unit, Expr.Num(powers[i].ToString(CultureInfo.InvariantCulture)));
+            if (powers[i] != 1) unit = Expr.Bin("^", unit, powers[i].ToExpression());
             result = Expr.Bin("*", result, unit);
         }
         return result;

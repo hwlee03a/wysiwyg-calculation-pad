@@ -90,12 +90,25 @@ public static partial class WorkerEngine
     }
 }
 
-public sealed record WorkerValue(double Value, int[] Powers, bool Absolute, int InformationPower, string? Preferred)
+public sealed record WorkerValue(double Value, int[] Powers, bool Absolute, int InformationPower, string? Preferred,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int[]? Denominators = null)
 {
-    public static WorkerValue From(Quantity q) => new(q.Value, Catalog.Powers(q.Dim), q.Absolute, q.InformationPower, q.Preferred);
+    public static WorkerValue From(Quantity q)
+    {
+        var si = Catalog.Powers(q.Dim);
+        int[]? denominators = null;
+        if (q.InformationPower.Denominator != 1 || si.Any(p => p.Denominator != 1))
+            denominators = [.. si.Select(p => p.Denominator), q.InformationPower.Denominator];
+        return new(q.Value, si.Select(p => p.Numerator).ToArray(), q.Absolute, q.InformationPower.Numerator,
+            q.Preferred, denominators);
+    }
 
-    public Quantity ToQuantity() => new(Value, new Dimension(Powers[0], Powers[1], Powers[2], Powers[3],
-        Powers[4], Powers[5], Powers[6]), Absolute, InformationPower, Preferred);
+    public Quantity ToQuantity()
+    {
+        UnitPower Power(int i) => new(Powers[i], Denominators?[i] ?? 1);
+        return new(Value, new Dimension(Power(0), Power(1), Power(2), Power(3), Power(4), Power(5), Power(6)),
+            Absolute, new UnitPower(InformationPower, Denominators?[7] ?? 1), Preferred);
+    }
 }
 
 internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value,

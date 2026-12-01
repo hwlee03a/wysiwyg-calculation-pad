@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Worksheet.Core;
@@ -47,6 +48,42 @@ internal sealed partial class WpfEditorChecks
         Click(menu, command);
         if (failure != null) throw new InvalidOperationException(command, failure);
         Require(opened, command + " did not open.");
+    }
+
+    private void CheckFractionalUnitPowers()
+    {
+        void Calculate(string source)
+        {
+            var editor = Add();
+            editor.Text = source;
+            Press(editor, Key.Enter);
+        }
+
+        void ExpectResult(string expected)
+        {
+            var timer = Stopwatch.StartNew();
+            while (true)
+            {
+                Pump();
+                if (AdvancedVisuals<TextBlock>(Paper).Any(label => label.Text == expected)) return;
+                Require(timer.Elapsed.TotalSeconds < 20, $"Expected '{expected}' on the worksheet.");
+                Thread.Sleep(10);
+            }
+        }
+
+        Calculate("(4 m²)**(3/2)");
+        ExpectResult("8 m³");
+        Calculate("(4 m)**(3/2)");
+        ExpectResult("8 m^(3/2)");
+        AdvancedDialog("_Math", "Result unit…", "Apply",
+            dialog => AdvancedVisuals<TextBox>(dialog).Single().Text = "cm^(3/2)");
+        ExpectResult("8000 cm^(3/2)");
+
+        Calculate("dn := 1 m");
+        Calculate("ell := 1 m");
+        const string kernel = "1/(u**2+v**2+ell**2)**(3/2)";
+        Calculate($"dn/(4*π)*quad(quad({kernel},v,0 m,1 m),u,0 m,1 m)");
+        ExpectResult("≈ 0.0416667");
     }
 
     internal static void RunAdvanced()
@@ -134,6 +171,8 @@ internal sealed partial class WpfEditorChecks
             Require(Calculation.Run(sheet)[rows[0].Id].Display == "2", "The integrated expression must evaluate to 2.");
             Require(rows[1].ResultFormat == "Fixed" && rows[1].Digits == 3 && rows[1].ShowSubstitution,
                 "Result presentation settings did not persist.");
+            check.CheckFractionalUnitPowers();
+            check.Click("_File", "Save");
             target.Close();
             Console.WriteLine("PASS  Advanced WPF workbench, integral slots, bracket controls and result presentation");
         }

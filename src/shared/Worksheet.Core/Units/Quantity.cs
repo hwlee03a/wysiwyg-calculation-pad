@@ -8,9 +8,9 @@ public readonly record struct Quantity
     public double Value { get; }
     public Dimension Dim { get; }
     public bool Absolute { get; }
-    public int InformationPower { get; }
+    public UnitPower InformationPower { get; }
     public string? Preferred { get; }
-    public Quantity(double value, Dimension dim = default, bool absolute = false, int informationPower = 0, string? preferred = null)
+    public Quantity(double value, Dimension dim = default, bool absolute = false, UnitPower informationPower = default, string? preferred = null)
     {
         if (!double.IsFinite(value)) throw new MathError("The result is outside the finite real domain.");
         Value = value;
@@ -19,36 +19,81 @@ public readonly record struct Quantity
         InformationPower = informationPower;
         Preferred = preferred;
     }
+    // Keep ratios such as 1/3 through arithmetic and variable bindings. Inferring
+    // a numerator/denominator from a floating-point approximation could assign a
+    // fictitious unit to an irrational exponent, or a real odd root to a negative base.
+    internal UnitPower? ExactFraction { get; private init; }
+    private UnitPower? KnownRatio => ExactFraction ?? (Value is >= int.MinValue and <= int.MaxValue &&
+        Value == Math.Truncate(Value) ? (UnitPower?)(int)Value : null);
+
+    internal static Quantity FromLiteral(Expr n)
+    {
+        var quantity = new Quantity(double.Parse(n.Text, CultureInfo.InvariantCulture));
+        return quantity.Value == Math.Truncate(quantity.Value) ? quantity :
+            quantity with { ExactFraction = UnitPower.Literal(n) };
+    }
+
+    internal Quantity Negated() => new Quantity(-Value, Dim, Absolute, InformationPower, Preferred)
+        with { ExactFraction = ExactFraction is { Numerator: > int.MinValue } f ? 0 - f : null };
+
+    private Quantity KeepRatio(Quantity right, Quantity result, char operation)
+    {
+        if (result.Dim != default || result.InformationPower != 0 || result.Value == Math.Truncate(result.Value) ||
+            KnownRatio is not { } a || right.KnownRatio is not { } b || operation == '/' && b.Numerator == 0)
+            return result;
+        try
+        {
+            return result with { ExactFraction = operation switch
+            {
+                '+' => a + b, '-' => a - b, '*' => a * b, '/' => a / b,
+                _ => throw new InvalidOperationException()
+            } };
+        }
+        catch (OverflowException) { return result; } // Scalar arithmetic still uses the full double range.
+    }
+
     public Quantity Add(Quantity b, bool subtract)
     {
         if (InformationPower != b.InformationPower) throw new MathError("Incompatible information units.");
         if (Dim != b.Dim) throw new MathError($"Incompatible dimensions: {Catalog.DimensionText(Dim)} and {Catalog.DimensionText(b.Dim)}.");
         if ((!subtract && Absolute && b.Absolute) || (subtract && !Absolute && b.Absolute))
             throw new MathError("This operation is undefined for absolute temperatures.");
-        return new(Value + (subtract ? -b.Value : b.Value), Dim, subtract ? Absolute && !b.Absolute : Absolute || b.Absolute, InformationPower, Preferred);
+        return KeepRatio(b, new(Value + (subtract ? -b.Value : b.Value), Dim, subtract ? Absolute && !b.Absolute : Absolute || b.Absolute, InformationPower, Preferred), subtract ? '-' : '+');
     }
     public Quantity Product(Quantity b, bool divide)
     {
         if (Absolute || b.Absolute) throw new MathError("Use a temperature interval in products.");
-        if (divide) return new(Value / b.Value, Dim / b.Dim, false, checked(InformationPower - b.InformationPower), b.Dim == default ? Preferred : null);
+        if (divide) return KeepRatio(b, new(Value / b.Value, Dim / b.Dim, false, InformationPower - b.InformationPower, b.Dim == default ? Preferred : null), '/');
         string? preferred = Dim == default ? b.Preferred : b.Dim == default ? Preferred : null;
         var force = Catalog.Get("N").Dim;
         if ((Dim == force && b.Dim == Dimension.LengthBase) || (b.Dim == force && Dim == Dimension.LengthBase)) preferred = "N·m";
-        return new(Value * b.Value, Dim * b.Dim, false, checked(InformationPower + b.InformationPower), preferred);
+        return KeepRatio(b, new(Value * b.Value, Dim * b.Dim, false, InformationPower + b.InformationPower, preferred), '*');
     }
     public Quantity Power(Quantity b)
     {
-        if (Absolute || b.Dim != default || b.InformationPower != 0) throw new MathError("A power requires a dimensionless exponent and a linear base.");
-        if ((Dim != default || InformationPower != 0) && (b.Value != Math.Truncate(b.Value) || Math.Abs(b.Value) > int.MaxValue))
-            throw new MathError("A dimensioned base requires an integer exponent.");
-        return new(Math.Pow(Value, b.Value), Dim == default ? default : Dim.Pow((int)b.Value), false, checked(InformationPower * (int)b.Value));
+        if (Absolute || b.Absolute || b.Dim != default || b.InformationPower != 0)
+            throw new MathError("A power requires a dimensionless exponent and a linear base.");
+        bool integer = b.Value == Math.Truncate(b.Value);
+        if (Dim == default && InformationPower == 0 && (Value >= 0 || integer))
+            return new(Math.Pow(Value, b.Value));
+        return Power(b.KnownRatio ?? UnitPower.FromValue(b.Value));
     }
-    public Quantity Sqrt()
+
+    internal Quantity Power(UnitPower exponent)
     {
-        var p = Catalog.Powers(Dim);
-        if (Absolute || InformationPower % 2 != 0 || p.Any(i => i % 2 != 0)) throw new MathError("Square root requires even dimension exponents.");
-        return new(Math.Sqrt(Value), new(p[0] / 2, p[1] / 2, p[2] / 2, p[3] / 2, p[4] / 2, p[5] / 2, p[6] / 2), false, InformationPower / 2);
+        if (Absolute) throw new MathError("Use a temperature interval in powers.");
+        double magnitude = exponent is { Numerator: 1, Denominator: 2 }
+            ? Math.Sqrt(Math.Abs(Value)) : Math.Pow(Math.Abs(Value), exponent.Value);
+        if (Value < 0)
+        {
+            if (exponent.Denominator % 2 == 0) throw new MathError("An even root of a negative value is outside the real domain.");
+            if (exponent.Numerator % 2 != 0) magnitude = -magnitude;
+        }
+        return new(magnitude, Dim.Pow(exponent), false, InformationPower * exponent);
     }
+
+    public Quantity Sqrt() => Power(new UnitPower(1, 2));
+
     public static double Scalar(Quantity q) => q.Dim == default && q.InformationPower == 0 ? q.Value : throw new MathError("Expected a dimensionless argument.");
 }
 
@@ -63,7 +108,7 @@ public static partial class UnitDisplay
         {
             if (n.Op is "brace" or "round" or "square") return Visit(n.A);
             if (n.Op == "number" && n.Text == "1") return new(1);
-            if (n.Op == "^") return Visit(n.A).Power(new(Exponent(n.B)));
+            if (n.Op == "^") return Visit(n.A).Power(Exponent(n.B));
             if (n.Op is "*" or "/" or "frac" or "skew") return Visit(n.A).Product(Visit(n.B), n.Op != "*");
             if (n.Op is "name" or "unit")
             {
@@ -75,13 +120,8 @@ public static partial class UnitDisplay
         var q = Visit(expr);
         return new(text, text, text, q.Value, q.Dim, InformationPower: q.InformationPower);
     }
-    private static int Exponent(Expr n) => n.Op switch
-    {
-        "round" or "brace" => Exponent(n.A),
-        "neg" => checked(-Exponent(n.A)),
-        "number" when int.TryParse(n.Text, out var i) => i,
-        _ => throw new MathError("Expected an integer unit exponent.")
-    };
+    private static UnitPower Exponent(Expr n) => UnitPower.Literal(n) ??
+        throw new MathError("Expected a numeric unit exponent such as 2 or (3/2).");
     public static double AxisValue(double value,string source,string target)
     {
         if(target.Length==0)return value;
@@ -100,7 +140,7 @@ public static partial class UnitDisplay
             else if (q.InformationPower == 1 && q.Dim == default) u = Catalog.Get("bit");
             else if (q.InformationPower != 0)
             {
-                string bits = q.InformationPower == 1 ? "bit" : "bit^" + q.InformationPower;
+                string bits = q.InformationPower.InformationUnit();
                 string si = Catalog.DimensionText(q.Dim);
                 string label = si == "1" ? bits : si.StartsWith("1/") ? bits + si[1..] : bits + "·" + si;
                 u = new(label, label, label, 1, q.Dim, InformationPower: q.InformationPower);

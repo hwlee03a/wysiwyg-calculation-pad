@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Globalization;
 
 namespace Worksheet.Core;
 
@@ -78,7 +77,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
     {
         Step(depth);
         Quantity Child(Expr e) => Value(e, env, depth + 1);
-        if (n.Op == "number") return new(double.Parse(n.Text, CultureInfo.InvariantCulture));
+        if (n.Op == "number") return Quantity.FromLiteral(n);
         if (n.Op is "round" or "square" or "brace") return Child(n.A);
         if (n.Op is "name" or "unit" or "variable")
         {
@@ -104,7 +103,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
                 return Value(f.Body, local, depth + 1);
             }
             if (args.Length == 1 && n.Text == "sqrt") return args[0].Sqrt();
-            if (args.Length == 1 && n.Text == "abs") return new(Math.Abs(args[0].Value), args[0].Dim, args[0].Absolute, args[0].InformationPower, args[0].Preferred);
+            if (args.Length == 1 && n.Text == "abs") return args[0].Value < 0 ? args[0].Negated() : args[0];
             var a = args.Select(Quantity.Scalar).ToArray();
             double v = (n.Text, a.Length) switch
             {
@@ -129,7 +128,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
         if (n.Op == "hole") throw new MathError("Incomplete expression.");
         var left = Child(n.A);
         if (n.Op == "and") return new(Quantity.Scalar(left) != 0 && Quantity.Scalar(Child(n.B)) != 0 ? 1 : 0);
-        if (n.Op == "neg") return new(-left.Value, left.Dim, left.Absolute, left.InformationPower, left.Preferred);
+        if (n.Op == "neg") return left.Negated();
         if (n.Op == "*" && n.B.Op is "unit" or "name" && (n.B.Op == "unit" || !env.Items.ContainsKey(n.B.Text)) &&
             Catalog.Lookup(n.B.Text) is { Absolute: true } t && left.Dim == default)
             return new(left.Value * t.Scale + t.Offset, t.Dim, true);

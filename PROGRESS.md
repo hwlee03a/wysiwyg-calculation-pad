@@ -10,6 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
+| 35 | 단위가 있는 값의 분수 거듭제곱과 결과 단위 환산 | 구현 · [Windows 검사](checks/Worksheet.WindowsChecks/WpfAdvancedChecks.cs) | 구현 · [브라우저 검사](checks/web/advanced_math_checks.py) | (4 m²)^(3/2) = 8 m³, (4 m)^(3/2) = 8000 cm^(3/2). 직사각형 이중적분을 길이 단위와 원래의 3/2 지수로 계산한다. |
 | [16](#integration-16) | 부정적분·정적분 | [Windows 실행 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46693213457) | [공개 Pages 오프라인 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46693213594) | 적분상수, 유한 구간의 세 계산 방법, 치환·부분적분, 분모의 극점 처리를 확인한다. |
 | 34 | 그래프 복원·진동 예제, 사이드바 폭·확대율 조절 | [실행·화면 조절·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676559650) | [오프라인·공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676560042) | 세 예제의 XY·XYZ 곡선, 혼합 버전 재현, 로컬 복구, 쉼표 위치, 사용자 지정 배율과 기본값 복원을 검사한다. |
 | 33 | 방정식과 해를 분리한 Solver 표시 | [Windows 실행·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757199) | [공개 Pages 오프라인 Chrome 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757252) | 입력 수식과 해 사이에 여백과 화살표를 두고, 미지수·초깃값·구간을 따로 편집한다. |
@@ -74,7 +75,7 @@
 
 **이중정적분.** 0.3.4 웹 빌드를 Chromium에서 연 뒤 네트워크를 끄고 중첩 적분을 입력했다. 삼각형 0 ≤ y ≤ x ≤ 1에서 `integral(integral(x+y,y,0,x),x,0,1)`은 **0.5**이며, 순서를 바꾼 `integral(integral(x+y,x,y,1),y,0,1)`도 **0.5**이다. 두 단계 모두 수치 적분 또는 안쪽 해석·바깥 수치 적분으로도 같은 값을 얻었다. 두 단계 모두 `exactint`로 지정하면 이 예제에서 바깥 적분의 원시함수 미지원 진단이 표시된다.
 
-**직사각형 영역의 이중정적분 예제.** 0.3.4 오프라인 Chromium에서 `dn/(4*π)*quad(quad(1/sqrt(u**2+v**2+ell**2)**3,v,v1,v2),u,u1,u2)`를 입력했다. 길이를 m로 지정할 때 분모는 `sqrt(...)**3`로 입력한다. 차원이 있는 밑에 `**(3/2)`를 직접 쓰면 정수 지수가 필요하다는 진단이 나온다. 무차원 수치에서는 두 표기가 모두 동작한다.
+**직사각형 영역의 이중정적분 예제.** 0.3.5부터 길이에 m를 붙이고 원래의 `**(3/2)` 식을 그대로 입력할 수 있다. `dn/(4*π)*quad(quad(1/(u**2+v**2+ell**2)**(3/2),v,v1,v2),u,u1,u2)`를 사용한다. 0.3.4에서는 같은 단위 입력에 `sqrt(...)**3` 표기가 필요했다.
 
 | 적분 구간과 매개변수 | 계산지의 수치 결과 | 해석식 대조 |
 |---|---|---|
@@ -147,3 +148,4 @@
 | 2026-12-01 | 16 | 0.3.4 웹 계산지에서 이중 부정적분의 동일 변수·혼합 변수 미지원, 결과에 안쪽 적분이 남는 사례, 첫 적분상수를 직접 포함한 두 단계 입력을 확인했다. |
 | 2026-12-01 | 16 | 직사각형 이중정적분에 길이 단위를 넣어 수치 결과를 네 꼭짓점의 해석식과 대조했다. |
 | 2026-12-01 | 16 | 직사각형 예제 피적분식의 단일·이중 부정적분 자동 도출 한계를 재현하고, 해석식의 도함수를 대조했다. |
+| 2026-12-01 | 16, 35 | 0.3.5에서 7개 SI 차원과 정보 단위의 지수를 기약분수로 보존한다. 분수 차원의 곱·약분·환산, 음수의 홀수근, 적분식과 .wmws 재계산을 [공통 검사](checks/Worksheet.Checks/UnitPowerChecks.cs)에 추가했다. |

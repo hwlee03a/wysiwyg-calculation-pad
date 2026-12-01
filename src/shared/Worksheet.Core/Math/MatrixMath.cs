@@ -179,7 +179,7 @@ public static class MatrixMath
             if (left == null)
             {
                 if (leftScalar is not { } q) return false;
-                scalar = new(-q.Value, q.Dim, q.Absolute, q.InformationPower, q.Preferred);
+                scalar = q.Negated();
                 return true;
             }
             matrix = Build(left.Rows, left.Columns, (r,c) => left[r,c].Product(new(-1), false), token);

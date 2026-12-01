@@ -5,7 +5,7 @@ import re
 from playwright.sync_api import expect
 
 from document_checks import reopen_saved
-from editor_checks import button, math_rows, replace
+from editor_checks import button, enter, math_rows, replace
 
 
 def workbench(page):
@@ -121,3 +121,24 @@ def workbench(page):
     reopen_saved(page, "advanced-worksheet.wmws")
     expect(math_rows(page).first.locator("output")).to_have_text("2")
     expect(math_rows(page).last.locator("output")).to_have_text(re.compile(r"2 / 3 = .*0\.667"))
+
+
+def fractional_unit_powers(page):
+    button(page, "New worksheet").click()
+
+    def calculate(source):
+        button(page, "Add math").click()
+        replace(page, source)
+        return math_rows(page).last.locator("output")
+
+    expect(calculate("(4 m²)**(3/2)")).to_have_text("8 m³")
+    length_power = calculate("(4 m)**(3/2)")
+    expect(length_power).to_have_text("8 m^(3/2)")
+    enter(page.get_by_role("textbox", name="Result unit", exact=True), "cm^(3/2)")
+    expect(length_power).to_have_text("8000 cm^(3/2)")
+
+    calculate("dn := 1 m")
+    calculate("ell := 1 m")
+    kernel = "1/(u**2+v**2+ell**2)**(3/2)"
+    result = calculate(f"dn/(4*π)*quad(quad({kernel},v,0 m,1 m),u,0 m,1 m)")
+    expect(result).to_have_text("≈ 0.0416667", timeout=20_000)

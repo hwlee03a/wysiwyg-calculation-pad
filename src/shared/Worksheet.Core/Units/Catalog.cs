@@ -3,7 +3,7 @@ using Worksheet.Core.Units;
 
 namespace Worksheet.Core;
 
-public record Unit(string Id, string Symbol, string Name, double Scale, Dimension Dim, double Offset = 0, bool Absolute = false, bool Constant = false, string Aliases = "", int InformationPower = 0)
+public record Unit(string Id, string Symbol, string Name, double Scale, Dimension Dim, double Offset = 0, bool Absolute = false, bool Constant = false, string Aliases = "", UnitPower InformationPower = default)
 {
     public override string ToString() => $"{Symbol} · {Name} · {(Constant ? "Constant" : "Unit")} · {(Constant ? Scale.ToString("G7", CultureInfo.InvariantCulture) + " " : "")}{Catalog.DimensionText(Dim)}";
 }
@@ -17,7 +17,7 @@ public static class Catalog
     public static Unit Get(string name) => Lookup(name) ?? throw new MathError($"Unknown unit or constant '{name}'.");
     public static IEnumerable<Unit> Find(string prefix) => All.Where(u => u.Symbol.StartsWith(prefix, StringComparison.Ordinal) || u.Id.StartsWith(prefix, StringComparison.Ordinal) || u.Aliases.Split('|').Any(a => a.StartsWith(prefix, StringComparison.Ordinal)))
         .OrderBy(u => u.Symbol == prefix ? 0 : u.Aliases.Split('|').Contains(prefix) ? 1 : 2);
-    public static int[] Powers(Dimension d) => [d.Length, d.Mass, d.Time, d.Current, d.Temperature, d.Amount, d.LuminousIntensity];
+    public static UnitPower[] Powers(Dimension d) => [d.Length, d.Mass, d.Time, d.Current, d.Temperature, d.Amount, d.LuminousIntensity];
     public static string DimensionText(Dimension d)
     {
         string[] names = ["m", "kg", "s", "A", "K", "mol", "cd"];
@@ -25,10 +25,9 @@ public static class Catalog
         var exponents = Powers(d);
         for (int i = 0; i < 7; i++)
         {
-            long n = exponents[i];
-            if (n == 0) continue;
-            string suffix = Math.Abs(n) switch { 1 => "", 2 => "²", 3 => "³", 4 => "⁴", var v => "^" + v };
-            (n > 0 ? pos : neg).Add(names[i] + suffix);
+            var power = exponents[i];
+            if (power.Numerator != 0)
+                (power.Numerator > 0 ? pos : neg).Add(names[i] + power.Suffix(magnitude: true));
         }
         string top = pos.Count == 0 ? "1" : string.Join("·", pos);
         if (neg.Count == 0) return top;

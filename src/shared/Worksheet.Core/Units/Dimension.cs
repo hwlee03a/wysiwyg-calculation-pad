@@ -1,14 +1,14 @@
 namespace Worksheet.Core.Units;
 
-/// <summary>Integer exponents of the seven SI base dimensions.</summary>
+/// <summary>Rational exponents of the seven SI base dimensions.</summary>
 public readonly record struct Dimension(
-    int Length,
-    int Mass,
-    int Time,
-    int Current,
-    int Temperature,
-    int Amount,
-    int LuminousIntensity)
+    UnitPower Length,
+    UnitPower Mass,
+    UnitPower Time,
+    UnitPower Current,
+    UnitPower Temperature,
+    UnitPower Amount,
+    UnitPower LuminousIntensity)
 {
     public static Dimension Dimensionless => default;
 
@@ -38,7 +38,9 @@ public readonly record struct Dimension(
         left.Amount - right.Amount,
         left.LuminousIntensity - right.LuminousIntensity));
 
-    public Dimension Pow(int exponent) => checked(new Dimension(
+    public Dimension Pow(int exponent) => Pow((UnitPower)exponent);
+
+    public Dimension Pow(UnitPower exponent) => checked(new Dimension(
         Length * exponent,
         Mass * exponent,
         Time * exponent,

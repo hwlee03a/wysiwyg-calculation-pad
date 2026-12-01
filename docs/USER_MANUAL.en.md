@@ -41,6 +41,8 @@ pressure(load, area)
 
 Click the numeric result on the browser paper or use **Math → Result unit** on Windows. Request `MPa` to display **0.5 MPa**. Clear the field to restore automatic units. Other examples include `1 m` displayed as **100 cm**, and `2 hours + 30 min` displayed as **150 min**. Adding `1 m + 2 s` gives a dimension warning. Hover over a warning to read the full message. An incompatible display unit can leave a valid result available in its automatic unit. [Engineering unit reference](../ENGINEERING_UNITS.md)
 
+A dimensionless fraction can be the exponent of a quantity with units. `(4 m²)**(3/2)` gives **8 m³**. For `(4 m)**(3/2)` the unit retains the fraction, giving **8 m^(3/2)**. Enter `cm^(3/2)` in **Result unit** to display **8000 cm^(3/2)**. Square roots use the same unit rules.
+
 | Input or control | Meaning |
 |---|---|
 | `:=`, autocomplete | Define a name or function. Type a prefix, move with **↑/↓**, then press **Tab** or **Enter** to accept. Declared names appear in brown italics. In linear input, `$m` refers to a variable and `@m` refers to metres. |

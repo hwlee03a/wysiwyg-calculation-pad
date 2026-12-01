@@ -13,7 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 from example_checks import example_gallery
 from layout_checks import worksheet_layout
 from plot_example_checks import plot_worker_recovery
-from advanced_math_checks import workbench
+from advanced_math_checks import fractional_unit_powers, workbench
 from matrix_checks import matrix_checks
 from data_plot_checks import data_plots
 from area_checks import nested_areas
@@ -90,6 +90,7 @@ def check(site_url, chromium):
         example_gallery(page)
         worksheet_layout(page)
         workbench(page)
+        fractional_unit_powers(page)
         matrix_checks(page)
         type_on_paper(page)
         cursor_arrows(page)
