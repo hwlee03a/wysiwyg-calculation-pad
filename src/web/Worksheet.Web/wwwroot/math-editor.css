@@ -72,7 +72,7 @@
 .paper .sheet-region:has(.result-unit-field) { z-index:4; }
 @media print { .result-unit-field { display:none!important; } }
 
-.argument-separator { margin-right:.32em; }
+.argument-separator { align-self:center; margin-right:.32em; }
 .solver-line {
     display:grid;
     grid-template-columns:minmax(12rem,max-content) max-content auto;

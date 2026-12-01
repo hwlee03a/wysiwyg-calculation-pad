@@ -112,6 +112,8 @@ public partial class MainWindow : Window
         Tool("Area", GroupArea);
         Tool("Fraction", () => InsertStructure("frac")); Tool("Result unit", ResultUnit);
         Tool("Properties", Properties); Tool("Print / PDF", () => Print(false));
+        AddLayoutTools();
+        Tool("Return to default layout", ResetViewLayout);
         var paperMenu = new ContextMenu();
         foreach (var kind in new[] { "Math", "Note", "Surface", "DataPlot" })
         {
@@ -728,7 +730,7 @@ public partial class MainWindow : Window
     }
     private void Keys(object sender, KeyEventArgs e)
     {
-        if (MatrixDock.IsKeyboardFocusWithin) return;
+        if (MatrixDock.IsKeyboardFocusWithin || layoutZoom.IsKeyboardFocusWithin || SidebarDivider.IsKeyboardFocusWithin) return;
         if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             Action? action = e.Key switch
@@ -760,7 +762,7 @@ public partial class MainWindow : Window
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
-        if (e.Handled || MatrixDock.IsKeyboardFocusWithin || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
+        if (e.Handled || MatrixDock.IsKeyboardFocusWithin || layoutZoom.IsKeyboardFocusWithin || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
         if(e.Text is "^" or "_" && ExpressionEdit.At(Current.Formula, path).Op != "hole")
         {
             Edit(ExpressionEdit.At(Current.Formula, path).Source() + e.Text);

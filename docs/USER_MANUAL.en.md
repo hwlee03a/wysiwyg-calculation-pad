@@ -13,7 +13,11 @@ Calculation Pad is a worksheet for engineering calculations. You place definitio
 
 Use the same menu to try **Unit conversions**, **Equation solving**, **Integration and differentiation**, **Piecewise functions**, **Matrices and data plots**, or **Oscillator dynamics**. The notes on each sheet give an input to change and a result to look for. Save your current worksheet before switching. Reopening an example starts with its original values. [Example guide and files](../README.md#try-the-browser-worksheet)
 
+In **Oscillator dynamics**, pull a 1 kg block 1 m to the right on a 1 N/m spring and release it from rest. With no damping, the displacement follows `x(t) = a cos(t)`. The table tracks time, displacement and velocity. After π seconds the block is on the opposite side, and after 2π seconds it returns to its release point. Doubling the release displacement doubles the peaks and leaves the period at 2π seconds.
+
 ## 2. Write, select and move cells
+
+Drag the divider between the paper and the right sidebar, or focus it and use the arrow keys. On narrow browser screens the editor appears below the paper. Select **Zoom → Custom…**, enter 25–400% and press **Enter**. On Windows, enter the percentage in the **Zoom** box. **Return to default layout** restores the default sidebar width and 100% zoom.
 
 In the browser, choose **New worksheet**, click blank paper and type at the red cursor. **Enter** finishes the expression and places the cursor below it. Arrow keys move a blank-paper cursor in 8-pixel steps at 100% zoom. On Windows, click blank paper and type, or choose **Insert → Math**. Press **Enter** to apply an edit.
 

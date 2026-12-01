@@ -59,8 +59,8 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 | 방향 | 변수와 전송 형식 | 처리 규칙 |
 |---|---|---|
 | UI → worker | `kind: "calculate"`, `documentId: string`(GUID), `revision: number`(안전한 정수), `sheetJson: string`(공통 스키마의 스냅샷) | UI가 요청 번호를 증가시킨다. 밀린 작업은 최신 스냅샷 하나만 예약한다. 실행 중인 동기 WASM이 메시지를 받을 수 없을 때는 worker를 종료·교체해서 중단한다. |
-| worker → UI | `kind: "result"`, 동일한 documentId·revision, `rows: {id,display,failed,warning,value,mesh,plot,matrix,primitive}[]` | id/display는 string, failed는 bool, warning은 null 또는 재계산된 단위 경고다. value는 null 또는 `{value: number, powers: int[7], absolute: bool, informationPower: int, preferred: string?}`. mesh는 null 또는 `{vertices: Float64Array, indices: Uint32Array}`. 정점은 XYZ 순서, 인덱스는 0 기반이다. 버퍼를 이전한 뒤 소비자가 소유한다. |
-| worker → UI | `kind: "error"`, 같은 식별자, `message: string` | 요청 전체 실패를 표시한다. 식 하나의 오류는 해당 행의 failed/display로 전달한다. 현재 문서·세대가 일치하는 응답만 적용해 이전 계산이나 취소된 결과가 최근 편집을 덮지 못하게 한다. |
+| worker → UI | `kind: "result"`, 현재 documentId·revision, `json: string` | worker가 생성한 JSON 문자열을 그대로 전달하고 UI가 같은 형식 정보로 한 번 읽는다. 행은 id, display, failed, warning, value, mesh, plot, matrix, primitive를 가진다. plot의 X·Y와 선택적인 Z·Color는 숫자 배열이고 units는 문자열 배열이다. mesh는 XYZ 정점과 0 기반 삼각형 인덱스를 가진다. |
+| worker → UI | `kind: "error"`, 같은 식별자, `message: string` | 전달이나 역직렬화가 실패하면 현재 요청만 같은 탭에서 로컬 재계산한다. 복구할 수 없는 오류는 셀에 표시한다. 식 하나의 오류는 해당 행의 failed/display로 전달한다. 현재 문서·세대가 일치하는 응답만 적용해 이전 계산이나 취소된 결과가 최근 편집을 덮지 못하게 한다. |
 
 ## 4. 구현 순서와 인수 기준
 
@@ -91,3 +91,5 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 ## 0.3.2 단일 방정식 표시
 
 숫자 모드에서 셀 전체가 내장 `solve`, `newton`, `bracket` 호출이면 두 호스트는 `SolverNotation.For(region, sheet)`의 방법명과 잔차식 여부로 입력 열을 그린다. 식과 설정의 클릭 경로는 원래 `Args` 인덱스를 사용한다. 성공한 해는 **Solution** 열의 `Answer.Display`에 표시하며, 복수 실근의 전체 수치 벡터는 `Answer.Matrix`에 보관한다.
+
+계산 worker와 이를 호출하는 스크립트는 내용이 바뀌면 파일명도 바뀐다. 확대율(25–400%)과 사이드바 폭은 화면 상태로 관리하며, 포인터 위치는 계산지 좌표로 환산한다. **Return to default layout**은 기본 폭과 100%를 복원한다.

@@ -31,6 +31,7 @@ window.worksheetWorker = (() => {
         try {
             const config = getDotnetRuntime(0).getConfig();
             const map = JSON.parse(document.querySelector('script[type="importmap"]').textContent);
+            const engineScript = map.imports["./workerEngine.js"] || "./workerEngine.js";
             const framework = "./_framework/";
             const entry = map.imports[framework + "dotnet.js"] || framework + "dotnet.js";
             const assets = {};
@@ -43,7 +44,7 @@ window.worksheetWorker = (() => {
                 }
             }
             const [script, runtime] = await Promise.all([
-                localAsset("workerEngine.js", undefined, signal),
+                localAsset(engineScript, map.integrity?.[engineScript], signal),
                 localAsset(entry, map.integrity?.[entry], signal),
                 Promise.all(jobs)
             ]);
@@ -96,14 +97,9 @@ window.worksheetWorker = (() => {
                 const request = pending;
                 pending = null;
                 if (data.kind === "error") return request.reject(new Error(data.message));
+                if (typeof data.json !== "string") return request.reject(new Error("Incompatible worksheet worker response."));
                 api.completed++;
-                request.resolve(data.rows.map(({ mesh, ...row }) => ({
-                    ...row,
-                    plot: row.plot ? Object.fromEntries(Object.entries(row.plot).map(([key,value]) =>
-                        [key, value instanceof Float64Array ? new Uint8Array(value.buffer) : value])) : null,
-                    vertices: mesh ? new Uint8Array(mesh.vertices.buffer) : null,
-                    indices: mesh ? new Uint8Array(mesh.indices.buffer) : null
-                })));
+                request.resolve(data.json);
             };
             instance.postMessage({ kind: "boot", runtime: bootstrap.runtime, assets: bootstrap.assets });
         });

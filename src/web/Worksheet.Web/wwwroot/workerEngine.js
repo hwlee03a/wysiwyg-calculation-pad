@@ -25,25 +25,8 @@ self.addEventListener("message", async ({ data }) => {
 
     const { documentId, revision, sheetJson } = data;
     try {
-        const rows = JSON.parse(engine.Calculate(sheetJson));
-        const buffers = [];
-        for (const row of rows) {
-            if (row.plot) {
-                for (const key of ["x", "y", "z", "color"]) {
-                    if (!row.plot[key]) continue;
-                    row.plot[key] = Float64Array.from(row.plot[key]);
-                    buffers.push(row.plot[key].buffer);
-                }
-            }
-            if (!row.mesh) continue;
-            const points = row.mesh.vertices;
-            const vertices = new Float64Array(points.length * 3);
-            points.forEach(({ x, y, z }, i) => vertices.set([x, y, z], i * 3));
-            const indices = Uint32Array.from(row.mesh.indices);
-            row.mesh = { vertices, indices };
-            buffers.push(vertices.buffer, indices.buffer);
-        }
-        self.postMessage({ kind: "result", documentId, revision, rows }, buffers);
+        const json = engine.Calculate(sheetJson);
+        self.postMessage({ kind: "result", documentId, revision, json });
     } catch (error) {
         self.postMessage({ kind: "error", documentId, revision, message: String(error) });
     }

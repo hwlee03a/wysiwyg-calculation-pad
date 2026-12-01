@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -33,11 +32,24 @@ public sealed class WorkerCalculator(IJSRuntime js) : IAsyncDisposable
             var snapshot = JsonSerializer.Serialize(sheet, WorkerJson.Default.Sheet);
             using var registration = current.Token.Register(() =>
                 ((IJSInProcessRuntime)js).InvokeVoid("worksheetWorker.cancel", sheet.DocumentId, revision));
-            var rows = await js.InvokeAsync<WorkerResult[]?>("worksheetWorker.calculate", current.Token,
-                [sheet.DocumentId, revision, snapshot]);
-            current.Token.ThrowIfCancellationRequested();
-            if (rows is null) throw new OperationCanceledException();
-            return rows.ToDictionary(row => row.Id, row => row.ToAnswer());
+            try
+            {
+                // The JS bridge carries one string, including optional axes. Decode it with the
+                // same managed contract that wrote it, independently of Blazor's byte-array queue.
+                var json = await js.InvokeAsync<string?>("worksheetWorker.calculate", current.Token,
+                    [sheet.DocumentId, revision, snapshot]);
+                current.Token.ThrowIfCancellationRequested();
+                if (json == null) throw new JsonException("Missing worker response.");
+                var rows = JsonSerializer.Deserialize(json, WorkerJson.Default.WorkerRowArray)
+                    ?? throw new JsonException("Missing worker results.");
+                return rows.ToDictionary(row => row.Id, row => row.ToAnswer());
+            }
+            catch (Exception ex) when (ex is Microsoft.JSInterop.JSException or JsonException)
+            {
+                current.Token.ThrowIfCancellationRequested();
+                Console.Error.WriteLine($"Background calculation failed; retrying in the worksheet. {ex.Message}");
+                return Calculation.Run(sheet, current.Token);
+            }
         }
         finally
         {
@@ -86,36 +98,21 @@ public sealed record WorkerValue(double Value, int[] Powers, bool Absolute, int 
         Powers[4], Powers[5], Powers[6]), Absolute, InformationPower, Preferred);
 }
 
-internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, WorkerMesh? Mesh, DataPlotData? Plot, WorkerMatrix? Matrix, Expr? Primitive);
-internal sealed record WorkerMesh(IReadOnlyList<SurfacePoint> Vertices, IReadOnlyList<int> Indices);
-
-// Blazor's optimized byte-array interop carries the typed mesh buffers into the UI runtime.
-public sealed record WorkerResult(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value, byte[]? Vertices, byte[]? Indices, WorkerPlot? Plot, WorkerMatrix? Matrix, Expr? Primitive)
+internal sealed record WorkerRow(Guid Id, string Display, bool Failed, string? Warning, WorkerValue? Value,
+    WorkerMesh? Mesh, DataPlotData? Plot, WorkerMatrix? Matrix, Expr? Primitive)
 {
-    public Answer ToAnswer()
-    {
-        SurfaceMesh? mesh = null;
-        if (Vertices != null && Indices != null)
-        {
-            var coords = MemoryMarshal.Cast<byte, double>(Vertices);
-            var vertices = new List<SurfacePoint>(coords.Length / 3);
-            for (int i = 0; i < coords.Length; i += 3)
-                vertices.Add(new(coords[i], coords[i + 1], coords[i + 2]));
-            mesh = new(vertices, [.. MemoryMarshal.Cast<byte, int>(Indices)]);
-        }
-        return new(Display, Failed, Value?.ToQuantity(), mesh, Warning: Warning, Plot: Plot?.ToData(), Matrix: Matrix?.ToMatrix(), Primitive: Primitive);
-    }
+    public Answer ToAnswer() => new(Display, Failed, Value?.ToQuantity(), Mesh?.ToMesh(),
+        Warning, Plot, Matrix?.ToMatrix(), Primitive);
+}
+
+internal sealed record WorkerMesh(IReadOnlyList<SurfacePoint> Vertices, IReadOnlyList<int> Indices)
+{
+    public SurfaceMesh ToMesh() => new([.. Vertices], [.. Indices]);
 }
 
 public sealed record WorkerMatrix(int Rows, int Columns, WorkerValue[] Cells)
 {
     public MatrixValue ToMatrix() => new(Rows, Columns, Cells.Select(cell => cell.ToQuantity()).ToArray());
-}
-
-public sealed record WorkerPlot(byte[] X, byte[] Y, byte[]? Z, byte[]? Color, string[] Units)
-{
-    private static double[] Decode(byte[] data) => MemoryMarshal.Cast<byte, double>(data).ToArray();
-    public DataPlotData ToData() => new(Decode(X), Decode(Y), Z == null ? null : Decode(Z), Color == null ? null : Decode(Color), Units);
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, MaxDepth = 200)]

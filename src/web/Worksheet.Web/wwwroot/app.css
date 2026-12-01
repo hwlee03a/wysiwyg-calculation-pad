@@ -18,9 +18,16 @@ button:disabled { opacity: .45; cursor: default; }
 .command-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .55rem 1.1rem; border-bottom: 1px solid var(--line); background: #fbfcfa; font-size: .87rem; }
 .command-bar b { color: var(--green); }
 .separator { width: 1px; height: 20px; margin: 0 .24rem; background: var(--line); }
-.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(278px, 22rem); min-height: calc(100vh - 7rem); }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) 8px clamp(240px, var(--sidebar-width, 22rem), calc(100% - 300px)); min-height: calc(100vh - 7rem); }
 .workbench { min-width: 0; background: #e9eeeb; }
 .bench-head { display: flex; align-items: center; justify-content: space-between; padding: .65rem clamp(.8rem,3vw,2.5rem); color: #42564c; }
+.view-controls { display:flex; align-items:center; justify-content:flex-end; gap:.5rem; flex-wrap:wrap; }
+.view-controls input { width:5rem; padding:.2rem; }
+.view-controls button { font-size:.8rem; }
+.sidebar-divider { background:var(--line); cursor:col-resize; touch-action:none; }
+.sidebar-divider::before { content:""; display:block; position:sticky; top:45vh; width:2px; height:32px; margin:auto; background:#80998b; border-radius:2px; }
+.sidebar-divider:is(:hover,:focus-visible,:active) { background:#a8c1b4; }
+.workspace.resizing-sidebar { cursor:col-resize; user-select:none; }
 .bench-head h2 { font: 500 1rem Georgia, serif; }
 .bench-head label { display:flex; align-items:center; gap:.45rem; font-size:.8rem; }
 .bench-head select { border: 1px solid var(--line); background:white; border-radius:4px; padding:.2rem; }
@@ -61,6 +68,8 @@ summary { cursor: pointer; font-size:.87rem; }
 .printed-pages { display:none; }
 @media (max-width: 720px) {
   .workspace { display:flex; flex-direction:column; }
+  .sidebar-divider { display:none; }
+  .bench-head { gap:.5rem; flex-wrap:wrap; }
   .sheet-scroll { max-height: 48vh; }
   .inspector { max-height:none; border:0; }
   .masthead, .command-bar { padding-left: .7rem; }

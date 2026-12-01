@@ -21,7 +21,7 @@
         "text": "?",
         "args": []
       },
-      "text": "Oscillator dynamics \u2022 A free vibration cycle",
+      "text": "Oscillator dynamics \u2022 Release a mass on a spring",
       "unit": "",
       "mode": "Numeric",
       "showSubstitution": false,
@@ -67,7 +67,7 @@
       "id": "eed2a107-12cd-4f68-8443-9e22260cbf33",
       "kind": "Note",
       "x": 28,
-      "y": 68,
+      "y": 65,
       "width": 668,
       "height": 40,
       "formula": {
@@ -75,7 +75,7 @@
         "text": "?",
         "args": []
       },
-      "text": "With unit mass and stiffness, x\u2033 = \u2212x. Change the initial displacement from 1 to 2. After one period the displacement returns to about 2 and the graph spans roughly -2 to 2 on its Y axis.",
+      "text": "A 1 kg block slides on a frictionless horizontal track. A spring of stiffness 1 N/m holds it at equilibrium (x = 0). Pull the block 1 metre to the right and release it from rest. Where is it, and how fast is it moving, over the next full cycle?",
       "unit": "",
       "mode": "Numeric",
       "showSubstitution": false,
@@ -121,7 +121,7 @@
       "id": "961e93c8-9408-4d1e-960d-001a3c93197c",
       "kind": "Math",
       "x": 38,
-      "y": 158,
+      "y": 169,
       "width": 0,
       "height": 0,
       "formula": {
@@ -186,7 +186,7 @@
       "id": "27cc0a4c-61df-4960-b616-803d56436a3d",
       "kind": "Note",
       "x": 28,
-      "y": 226,
+      "y": 229,
       "width": 668,
       "height": 40,
       "formula": {
@@ -194,7 +194,61 @@
         "text": "?",
         "args": []
       },
-      "text": "The two state equations are x\u2032 = v and v\u2032 = \u2212x. Start at rest and record 24 intervals.",
+      "text": "The spring pulls toward equilibrium. Its force is \u2212kx, so acceleration is \u2212x for these values of mass and stiffness. The two quantities we follow are position x (m) and velocity v (m/s). Their rates of change are x\u2032 = v and v\u2032 = \u2212x.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
+      "id": "91ed8169-6cfa-40c7-9d29-feff4a68da75",
+      "kind": "Note",
+      "x": 28,
+      "y": 327,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "motion(a) starts at position a with zero velocity. The ODE takes the rates [v, \u2212x], time t, states [x, v] and starting values [a, 0]. It runs from 0 to 2\u03C0 seconds in 24 output intervals. Enter values as numbers in SI units.",
       "unit": "",
       "mode": "Numeric",
       "showSubstitution": false,
@@ -240,7 +294,7 @@
       "id": "9adaac8c-6746-42a4-aa5a-49664b970004",
       "kind": "Math",
       "x": 38,
-      "y": 277,
+      "y": 425,
       "width": 0,
       "height": 0,
       "formula": {
@@ -394,10 +448,64 @@
       }
     },
     {
+      "id": "f6064a21-cc3f-4fb8-bb29-3c4611d6dfb8",
+      "kind": "Note",
+      "x": 28,
+      "y": 521,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Each row of trajectory is one instant. Read the columns as time (s), position (m), then velocity (m/s). Row 1 is the release; row 25 is one full period later.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
       "id": "27937094-9241-4300-b132-07d16fe91a91",
       "kind": "Math",
       "x": 38,
-      "y": 376,
+      "y": 591,
       "width": 0,
       "height": 0,
       "formula": {
@@ -468,7 +576,7 @@
       "id": "3e3a31d8-c69b-4a84-88f2-97729fedbd0f",
       "kind": "Note",
       "x": 28,
-      "y": 729,
+      "y": 928,
       "width": 668,
       "height": 40,
       "formula": {
@@ -476,7 +584,7 @@
         "text": "?",
         "args": []
       },
-      "text": "Final displacement \u2022 Row 25 ends one period. Columns are time, displacement and velocity.",
+      "text": "The second entry of row 25 is the final position. After one period the block has returned to its release point and its velocity is zero again, within numerical precision.",
       "unit": "",
       "mode": "Numeric",
       "showSubstitution": false,
@@ -522,7 +630,7 @@
       "id": "e902909c-f528-4e32-849a-8932dd09d89e",
       "kind": "Math",
       "x": 38,
-      "y": 784,
+      "y": 995,
       "width": 0,
       "height": 0,
       "formula": {
@@ -589,10 +697,64 @@
       }
     },
     {
+      "id": "f212811a-b912-465c-9f58-1323e766e75c",
+      "kind": "Note",
+      "x": 28,
+      "y": 1060,
+      "width": 668,
+      "height": 40,
+      "formula": {
+        "op": "hole",
+        "text": "?",
+        "args": []
+      },
+      "text": "Displacement versus time \u2022 The curve crosses zero at \u03C0/2 s, reaches \u22121 m at \u03C0 s and returns to +1 m at 2\u03C0 s for the default release. Change amplitude from 1 to 2 above. The peaks double, and the period stays the same.",
+      "unit": "",
+      "mode": "Numeric",
+      "showSubstitution": false,
+      "resultFormat": "General",
+      "digits": 6,
+      "plot": {
+        "source": "Sample",
+        "table": "",
+        "x": "t",
+        "y": "sin(t)",
+        "z": "",
+        "color": "",
+        "minimum": "0",
+        "maximum": "6.283185307",
+        "samples": 65,
+        "style": "Both",
+        "palette": "Viridis"
+      },
+      "variable": "x",
+      "importedXml": null,
+      "surface": {
+        "xMin": "-1",
+        "xMax": "1",
+        "yMin": "-1",
+        "yMax": "1",
+        "xUnit": "1",
+        "yUnit": "1",
+        "zUnit": "1",
+        "samples": 65,
+        "xDisplay": "",
+        "yDisplay": "",
+        "zDisplay": ""
+      },
+      "camera": {
+        "yaw": -45,
+        "pitch": 30,
+        "width": 3.8,
+        "panX": 0,
+        "panY": 0
+      }
+    },
+    {
       "id": "9e0a1b4f-e92c-4f3e-b10a-6b3af20e8fb1",
       "kind": "DataPlot",
       "x": 38,
-      "y": 848,
+      "y": 1164,
       "width": 390,
       "height": 250,
       "formula": {

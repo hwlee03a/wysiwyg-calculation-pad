@@ -8,6 +8,9 @@
     <ScrollViewer x:Name="MatrixDock" DockPanel.Dock="Right" Width="275" Visibility="Collapsed" Background="White" VerticalScrollBarVisibility="Auto">
       <StackPanel x:Name="MatrixTools" Margin="10"/>
     </ScrollViewer>
+    <Thumb x:Name="SidebarDivider" DockPanel.Dock="Right" Width="7" Cursor="SizeWE" Focusable="True"
+           Background="#B7C3C9" Visibility="{Binding Visibility, ElementName=MatrixDock}"
+           AutomationProperties.Name="Resize sidebar" ToolTip="Resize sidebar"/>
     <ScrollViewer x:Name="Scroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Focusable="False">
       <Border Margin="24" HorizontalAlignment="Left" VerticalAlignment="Top" BorderBrush="#C3CCD0" BorderThickness="1" Background="White">
         <Canvas x:Name="Paper" Background="White" Width="900" Height="1150" Focusable="True" ClipToBounds="False"/>

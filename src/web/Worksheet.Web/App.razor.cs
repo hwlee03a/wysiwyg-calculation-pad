@@ -34,14 +34,16 @@ public partial class App
     private WorkerCalculator? calculator;
     private CancellationTokenSource? pending;
     private long revision;
-    private int zoom = 100;
+    private double zoom = WorksheetZoom.Default;
+    private bool customZoom;
+    private string zoomDraft = "100";
     private string status = "";
     private static string N(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
     private static string Text(ChangeEventArgs e) => e.Value?.ToString() ?? "";
     private static bool Number(ChangeEventArgs e, out double value) =>
         double.TryParse(Text(e), NumberStyles.Float, CultureInfo.InvariantCulture, out value) && double.IsFinite(value);
 
-    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => Layout.DisplayY(r.Y + (r.Kind == "Area" && r.Collapsed ? AreaLayout.HeaderHeight : EstimatedHeight(r))) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
+    private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => Layout.DisplayY(r.Y + (r.Kind == "Area" && r.Collapsed ? AreaLayout.HeaderHeight : EstimatedHeight(r))) + 48).DefaultIfEmpty().Max()))}px;zoom:{(zoom / 100d).ToString("0.####", CultureInfo.InvariantCulture)}";
     private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind is "Surface" or "DataPlot" ? 275 : 40);
     private string Position(Region r, bool hasWarning) => $"left:{N(r.X)}px;top:{N(Layout.DisplayY(r.Y))}px;" +
         (hasWarning ? $"--warning-max-width:{N(CellDisplay.WarningTextWidth(r, sheet))}px;" : "") +
@@ -111,7 +113,12 @@ public partial class App
         catch (OperationCanceledException) when (source.IsCancellationRequested) { }
         catch (Exception ex) when (ex is JSException or InvalidOperationException)
         {
-            if (ticket == revision) status = ex.Message;
+            if (ticket == revision)
+            {
+                status = ex.Message;
+                answers = sheet.Regions.Where(r => r.Kind is "Math" or "Surface" or "DataPlot")
+                    .ToDictionary(r => r.Id, _ => new Answer("Calculation failed. " + ex.Message, Failed: true));
+            }
         }
         finally
         {

@@ -7,6 +7,8 @@ from playwright.sync_api import expect
 from document_checks import save_document
 from editor_checks import expression
 from solver_checks import solver_example
+from layout_checks import vector_commas
+from plot_example_checks import EXAMPLE_PLOTS, plotted_example
 
 
 FILES = (
@@ -46,14 +48,13 @@ def example_gallery(page):
         elif filename == "PiecewiseFunctions.wmws":
             answer(r"60 N$")
             expect(paper.locator(".piecewise-expression").first).to_be_visible()
-        elif filename == "MatrixDataPlots.wmws":
-            for label in ("XY data plot", "XYZ data plot"):
-                plot = paper.get_by_role("img", name=re.compile("^" + label))
-                expect(plot).to_have_attribute("data-points", re.compile(r"^[1-9]\d*$"), timeout=30000)
         elif filename == "Oscillator.wmws":
             expect(answers.last).to_have_text(re.compile(r"\d"), timeout=30000)
             displacement = answers.last.inner_text().split("=")[-1].lstrip("≈ ").strip()
             assert abs(float(displacement.split()[0]) - 1) < 0.001, displacement
+            vector_commas(page)
+        if filename in EXAMPLE_PLOTS:
+            plotted_example(page, filename)
         expect(paper.locator(".cell-diagnostics")).to_have_count(0)
 
     # Edit and download a copy, then select the same example again without opening another file.

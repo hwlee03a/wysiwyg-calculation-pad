@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Worksheet.Wpf;
 
@@ -15,6 +17,25 @@ internal static class WpfMatrixChecks
                 .Single(m => Equals(m.Header,name)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Command("_Insert","Matrix");
         window.UpdateLayout();
+        var sidebar = (ScrollViewer)window.FindName("MatrixDock");
+        var divider = (Thumb)window.FindName("SidebarDivider");
+        var paper = (Canvas)window.FindName("Paper");
+        var tools = (WrapPanel)window.FindName("Tools");
+        var zoom = tools.Children.OfType<ComboBox>().Single();
+        double defaultWidth = sidebar.ActualWidth;
+        if (!divider.IsVisible) throw new Exception("Matrix sidebar divider is hidden.");
+        divider.RaiseEvent(new DragDeltaEventArgs(-80, 0) { RoutedEvent = Thumb.DragDeltaEvent });
+        zoom.Text = "137.5%".Replace(".", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
+        zoom.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Enter)
+            { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        window.UpdateLayout();
+        if (Math.Abs(sidebar.ActualWidth - defaultWidth - 80) > 1 || Math.Abs(paper.LayoutTransform.Value.M11 - 1.375) > .0001)
+            throw new Exception("The dock width and custom worksheet zoom must change independently.");
+        tools.Children.OfType<Button>().Single(b => Equals(b.Content, "Return to default layout"))
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.UpdateLayout();
+        if (Math.Abs(sidebar.ActualWidth - defaultWidth) > 1 || paper.LayoutTransform.Value.M11 != 1)
+            throw new Exception("Reset did not restore the default worksheet layout.");
         var panel = (StackPanel)window.FindName("MatrixTools");
         var size = panel.Children.OfType<WrapPanel>().Single().Children.OfType<TextBox>().ToArray();
         TextBox[] Cells() => Descendants(panel).OfType<TextBox>().Where(x => x.ToolTip is string s && s.StartsWith("Cell ")).ToArray();

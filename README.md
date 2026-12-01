@@ -46,6 +46,8 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 
 ## Try the browser worksheet
 
+Drag the divider beside the region editor to resize it. Use **Zoom → Custom…** for a percentage from 25 to 400. **Return to default layout** restores the sidebar width and 100% zoom.
+
 Choose **Examples** in the toolbar to open a worksheet. The same seven worksheets are available under **Examples** in the Windows menu. Each opens as a fresh editable copy. Use **Save .wmws** to keep your changes before switching examples.
 
 | Example | Try changing |
@@ -56,7 +58,7 @@ Choose **Examples** in the toolbar to open a worksheet. The same seven worksheet
 | [Integration and differentiation](examples/Calculus.wmws) | Change elapsed time from 2 to 3 s. Both integrals give 27 m of travel and the derivative gives 18 m/s². |
 | [Piecewise functions](examples/PiecewiseFunctions.wmws) | Give the tension-only spring a negative extension. Its force drops to zero. |
 | [Matrices and data plots](examples/MatrixDataPlots.wmws) | Edit the last survey temperature from 40 to 80. The mean rises to 35 and the XYZ plot updates its color scale. |
-| [Oscillator dynamics](examples/Oscillator.wmws) | Double the initial displacement. Follow one period in the ODE table and the displacement–time graph. |
+| [Oscillator dynamics](examples/Oscillator.wmws) | Release a 1 kg block on a 1 N/m spring. Double the release displacement from 1 to 2 m and compare the peaks and the time for one full cycle. |
 
 - Click blank paper to place the red insertion cursor, then type an expression such as `load := 3 m`. Press **Enter** to start another expression below it. When the suggestions are open, **Enter** accepts the highlighted name first. Click a number or other part of an existing formula to edit it on the paper.
 - With the red cursor on blank paper, press the arrow keys to move it in 8-pixel steps at 100% zoom. Type to start a formula at the new position.

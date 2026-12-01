@@ -28,9 +28,19 @@
 <main class="workspace">
     <section class="workbench" aria-label="Worksheet">
         <div class="bench-head"><h2>Worksheet</h2>
-            <label>Zoom <select aria-label="Zoom" @bind="zoom">
-                @foreach (var z in new[] { 50, 75, 100, 125, 150 }) { <option value="@z">@z%</option> }
-            </select></label>
+            <div class="view-controls">
+                <label>Zoom <select aria-label="Zoom" @bind:get="ZoomChoice" @bind:set="SelectZoom">
+                    @foreach (var z in WorksheetZoom.Presets) { <option value="@z">@z%</option> }
+                    <option value="custom">Custom…</option>
+                </select></label>
+                @if (customZoom)
+                {
+                    <label><input type="number" aria-label="Custom zoom percent" min="@WorksheetZoom.Minimum" max="@WorksheetZoom.Maximum"
+                        step="any" @bind:get="zoomDraft" @bind:set="TypeZoom" @bind:event="oninput"
+                        @onblur="CommitZoom" @onkeydown="ZoomKey" />%</label>
+                }
+                <button type="button" @onclick="ResetLayout">Return to default layout</button>
+            </div>
         </div>
         <div class="sheet-scroll">
             <div class="paper" data-document="@sheet.DocumentId" data-width="@N(sheet.Page.WidthMm)" data-height="@N(sheet.Page.HeightMm)" data-margin="@N(sheet.Page.MarginMm)" @ref="paper" style="@PaperStyle">
@@ -115,7 +125,9 @@
             </div>
         </div>
     </section>
-    <aside class="inspector" aria-label="Region editor">
+    <div class="sidebar-divider" role="separator" tabindex="0" aria-label="Resize sidebar" aria-orientation="vertical"
+         aria-controls="region-editor" aria-valuemin="240" aria-valuenow="352"></div>
+    <aside id="region-editor" class="inspector" aria-label="Region editor">
         @if (Current is { } region)
         {
             <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind == "DataPlot" ? "Data plot" : region.Kind)</h2></div>

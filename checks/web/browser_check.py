@@ -11,6 +11,8 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from example_checks import example_gallery
+from layout_checks import worksheet_layout
+from plot_example_checks import plot_worker_recovery
 from advanced_math_checks import workbench
 from matrix_checks import matrix_checks
 from data_plot_checks import data_plots
@@ -39,6 +41,7 @@ class ProjectSite(SimpleHTTPRequestHandler):
 def check(site_url, chromium):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
+        plot_worker_recovery(browser, site_url)
         context = browser.new_context(service_workers="block")
         page = context.new_page()
         requests = []
@@ -74,6 +77,7 @@ def check(site_url, chromium):
         expect(math.last.locator('[data-script="upper"]')).to_have_text("ref")
         function_and_modes(page)
         example_gallery(page)
+        worksheet_layout(page)
         workbench(page)
         matrix_checks(page)
         type_on_paper(page)

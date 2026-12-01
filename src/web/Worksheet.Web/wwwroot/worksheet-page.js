@@ -3,11 +3,52 @@ window.worksheetPage = (() => {
     let printArea;
     let host;
     const cleanPrint = () => { printArea?.remove(); printArea = null; };
+    function attachSidebar(workspace, options) {
+        const divider = workspace.querySelector('.sidebar-divider');
+        const inspector = workspace.querySelector('.inspector');
+        const min = Number(divider.getAttribute('aria-valuemin'));
+        const max = () => Math.max(min, workspace.clientWidth - 300);
+        function setWidth(width) {
+            workspace.style.setProperty('--sidebar-width', Math.round(Math.max(min, Math.min(max(), width))) + 'px');
+        }
+        const observer = new ResizeObserver(() => {
+            divider.setAttribute('aria-valuemax', max());
+            divider.setAttribute('aria-valuenow', inspector.offsetWidth);
+        });
+        observer.observe(workspace);
+        observer.observe(inspector);
+        options.signal.addEventListener('abort', () => observer.disconnect(), { once:true });
+
+        let startX, startWidth;
+        divider.addEventListener('pointerdown', e => {
+            if (e.button !== 0 || !e.isPrimary) return;
+            e.preventDefault();
+            divider.focus({preventScroll:true});
+            divider.setPointerCapture(e.pointerId);
+            workspace.classList.add('resizing-sidebar');
+            startX = e.clientX;
+            startWidth = inspector.offsetWidth;
+        }, options);
+        divider.addEventListener('pointermove', e => {
+            if (!divider.hasPointerCapture(e.pointerId)) return;
+            const scale = workspace.getBoundingClientRect().width / workspace.offsetWidth || 1;
+            setWidth(startWidth + (startX - e.clientX) / scale);
+        }, options);
+        divider.addEventListener('lostpointercapture', () => workspace.classList.remove('resizing-sidebar'), options);
+        divider.addEventListener('keydown', e => {
+            const current = inspector.offsetWidth;
+            const widths = { ArrowLeft:current + 16, ArrowRight:current - 16, Home:min, End:max() };
+            if (!Object.hasOwn(widths, e.key)) return;
+            e.preventDefault();
+            setWidth(widths[e.key]);
+        }, options);
+    }
     function attach(paper, owner) {
         events?.abort();
         host = owner;
         events = new AbortController();
         const options = { signal: events.signal };
+        attachSidebar(paper.closest('.workspace'), options);
         window.addEventListener('beforeprint', () => {
             if (!printArea) prepare(paper, Number(paper.dataset.width), Number(paper.dataset.height), Number(paper.dataset.margin));
         }, options);
@@ -207,7 +248,8 @@ window.worksheetPage = (() => {
         document.body.append(printArea);
     }
     window.addEventListener('afterprint', cleanPrint);
-    return { attach, scrollHome(paper) { paper.parentElement.scrollTo(0, 0); }, detach() { events?.abort(); cleanPrint(); },
+    return { attach, resetSidebar(paper) { paper.closest('.workspace').style.removeProperty('--sidebar-width'); },
+        scrollHome(paper) { paper.parentElement.scrollTo(0, 0); }, detach() { events?.abort(); cleanPrint(); },
         async print(paper, width, height, margin) {
             prepare(paper, width, height, margin);
             await Promise.allSettled(Array.from(printArea.querySelectorAll('img')).map(img => img.decode()));
