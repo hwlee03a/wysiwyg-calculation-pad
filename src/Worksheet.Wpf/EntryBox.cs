@@ -21,7 +21,7 @@ internal sealed class EntryBox : TextBox
         popup.PlacementTarget=this;popup.Placement=PlacementMode.Bottom;popup.Child=list;
         list.Focusable=false;
         list.PreviewMouseLeftButtonUp+=(_,e)=>{if(list.SelectedItem!=null){Complete(false);e.Handled=true;}};
-        TextChanged+=(_,_)=>Suggest();
+        TextChanged+=(_,_)=>{if(!replacing)Dispatcher.BeginInvoke(Suggest,System.Windows.Threading.DispatcherPriority.Input);};
         LostKeyboardFocus+=(_,_)=>Dispatcher.BeginInvoke(()=>{if(!IsKeyboardFocusWithin && !list.IsMouseOver) popup.IsOpen=false;});
         Unloaded+=(_,_)=>popup.IsOpen=false;
     }

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<worksheet xmlns="http://smath.info/schemas/worksheet/1.0">
+  <regions type="content">
+    <region left="24" top="20" width="360" height="28">
+      <text lang="eng"><p>Pressure on a loaded surface</p></text>
+    </region>
+    <region left="24" top="68"><math><input>
+      <e type="operand">load</e><e type="operand">2</e><e type="operand" style="unit">kN</e><e type="operator" args="2">*</e><e type="operator" args="2">:</e>
+    </input></math></region>
+    <region left="24" top="116"><math><input>
+      <e type="operand">area</e><e type="operand">20</e><e type="operand" style="unit">cm</e><e type="operand">2</e><e type="operator" args="2">^</e><e type="operator" args="2">*</e><e type="operator" args="2">:</e>
+    </input></math></region>
+    <region left="24" top="164"><math><input>
+      <e type="operand">pressure</e><e type="operand">load</e><e type="operand">area</e><e type="operator" args="2">/</e><e type="operator" args="2">:</e>
+    </input><contract><e type="operand" style="unit">MPa</e></contract></math></region>
+    <region left="24" top="250"><math><input><e type="operand">pressure</e></input>
+      <contract><e type="operand" style="unit">kN</e></contract></math></region>
+    <region left="24" top="320" width="510" height="28">
+      <text lang="eng"><p>Double-click 20 and enter 40. The pressure changes from 1 MPa to 0.5 MPa.</p></text>
+    </region>
+  </regions>
+</worksheet>

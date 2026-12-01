@@ -47,6 +47,9 @@ internal static class WorksheetCases
             MathRow("f(x)",y:1,mode:"Differentiate"),MathRow("x/x",mode:"Simplify"),MathRow("x/3+x/6",mode:"Simplify")};
         var a=Calculate(rows);
         Require(a[0].Display=="x² + 2x + 1" && a[1].Display=="(x − 1)(x + 1)");
+        Require(Calculate(MathRow("4*x²-y²",mode:"Factor"))[0].Display=="(2x − y)(2x + y)");
+        Require(Calculate(MathRow("f(x):=f(x)"))[0].Failed);
+        Require(Calculate(MathRow("g(x):=later*x"))[0].Failed);
         Require(a[3].Display=="2x" && a[4].Display.Contains('/') && a[5].Display=="1/2x");
     }
     public static void SurfaceAndFile()

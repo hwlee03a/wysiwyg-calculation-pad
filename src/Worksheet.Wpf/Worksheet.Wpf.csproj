@@ -11,4 +11,5 @@
     <ProjectReference Include="../Worksheet.Core/Worksheet.Core.csproj" />
   </ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="Worksheet.WindowsChecks" /></ItemGroup>
+  <ItemGroup><Content Include="../../examples/Pressure.sm" Link="Examples/Pressure.sm" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

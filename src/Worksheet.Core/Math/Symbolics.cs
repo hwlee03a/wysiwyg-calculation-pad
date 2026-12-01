@@ -97,7 +97,7 @@ public static class Symbolics
         {
             Step();
             if(n.Op=="number") return new(){[""]=Rational.Parse(n.Text)};
-            if(n.Op is "name" or "variable" or "unit") return new(){[n.Op=="unit" ? Catalog.Get(n.Text).Symbol : n.Text]=new(1,1)};
+            if(n.Op is "name" or "variable" or "unit") return new(){[n.Op=="unit" ? "@"+n.Text : n.Text]=new(1,1)};
             if(n.Args.Length==0) throw new MathError("Incomplete symbolic expression.");
             var a=Poly(n.A);
             if(n.Op=="neg") return a.ToDictionary(k=>k.Key,k=>-k.Value);
@@ -154,23 +154,41 @@ public static class Symbolics
             var sign=v.Num.Sign<0 ? (s==""?"−":" − ") : (s==""?"":" + ");
             string coefficient=new Rational(BigInteger.Abs(v.Num),v.Den).ToString();
             string factors=string.Join("·",key.Split(' ',StringSplitOptions.RemoveEmptyEntries).GroupBy(x=>x)
-                .Select(g=>g.Count() switch {1=>g.Key,2=>g.Key+"²",3=>g.Key+"³",var n=>g.Key+"^"+n}));
+                .Select(g=>{string symbol=g.Key.StartsWith('@')?Catalog.Get(g.Key[1..]).Symbol:g.Key;
+                    return g.Count() switch {1=>symbol,2=>symbol+"²",3=>symbol+"³",var n=>symbol+"^"+n};}));
             s+=sign+(factors!="" && coefficient=="1"?"":coefficient)+factors;
         }
         return s==""?"0":s;
     }
+    private static string? SquareRoot(string key,Rational value)
+    {
+        static BigInteger? ExactRoot(BigInteger n)
+        {
+            if(n.IsZero)return BigInteger.Zero;
+            var x=BigInteger.One<<(int)((n.GetBitLength()+1)/2);
+            while(true)
+            {
+                var smaller=(x+n/x)/2;
+                if(smaller>=x) return x*x==n?x:null;
+                x=smaller;
+            }
+        }
+        if(ExactRoot(value.Num) is not {} num || ExactRoot(value.Den) is not {} den)return null;
+        var factors=key.Split(' ',StringSplitOptions.RemoveEmptyEntries).GroupBy(t=>t).ToList();
+        if(factors.Any(g=>g.Count()%2!=0))return null;
+        var rootKey=string.Join(' ',factors.SelectMany(g=>Enumerable.Repeat(g.Key,g.Count()/2)));
+        return Display(new(){[rootKey]=new(num,den)});
+    }
     private static string Factor(Dictionary<string,Rational> p)
     {
         if(p.Count<2) return Display(p);
-        if(p.Count==2 && p.TryGetValue("",out var c) && c.Num.Sign<0)
+        if(p.Count==2)
         {
-            var (key,v)=p.First(x=>x.Key!="");
-            var names=key.Split(' ');
-            if(names.Length==2 && names[0]==names[1] && v==new Rational(1,1) && c.Den.IsOne && -c.Num<=long.MaxValue)
-            {
-                var root=new BigInteger(Math.Sqrt((double)-c.Num));
-                if(root*root == -c.Num) return $"({names[0]} − {root})({names[0]} + {root})";
-            }
+            var positive=p.FirstOrDefault(t=>t.Value.Num.Sign>0);
+            var negative=p.FirstOrDefault(t=>t.Value.Num.Sign<0);
+            if(positive.Key!=null && negative.Key!=null &&
+                SquareRoot(positive.Key,positive.Value) is {} a && SquareRoot(negative.Key,-negative.Value) is {} b)
+                return $"({a} − {b})({a} + {b})";
         }
         var common=p.Keys.First().Split(' ',StringSplitOptions.RemoveEmptyEntries).ToList();
         foreach(var key in p.Keys.Skip(1))

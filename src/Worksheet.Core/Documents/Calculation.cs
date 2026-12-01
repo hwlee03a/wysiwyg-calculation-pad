@@ -30,6 +30,7 @@ public static class Calculation
                         var args=n.A.Args.Select(a=>a.Text).ToArray();
                         if(n.A.Args.Any(a=>a.Op is not ("name" or "variable")) || args.Distinct().Count()!=args.Length) throw new MathError("Use distinct parameter names.");
                         var closure=scope.Set(defining,new(Error:"Recursive calls are unsupported."));
+                        Evaluator.CheckFunction(n.B,args,closure,defining);
                         scope=scope.Set(defining,new(Function:new(args,n.B,closure)));
                         output[r.Id]=new();
                         continue;

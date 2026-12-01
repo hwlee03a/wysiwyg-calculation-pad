@@ -19,6 +19,30 @@ public sealed class Evaluator(CancellationToken cancel = default)
         cancel.ThrowIfCancellationRequested();
         if (++steps>150000 || depth>256) throw new MathError("Expression evaluation limit exceeded.");
     }
+    public static void CheckFunction(Expr n,string[] parameters,Scope closure,string name)
+    {
+        if(n.Op=="hole")throw new MathError("Incomplete function body.");
+        if(n.Op==":=")throw new MathError("Nested definitions are unsupported.");
+        if(n.Op is "name" or "variable" && !parameters.Contains(n.Text))
+        {
+            if(closure.Items.TryGetValue(n.Text,out var binding))
+            {
+                if(binding.Value==null)throw new MathError(binding.Error ?? $"Expected a value for '{n.Text}'.");
+            }
+            else if(n.Op=="variable" || Catalog.Lookup(n.Text)==null)throw new MathError($"Undefined variable '{n.Text}'.");
+        }
+        if(n.Op=="call")
+        {
+            if(n.Text==name)throw new MathError("Recursive calls are unsupported.");
+            if(closure.Items.TryGetValue(n.Text,out var binding))
+            {
+                if(binding.Function?.Parameters.Length!=n.Args.Length)throw new MathError(binding.Error ?? $"Invalid call to '{n.Text}'.");
+            }
+            else if(!(n.Args.Length==1 && n.Text is "sin" or "cos" or "tan" or "abs" or "exp" or "sqrt" or "ln" or "log") && !(n.Args.Length==2 && n.Text=="log"))
+                throw new MathError($"Unknown function or wrong argument count: {n.Text}.");
+        }
+        foreach(var child in n.Args)CheckFunction(child,parameters,closure,name);
+    }
     public Quantity Value(Expr n,Scope env,int depth=0)
     {
         Step(depth);

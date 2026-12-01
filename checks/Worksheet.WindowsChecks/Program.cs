@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Input;
 using System.Windows.Threading;
 using System.Windows.Xps.Packaging;
 using Worksheet.Core;
@@ -15,17 +16,54 @@ internal static class Program
     private static void Main(string[] args)
     {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
-        var app=new App();
+        var app=new Application();
         // Construct the real window, load its resources and use the normal command handlers.
-        app.InitializeComponent();
+        Application.ResourceAssembly ??= typeof(App).Assembly;
         var window=new MainWindow();
         window.Show();
         window.UpdateLayout();
         var toolbar=(WrapPanel)window.FindName("Tools");
         var math=toolbar.Children.OfType<Button>().Single(b=>Equals(b.Content,"Math"));
-        math.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        window.OpenPath(Path.Combine(AppContext.BaseDirectory,"Examples","Pressure.sm"));
         var paper=(Canvas)window.FindName("Paper");
+        void WaitFor(Func<bool> predicate)
+        {
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            while(!predicate())
+            {
+                if(timer.Elapsed.TotalSeconds>15)throw new Exception("Timed out waiting for worksheet input or evaluation.");
+                window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);Thread.Sleep(10);
+            }
+        }
+        void KeyEvent(UIElement target,Key key,RoutedEvent evt)
+        {
+            target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(window),Environment.TickCount,key){RoutedEvent=evt});
+        }
+        bool HasText(string value)=>Children<TextBlock>(paper).Any(t=>t.Text==value);
+        WaitFor(()=>HasText("1 MPa"));
+        var number=Children<TextBlock>(paper).Single(t=>t.Text=="20");
+        number.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,Environment.TickCount,MouseButton.Left){RoutedEvent=UIElement.MouseLeftButtonDownEvent});
+        KeyEvent(window,Key.F2,Keyboard.PreviewKeyDownEvent);
+        var denominator=paper.Children.OfType<TextBox>().Single();
+        denominator.Text="40";
+        WaitFor(()=>HasText("0.5 MPa"));
+        KeyEvent(denominator,Key.Enter,Keyboard.KeyDownEvent);
+        var editMenu=((Menu)window.FindName("Menus")).Items.OfType<MenuItem>().Single(m=>Equals(m.Header,"_Edit"));
+        editMenu.Items.OfType<MenuItem>().Single(m=>Equals(m.Header,"Undo")).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        WaitFor(()=>HasText("1 MPa"));
+        Console.WriteLine("PASS  Imported worksheet, inline operand edit, live result and undo");
+        math.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         var box=paper.Children.OfType<TextBox>().Single();
+        box.Text="m";box.CaretIndex=1;
+        window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+        KeyEvent(box,Key.Down,Keyboard.PreviewKeyDownEvent);
+        KeyEvent(box,Key.Tab,Keyboard.PreviewKeyDownEvent);
+        if(box.Text!="@mm")throw new Exception("Unit completion did not insert millimeters: "+box.Text);
+        box.Text="m";box.CaretIndex=1;
+        window.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+        KeyEvent(box,Key.Escape,Keyboard.PreviewKeyDownEvent);
+        if(box.Text!="$m")throw new Exception("Escape did not preserve the variable.");
+        Console.WriteLine("PASS  Unit completion with Down/Tab and variable with Escape");
         box.Text="1 MPa";
         var note=toolbar.Children.OfType<Button>().Single(b=>Equals(b.Content,"Note"));
         note.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

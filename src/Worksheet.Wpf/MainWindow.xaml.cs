@@ -387,10 +387,14 @@ public partial class MainWindow : Window
         if(!Finish())return;
         var dialog=new OpenFileDialog{Filter="Worksheets (*.wmws;*.sm;*.smz)|*.wmws;*.sm;*.smz|Calculation Pad (*.wmws)|*.wmws|SMath worksheets (*.sm;*.smz)|*.sm;*.smz"};
         if(dialog.ShowDialog(this)!=true)return;
-        var next=SheetFile.Read(dialog.FileName);
+        OpenPath(dialog.FileName);
+    }
+    internal void OpenPath(string filename)
+    {
+        var next=SheetFile.Read(filename);
         if(!MayLeave())return;
-        bool imported=!Path.GetExtension(dialog.FileName).Equals(".wmws",StringComparison.OrdinalIgnoreCase);
-        LoadSheet(next,imported?null:dialog.FileName,imported);
+        bool imported=!Path.GetExtension(filename).Equals(".wmws",StringComparison.OrdinalIgnoreCase);
+        LoadSheet(next,imported?null:filename,imported);
     }
     private bool Save(bool choose)
     {
