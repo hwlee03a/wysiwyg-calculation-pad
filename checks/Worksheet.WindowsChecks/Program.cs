@@ -14,6 +14,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
         var app=new App();
         // Construct the real window, load its resources and use the normal command handlers.
         app.InitializeComponent();
@@ -60,6 +61,11 @@ internal static class Program
             if(paginator.PageCount!=2)throw new Exception("XPS did not preserve both pages.");
         }
         Console.WriteLine("PASS  Two-page WPF print document with a rotated surface");
+        if(args.Length>1)
+        {
+            PdfSpool.Print(output,args[1]);
+            Console.WriteLine("PASS  Microsoft Print to PDF");
+        }
         // Shutdown without the user's unsaved-changes dialog in the interactive window.
         Environment.Exit(0);
     }

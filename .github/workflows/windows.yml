@@ -22,7 +22,13 @@ jobs:
       - name: Exercise worksheet engine
         run: dotnet run --project checks/Worksheet.Checks -c Release --no-build
       - name: Exercise Windows editor and printer layout
-        run: dotnet run --project checks/Worksheet.WindowsChecks -c Release --no-build -- worksheet.xps
+        shell: pwsh
+        run: |
+          $outputs = @("worksheet.xps")
+          if (Get-Printer -Name "Microsoft Print to PDF" -ErrorAction SilentlyContinue) {
+            $outputs += "worksheet.pdf"
+          }
+          dotnet run --project checks/Worksheet.WindowsChecks -c Release --no-build -- @outputs
       - name: Package Windows application
         run: dotnet publish src/Worksheet.Wpf -c Release --no-restore -o dist
       - uses: actions/upload-artifact@v4
@@ -32,4 +38,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Print-acceptance
-          path: worksheet.xps
+          path: |
+            worksheet.xps
+            worksheet.pdf
