@@ -11,6 +11,7 @@
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
 | 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 단일 식 계산 구현 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 13/13, [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46623779683). [브라우저 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46624054719)에서 저장소 하위 경로로 앱을 열어 오프라인 계산, 차원·구문 오류와 복구를 확인했다. |
+| 22 | **수식 편집 1순위** · 위첨자·이름용 아래첨자·선언 변수 | 계획 · 높은 우선순위 | 계획 · 높은 우선순위 | `^` 또는 `_` 다음 Space로 슬롯 진입, 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
 | 20 | 문서 호환과 웹 스크래치패드 | 기존 편집·파일 기능 유지 | 예정 | 다음 작업은 스트림 I/O와 양방향 .wmws 왕복이다. 이어서 자유 배치·슬롯 편집·자동완성·실행 취소를 Pressure.sm으로 비교한다. |
 | 21 | 표면·인쇄·GitHub Pages | 기존 그래프·인쇄 유지 | [단일 식 데모 공개](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · 표면·인쇄 예정 | main의 브라우저 검사를 통과한 정적 파일을 Pages에 배포한다. 이후 표면 값·시점·페이지 경계의 호환성을 검사한다. |
 
@@ -72,3 +73,4 @@
 | 2026-12-01 | 01–12, 18 | 0.1.0 Windows 앱과 예제를 구현했다. 계산 코어 12개 검사 및 Windows 편집·인쇄 인수 시험을 추가했다. [코어 검사](checks/Worksheet.Checks/WorksheetCases.cs) · [Windows 검사](checks/Worksheet.WindowsChecks/Program.cs) |
 | 2026-12-01 | 19–21 | 공통 코어·Windows·웹 소스를 분리했다. Windows 소스 빌드 안내를 갱신하고 브라우저 계산과 WPF의 동시 유지보수, 호스트 사이의 문서 호환 기준을 정했다. [구현 계획](docs/WEB_IMPLEMENTATION_PLAN.md) |
 | 2026-12-01 | 21 | 단일 식 데모의 공개 배포를 앞당겼다. 브라우저 검사 후 동일한 wwwroot의 [첫 Pages 배포가 성공했다](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46626937271). 후속 배포는 실제 공개 주소에서도 계산을 검사한다. |
+| 2026-12-01 | 22 | 위첨자·이름용 아래첨자, 선언 변수 강조·자동완성, 선언 변수의 거듭제곱을 두 앱의 수식 편집 첫 작업으로 계획했다. |
