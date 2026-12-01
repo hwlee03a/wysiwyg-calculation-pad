@@ -2,7 +2,9 @@ name: Windows worksheet acceptance
 on:
   push:
     branches: [main]
-    paths: ['src/**', 'checks/**', '*.sln', 'global.json', 'NuGet.Config', 'Directory.Build.props', 'examples/**', '.github/workflows/windows.yml']
+    paths: ['src/windows/**', 'src/shared/**', 'checks/Worksheet.Checks/**', 'checks/Worksheet.WindowsChecks/**', '*.sln', 'global.json', 'NuGet.Config', 'Directory.Build.props', 'examples/**', '.github/workflows/windows.yml']
+  pull_request:
+    paths: ['src/windows/**', 'src/shared/**', 'checks/Worksheet.Checks/**', 'checks/Worksheet.WindowsChecks/**', '*.sln', 'global.json', 'NuGet.Config', 'Directory.Build.props', 'examples/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,7 +40,7 @@ jobs:
             python checks/Worksheet.WindowsChecks/inspect_pdf.py worksheet.pdf
           }
       - name: Package Windows application
-        run: dotnet publish src/Worksheet.Wpf -c Release --no-restore -o dist
+        run: dotnet publish src/windows/Worksheet.Wpf -c Release --no-restore -o dist
       - uses: actions/upload-artifact@v4
         with:
           name: Calculation-Pad-Windows

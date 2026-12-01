@@ -29,8 +29,8 @@
 | 예정 경로 | 역할 |
 |---|---|
 | `WisywigMath.sln` | 아래 세 프로젝트를 CLI에서 한 번에 빌드한다. |
-| `src/Worksheet.Core/` | 수식·물리량·문서 모델, 단위 카탈로그 리소스, 수치·기호 평가, 그래프 샘플링, JSON 읽기·쓰기. WPF를 참조하지 않는다. |
-| `src/Worksheet.Wpf/` | Core를 참조한다. 워크시트 영역·수식 커서·자동완성, 3D 카메라, 인쇄 페이지를 소유한다. |
+| `src/shared/Worksheet.Core/` | 수식·물리량·문서 모델, 단위 카탈로그 리소스, 수치·기호 평가, 그래프 샘플링, JSON 읽기·쓰기. WPF를 참조하지 않는다. |
+| `src/windows/Worksheet.Wpf/` | Core를 참조한다. 워크시트 영역·수식 커서·자동완성, 3D 카메라, 인쇄 페이지를 소유한다. |
 | `checks/Worksheet.Checks/` | Core를 실제 예제 문서로 호출하는 콘솔. `Cases/`에 입력과 기대 결과를 함께 둔다. |
 
 화면 입력 → 수식 트리 → 문서 순서대로 정의 평가 → 값·차원 또는 오류 → 화면·그래프·인쇄 순으로 연결한다. 변수 `m`과 미터 `m`는 트리에서 다른 항목으로 기록한다. 가로/상하 분수와 괄호 모양은 편집 표기로 보존한다. 수치 계산이나 기호 단순화가 사용자가 입력한 원식을 덮어쓰지 않도록 원식과 결과를 구분한다.
@@ -68,7 +68,7 @@ dotnet --list-runtimes
 dotnet restore .\WisywigMath.sln
 dotnet build .\WisywigMath.sln -c Release --no-restore
 dotnet run --project .\checks\Worksheet.Checks -c Release --no-build
-dotnet run --project .\src\Worksheet.Wpf -c Release --no-build
+dotnet run --project .\src\windows\Worksheet.Wpf -c Release --no-build
 ```
 
 **깨끗한 환경 검증.** 기존 사용자 패키지 캐시 삭제 대신 새 임시 패키지 폴더와 비어 있는 로컬 피드를 지정해 restore한다. 같은 프로젝트의 `bin`·`obj`가 없는 새 소스 복사본에서 시작한다. 대상 SDK·참조 팩이 설치된 Windows에서 이 절차가 통과해야 SDK 단독 빌드로 판정한다.

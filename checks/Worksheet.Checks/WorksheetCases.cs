@@ -41,6 +41,22 @@ internal static class WorksheetCases
         var blocked = Calculate(MathRow("x:=1"), MathRow("x:=1/0", y: 1), MathRow("x", y: 2), MathRow("2+2", y: 3));
         Require(blocked[1].Failed && blocked[2].Failed && blocked[3].Display == "4");
     }
+    public static void EditExpression()
+    {
+        var prior = MathRow("m := 5 kg");
+        var edited = MathRow("f(s) := m + s", y: 20);
+        var later = MathRow("cm := 1", y: 40);
+        var sheet = Sheet.Blank() with { Regions = [later, edited, prior] };
+        var bound = ExpressionEdit.Bind(sheet, edited, [], edited.Formula);
+        Require(bound.A == edited.Formula.A);
+        Require(bound.B.A.Op == "variable" && bound.B.B.Op == "variable");
+        var subtree = ExpressionEdit.Bind(sheet, edited, [1, 1], FormulaParser.Parse("2 cm"));
+        Require(subtree.B.Op == "unit" && subtree.B.Text == Catalog.Get("cm").Id);
+        var changed = ExpressionEdit.Replace(bound, [1, 1], subtree);
+        Require(ExpressionEdit.At(changed, [1, 1]) == subtree && bound.B.B.Text == "s");
+        var parameter = Expr.Name("kg");
+        Require(ExpressionEdit.Bind(sheet, edited, [0, 0], parameter) == parameter);
+    }
     public static void Symbolic()
     {
         var rows = new[]{MathRow("(x+1)^2",mode:"Expand"),MathRow("x^2-1",mode:"Factor"),MathRow("f(t):=t^2+1"),

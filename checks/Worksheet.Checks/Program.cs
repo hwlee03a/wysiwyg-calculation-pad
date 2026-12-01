@@ -49,6 +49,7 @@ var checks = new (string Name, Action Run)[]
     ("Cancellation interrupts evaluation and function errors reach the caller", SurfaceChecks.Interruption),
     ("Engineering catalog, unit completion and temperature roles", WorksheetCases.UnitsAndTemperatures),
     ("Ordered bindings, function capture and typed units", WorksheetCases.WorksheetOrder),
+    ("Shared subtree editing preserves definitions, unit identity and the previous tree", WorksheetCases.EditExpression),
     ("Exact symbolic operations and domain preservation", WorksheetCases.Symbolic),
     ("Worksheet and camera round trip with recalculated surface", WorksheetCases.SurfaceAndFile),
     ("SMath XML, packed LZW and ZIP import, edits and unsupported regions", WorksheetCases.Import),

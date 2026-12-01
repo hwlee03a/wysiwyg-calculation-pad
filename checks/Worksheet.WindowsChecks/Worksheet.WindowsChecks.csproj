@@ -8,6 +8,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Worksheet.Wpf/Worksheet.Wpf.csproj" />
+    <ProjectReference Include="../../src/windows/Worksheet.Wpf/Worksheet.Wpf.csproj" />
   </ItemGroup>
 </Project>

@@ -18,13 +18,13 @@
 
 ### 1.1 그대로 재사용할 차원 연산
 
-`src/Worksheet.Core/Units/Dimension.cs`의 `Worksheet.Core.Units.Dimension`은 `readonly record struct`다. 생성자 성분은 순서대로 `int Length, Mass, Time, Current, Temperature, Amount, LuminousIntensity`다. `Dimensionless`는 모든 성분이 0인 `default`이고, `LengthBase`, `MassBase`, `TimeBase`, `CurrentBase`, `TemperatureBase`, `AmountBase`, `LuminousIntensityBase`는 각각 한 성분만 1이다.
+`src/shared/Worksheet.Core/Units/Dimension.cs`의 `Worksheet.Core.Units.Dimension`은 `readonly record struct`다. 생성자 성분은 순서대로 `int Length, Mass, Time, Current, Temperature, Amount, LuminousIntensity`다. `Dimensionless`는 모든 성분이 0인 `default`이고, `LengthBase`, `MassBase`, `TimeBase`, `CurrentBase`, `TemperatureBase`, `AmountBase`, `LuminousIntensityBase`는 각각 한 성분만 1이다.
 
 두 차원의 `*`는 성분별 덧셈, `/`는 뺄셈, 인스턴스 메서드 `Pow(int exponent)`는 각 성분과 정수 지수의 곱이다. 연산은 `checked`이므로 표현 범위를 넘으면 `OverflowException`이 발생한다. 실패 값을 반환하는 API가 아니다. 검사에서는 압력/힘이 길이 지수 −2를 남기고 압력×면적이 힘을 복구하는지, 일곱 성분이 독립적인지, 경계 안팎에서 지수가 올바르게 처리되는지 확인했다. 이 타입에는 단위 이름, 숫자 배율, 온도 오프셋, 문자열 서식이 없다. 이 책임들은 새 코드에 둔다.
 
 ### 1.2 그대로 재사용할 표면 생성
 
-`src/Worksheet.Core/Graphing/SurfaceMeshBuilder.cs`의 `Worksheet.Core.Graphing.SurfaceMeshBuilder`가 제공하는 실제 진입점은 다음과 같다.
+`src/shared/Worksheet.Core/Graphing/SurfaceMeshBuilder.cs`의 `Worksheet.Core.Graphing.SurfaceMeshBuilder`가 제공하는 실제 진입점은 다음과 같다.
 
 ```csharp
 public static SurfaceMesh Build(Func<double, double, double> evaluator,
@@ -40,7 +40,7 @@ public static SurfaceMesh Build(Func<double, double, double> evaluator,
 
 ## 2. 프로젝트와 파일별 계약
 
-루트 솔루션 이름은 `WisywigMath.sln`이다. 아래의 `C/`, `W/`, `K/`는 각각 `src/Worksheet.Core/`, `src/Worksheet.Wpf/`, `checks/Worksheet.Checks/`를 뜻한다. Core는 창, 프린터, WPF 좌표 타입을 모르며, Wpf와 Checks가 각각 Core를 `ProjectReference`로 참조한다. 검사 콘솔을 실행하는 데 화면이나 프린터는 필요하지 않다.
+루트 솔루션 이름은 `WisywigMath.sln`이다. 아래의 `C/`, `W/`, `K/`는 각각 `src/shared/Worksheet.Core/`, `src/windows/Worksheet.Wpf/`, `checks/Worksheet.Checks/`를 뜻한다. Core는 창, 프린터, WPF 좌표 타입을 모르며, Wpf와 Checks가 각각 Core를 `ProjectReference`로 참조한다. 검사 콘솔을 실행하는 데 화면이나 프린터는 필요하지 않다.
 
 | 경로 | 책임, 입력 → 출력 |
 |---|---|
@@ -219,7 +219,7 @@ dotnet build .\WisywigMath.sln -c Release --no-restore
 if ($LASTEXITCODE -ne 0) { throw 'build 실패' }
 dotnet run --project .\checks\Worksheet.Checks -c Release --no-build
 if ($LASTEXITCODE -ne 0) { throw '계산지 검사 실패' }
-dotnet run --project .\src\Worksheet.Wpf -c Release --no-build
+dotnet run --project .\src\windows\Worksheet.Wpf -c Release --no-build
 ```
 
 모든 프로젝트의 `obj/project.assets.json`에서 `libraries` 중 `type: package` 항목이 없는지 확인한다. 프로젝트 참조와 외부 패키지를 혼동하지 않는다. 필요한 팩이 없으면 해당 팩과 SDK 정보를 기록하고 중단한다. 온라인 피드로 재시도한 결과는 오프라인 합격이 아니다. 회사 승인 설치본으로 전제조건을 갖춘 뒤 새 경로에서 다시 검사한다.

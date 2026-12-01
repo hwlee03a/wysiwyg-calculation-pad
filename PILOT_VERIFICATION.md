@@ -1,6 +1,6 @@
 # 계산 스크래치패드 시험 구현 검증 결과
 
-2026-11-29에 GPT-6.2 Sol 서브에이전트 두 개가 각각 xhigh 설정으로 작성한 [단위 차원 계산](src/Worksheet.Core/Units/Dimension.cs)과 [3D 표면 생성](src/Worksheet.Core/Graphing/SurfaceMeshBuilder.cs)을 검증했다. 메인 에이전트가 두 파일의 코드를 검토하고, 별도로 작성한 검사 프로그램으로 아래 결과를 확인했다.
+2026-11-29에 GPT-6.2 Sol 서브에이전트 두 개가 각각 xhigh 설정으로 작성한 [단위 차원 계산](src/shared/Worksheet.Core/Units/Dimension.cs)과 [3D 표면 생성](src/shared/Worksheet.Core/Graphing/SurfaceMeshBuilder.cs)을 검증했다. 메인 에이전트가 두 파일의 코드를 검토하고, 별도로 작성한 검사 프로그램으로 아래 결과를 확인했다.
 
 | 검사 | 관찰한 결과 |
 |---|---|

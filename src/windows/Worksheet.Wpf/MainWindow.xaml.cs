@@ -210,46 +210,17 @@ public partial class MainWindow : Window
         Change(sheet with { Regions = [.. sheet.Regions, region] });
         if (kind == "Surface") Properties(); else Edit();
     }
-    private Expr At(Expr root)
-    {
-        foreach (int i in path) root = root.Args[i]; return root;
-    }
-    private Expr Replace(Expr tree, Expr value, int depth = 0)
-    {
-        if (depth == path.Length) return value;
-        var copy = (Expr[])tree.Args.Clone(); int key = path[depth]; copy[key] = Replace(copy[key], value, depth + 1);
-        return tree with { Args = copy };
-    }
     private void Navigate(Key key)
     {
         if (Current is not { Kind: "Math" } r) return;
-        if ((key == Key.Left || key == Key.Right && At(r.Formula).Args.Length==0) && path.Length > 0) path = path[..^1];
-        else if (key == Key.Right && At(r.Formula).Args.Length > 0) path = [.. path, 0];
+        if ((key == Key.Left || key == Key.Right && ExpressionEdit.At(r.Formula, path).Args.Length==0) && path.Length > 0) path = path[..^1];
+        else if (key == Key.Right && ExpressionEdit.At(r.Formula, path).Args.Length > 0) path = [.. path, 0];
         else if (path.Length > 0 && key is Key.Down or Key.Up)
         {
             int last = path[^1]; path = path[..^1];
-            path = [.. path, Math.Clamp(last + (key == Key.Up ? -1 : 1), 0, At(r.Formula).Args.Length - 1)];
+            path = [.. path, Math.Clamp(last + (key == Key.Up ? -1 : 1), 0, ExpressionEdit.At(r.Formula, path).Args.Length - 1)];
         }
         Render();
-    }
-    private Expr Bind(Expr expression, Region r)
-    {
-        var variables = sheet.Ordered().TakeWhile(row => row.Id != r.Id).Where(row => row.Kind == "Math" && row.Formula.Op == ":=")
-            .Select(row => row.Formula.A.Text).ToHashSet();
-        var def = expression.Op == ":=" ? expression : r.Formula;
-        if (def.Op == ":=") foreach (var p in def.A.Args) variables.Add(p.Text);
-        Expr Visit(Expr n)
-        {
-            if (n.Op == "name" && !variables.Contains(n.Text))
-            {
-                try { return new("unit", Catalog.Get(n.Text).Id); } catch (MathError) { }
-            }
-            if (n.Op == "name") return new("variable", n.Text);
-            return n with { Args = n.Args.Select(Visit).ToArray() };
-        }
-        if (expression.Op == ":=") return expression with { Args = [expression.A, Visit(expression.B)] };
-        if (r.Formula.Op == ":=" && path.Length > 0 && path[0] == 0) return expression;
-        return Visit(expression);
     }
     private void Edit(string? seed = null)
     {
@@ -257,7 +228,7 @@ public partial class MainWindow : Window
         if (r.Kind == "Surface") { Properties(); return; }
         if (r.Kind is not ("Math" or "Note")) return;
         bool note = r.Kind == "Note";
-        var node = note ? null : At(r.Formula);
+        var node = note ? null : ExpressionEdit.At(r.Formula, path);
         var source = seed ?? (note ? r.Text : node!.Op == "hole" ? "" : node.Source());
         TextBox box = note ? new TextBox { Text = source, AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinWidth = 200, FontSize = 16 } :
             new EntryBox(source);
@@ -268,7 +239,7 @@ public partial class MainWindow : Window
         Canvas.SetLeft(box, location.X); Canvas.SetTop(box, location.Y); Paper.Children.Add(box);
         box.Focus(); if (seed == null) box.SelectAll(); else box.CaretIndex = box.Text.Length;
         previewed = false;
-        Expr Parsed() => string.IsNullOrWhiteSpace(box.Text) ? new Expr("hole", "?") : Bind(FormulaParser.Parse(box.Text), r);
+        Expr Parsed() => string.IsNullOrWhiteSpace(box.Text) ? new Expr("hole", "?") : ExpressionEdit.Bind(sheet, r, path, FormulaParser.Parse(box.Text));
         if (!note)
         {
             previewTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
@@ -283,7 +254,7 @@ public partial class MainWindow : Window
                     value = new("hole", "?");
                     if (path.Length == 0 && r.Formula.Op == ":=") value = Expr.Bin(":=", r.Formula.A, value);
                 }
-                previewed = true; Recalculate(sheet.Replace(r with { Formula = Replace(r.Formula, value) })); Render();
+                previewed = true; Recalculate(sheet.Replace(r with { Formula = ExpressionEdit.Replace(r.Formula, path, value) })); Render();
             };
             box.TextChanged += (_, _) => { previewTimer?.Stop(); previewTimer?.Start(); };
         }
@@ -296,7 +267,7 @@ public partial class MainWindow : Window
                 else
                 {
                     var parsed = Parsed();
-                    next = r with { Formula = Replace(r.Formula, parsed) };
+                    next = r with { Formula = ExpressionEdit.Replace(r.Formula, path, parsed) };
                 }
                 EndEditor();
                 if (source != box.Text || seed != null) Change(sheet.Replace(next), !note);
@@ -323,7 +294,7 @@ public partial class MainWindow : Window
     private void InsertTemplate(string kind)
     {
         if (!Finish() || Current is not { Kind: "Math" } r) return;
-        var old = At(r.Formula); var hole = new Expr("hole", "?");
+        var old = ExpressionEdit.At(r.Formula, path); var hole = new Expr("hole", "?");
         Expr next = kind switch
         {
             "frac" or "/" when old.Op is "frac" or "/" => old with { Op = kind },
@@ -335,7 +306,7 @@ public partial class MainWindow : Window
         };
         bool sameMath = (old.Op is "/" or "frac" && next.Op is "/" or "frac") ||
             (old.Op is "round" or "brace" && next.Op is "round" or "brace");
-        var changed = Replace(r.Formula, next);
+        var changed = ExpressionEdit.Replace(r.Formula, path, next);
         if (next.Args.LastOrDefault()?.Op == "hole") path = [.. path, next.Args.Length - 1];
         Change(sheet.Replace(r with { Formula = changed }), !sameMath); Paper.Focus();
     }
@@ -464,14 +435,14 @@ public partial class MainWindow : Window
     private void Delete()
     {
         if (!Finish() || Current is not { } r) return;
-        if (r.Kind == "Math" && path.Length > 0) Change(sheet.Replace(r with { Formula = Replace(r.Formula, new("hole", "?")) }));
+        if (r.Kind == "Math" && path.Length > 0) Change(sheet.Replace(r with { Formula = ExpressionEdit.Replace(r.Formula, path, new("hole", "?")) }));
         else { selected = null; path = []; insert = new(r.X, r.Y); Change(sheet with { Regions = sheet.Regions.Where(x => x.Id != r.Id).ToArray() }); }
     }
     private const string ClipboardType = "CalculationPad.Region.1";
     private void Copy()
     {
         if (!Finish() || Current is not { } r) return;
-        if (r.Kind == "Math" && path.Length > 0) { Clipboard.SetText(At(r.Formula).Source()); return; }
+        if (r.Kind == "Math" && path.Length > 0) { Clipboard.SetText(ExpressionEdit.At(r.Formula, path).Source()); return; }
         var data = new DataObject(); data.SetData(ClipboardType, JsonSerializer.Serialize(r));
         data.SetText(r.Kind == "Math" ? r.Formula.Source() : r.Text); Clipboard.SetDataObject(data, true);
     }
@@ -485,7 +456,12 @@ public partial class MainWindow : Window
         {
             string text = Clipboard.GetText();
             if (Current is { Kind: "Math" } target && path.Length > 0)
-            { Change(sheet.Replace(target with { Formula = Replace(target.Formula, Bind(FormulaParser.Parse(text), target)) })); return; }
+            {
+                var value = ExpressionEdit.Bind(sheet, target, path, FormulaParser.Parse(text));
+                var formula = ExpressionEdit.Replace(target.Formula, path, value);
+                Change(sheet.Replace(target with { Formula = formula }));
+                return;
+            }
             try { r = new() { Formula = FormulaParser.Parse(text) }; } catch (MathError) { r = new() { Kind = "Note", Text = text }; }
         }
         else return;
@@ -558,10 +534,10 @@ public partial class MainWindow : Window
     {
         base.OnTextInput(e);
         if (e.Handled || editor != null || Current?.Kind != "Math" || string.IsNullOrWhiteSpace(e.Text)) return;
-        if(e.Text is "+" or "-" or "*" or "/" or "^" && At(Current.Formula).Op!="hole")
+        if(e.Text is "+" or "-" or "*" or "/" or "^" && ExpressionEdit.At(Current.Formula, path).Op!="hole")
         {
             InsertTemplate(e.Text);
-            if(At(Current.Formula).Op=="hole")Edit();
+            if(ExpressionEdit.At(Current.Formula, path).Op=="hole")Edit();
         }
         else Edit(e.Text);
         e.Handled = true;
