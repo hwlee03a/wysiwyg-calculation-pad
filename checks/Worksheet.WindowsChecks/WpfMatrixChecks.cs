@@ -11,6 +11,7 @@ internal static class WpfMatrixChecks
     {
         var window = new MainWindow();
         window.Show();
+        window.Activate();
         var menu = (Menu)window.FindName("Menus");
         void Command(string group,string name) =>
             menu.Items.OfType<MenuItem>().Single(m => Equals(m.Header,group)).Items.OfType<MenuItem>()
@@ -25,12 +26,16 @@ internal static class WpfMatrixChecks
         double defaultWidth = sidebar.ActualWidth;
         if (!divider.IsVisible) throw new Exception("Matrix sidebar divider is hidden.");
         divider.RaiseEvent(new DragDeltaEventArgs(-80, 0) { RoutedEvent = Thumb.DragDeltaEvent });
-        zoom.Text = "137.5%".Replace(".", System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator);
-        zoom.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Enter)
+        var zoomEntry = (TextBox)zoom.Template.FindName("PART_EditableTextBox", zoom);
+        Keyboard.Focus(zoomEntry);
+        zoomEntry.Text = 137.5.ToString(System.Globalization.CultureInfo.CurrentCulture) + "%";
+        zoomEntry.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window)!, 0, Key.Enter)
             { RoutedEvent = Keyboard.PreviewKeyDownEvent });
         window.UpdateLayout();
-        if (Math.Abs(sidebar.ActualWidth - defaultWidth - 80) > 1 || Math.Abs(paper.LayoutTransform.Value.M11 - 1.375) > .0001)
-            throw new Exception("The dock width and custom worksheet zoom must change independently.");
+        if (Math.Abs(sidebar.ActualWidth - defaultWidth - 80) > 1)
+            throw new Exception($"Dragging the dock divider gave {sidebar.ActualWidth} instead of {defaultWidth + 80}.");
+        if (Math.Abs(paper.LayoutTransform.Value.M11 - 1.375) > .0001)
+            throw new Exception($"Entering 137.5% gave scale {paper.LayoutTransform.Value.M11}; Zoom contains {zoom.Text}.");
         tools.Children.OfType<Button>().Single(b => Equals(b.Content, "Return to default layout"))
             .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         window.UpdateLayout();
