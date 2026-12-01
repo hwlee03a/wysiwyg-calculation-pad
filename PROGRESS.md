@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.2.2 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972885/artifacts/15486550933) · [Windows 실행·빌드 안내](README.md#run-on-windows)
+**0.2.3 웹·Windows 계산지.** 브라우저에서 바로 열거나 Windows ZIP을 풀고 `Worksheet.Wpf.exe`를 실행한다. 웹의 **Open Pressure example**에서 면적 20을 40으로 바꾸면 압력이 1 MPa에서 0.5 MPa가 된다. 계산과 파일 처리는 장치 안에서 실행된다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [공개 주소 인수 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523/artifacts/15487472272) · [Windows 실행·빌드 안내](README.md#run-on-windows)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,7 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 27 | SMath의 암묵적 단항 괄호와 결과 단위 | Windows 검증 대기 | 원본 파일 브라우저 검사 통과 | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
+| 27 | SMath의 암묵적 단항 괄호와 결과 단위 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523) | 원본 재현 및 [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
 | 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
 | 25 | 용지에 직접 수식 입력 · 방향별 다중 선택 | 기존 단일 셀 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46640173454/attempts/2) | 빨간 삽입 커서, Enter로 다음 수식 입력, Ctrl+클릭 선택 전환, 왼쪽 교차·오른쪽 포함 선택, 그룹 이동 및 실행 취소 |
 | 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 공통 엔진에서 다중 영역 계산 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 16/16 통과. Windows에서 편집·파일·인쇄를, 브라우저에서는 통신을 차단한 상태로 같은 계산 규칙을 확인했다. [Windows 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635305985) · [웹 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635771909) |
