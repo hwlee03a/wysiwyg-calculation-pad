@@ -10,10 +10,11 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
+| [16](#integration-16) | 부정적분·정적분 | 구현 · [Windows 화면 검사](checks/Worksheet.WindowsChecks/WpfAdvancedChecks.cs) | 구현 · [브라우저 화면 검사](checks/web/advanced_math_checks.py) | 적분상수, 유한 구간의 세 계산 방법, 치환·부분적분, 분모의 극점 처리를 확인한다. |
 | 34 | 그래프 복원·진동 예제, 사이드바 폭·확대율 조절 | [실행·화면 조절·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676559650) | [오프라인·공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676560042) | 세 예제의 XY·XYZ 곡선, 혼합 버전 재현, 로컬 복구, 쉼표 위치, 사용자 지정 배율과 기본값 복원을 검사한다. |
 | 33 | 방정식과 해를 분리한 Solver 표시 | [Windows 실행·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757199) | [공개 Pages 오프라인 Chrome 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757252) | 입력 수식과 해 사이에 여백과 화살표를 두고, 미지수·초깃값·구간을 따로 편집한다. |
 | 32 | 주제별 예제 계산지와 Examples 메뉴 | [Windows 메뉴·계산·그래프·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46669000451) | [공개 Pages에서 오프라인 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46669000379) | 압력, 단위 환산, 방정식, 미적분, 구간별 함수, 행렬·그래프, 진동을 편집 가능한 예제로 연다. |
-| 14–16, 29 | 방정식·최적화·미분방정식·적분, 구간별 함수, 대입·서식, 행렬·CSV 및 XY/XYZ 그래프 | [편집·계산·인쇄·패키지 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204) | [로컬 계산·배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513098) | 4차 다항식의 실근, Excel 붙여넣기, 색상축을 가진 3D 데이터와 적분 변수 슬롯·기호 출력을 포함한다. [검증한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637) |
+| 14–15, 29 | 방정식·최적화·미분방정식, 구간별 함수, 대입·서식, 행렬·CSV 및 XY/XYZ 그래프 | [편집·계산·인쇄·패키지 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513204) | [로컬 계산·배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46665513098) | 4차 다항식의 실근, Excel 붙여넣기, 색상축을 가진 3D 데이터를 포함한다. [검증한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/f509c79e1fc9f31cbb47dc8054cb38676e0f6637) |
 | 31 | SMath Area 가져오기·생성·접기/펼치기 | [Windows 편집·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 내부 셀을 계속 계산하고 보이는 영역만 인쇄한다. 중첩, 아래 셀 위치 복원, 접힘 상태 저장 및 이전 파일의 원본 XML 복구를 확인했다. |
 | 30 | 셀 왼쪽 아래에 경고 표시 | [Windows 화면·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024749) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46658024611) | 매우 옅은 갈색 셀의 설명 아래에 경고를 한 줄로 표시한다. 생략된 문구는 툴팁에서 확인한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
 | 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
@@ -56,6 +57,21 @@
 | [matrix_S_T_RT_SS_PP.smz](https://github.com/3dformortals/3dformortals.github.io/blob/85e7c7a12c48c03bdf4a85333ab246515fa627af/formalldistort/download/matrix_S_T_RT_SS_PP.smz) | SMath Studio 0.93의 실제 LZW 압축 문서에서 두 영역을 복원했다. 스칼라 식은 4.27037×10⁻⁶, 행렬 식은 미지원 진단을 표시했다. |
 | [GravitationAcceleration.sm](https://github.com/fcocarrascob/SMathpy/blob/main/examples/GravitationAcceleration.sm) | 13개 영역의 일반 파일에서 메모와 내장 그림을 읽고, 문자열·행렬 연산 및 영향받은 계산을 미계산으로 표시했다. |
 
+<a id="integration-16"></a>
+
+## 16번 · 부정적분과 정적분 — 구현 완료
+
+0.3.0부터 웹·Windows에서 **Insert → Integral**로 적분 기호를 넣고 `d(?)`에 적분 변수를 입력한다. **Insert → Integral settings**에서 아래 방법을 선택한다. [미적분 예제 계산지](examples/Calculus.wmws) · [입력 예제와 결과](docs/USER_MANUAL.ko.md#범위방정식적분-입력-예제)
+
+| 방법 | 입력과 결과 |
+|---|---|
+| Indefinite | 식과 변수만 입력한다. 지원하는 원시함수를 찾아 **+ C**와 함께 표시한다. 예를 들어 ∫ dx/√(1+x²) = asinh(x) + C이다. |
+| Analytic | 식·변수·하한·상한을 입력한다. 지원하는 원시함수로 계산하고, 적용할 수 없는 식이나 구간이면 이유를 표시한다. 예를 들어 ∫₀¹ x² dx는 **1/3**이다. |
+| Numerical quadrature | 유한 구간에서 적응형 Gauss–Kronrod 방법으로 근삿값을 구한다. |
+| Automatic | 해석 계산을 먼저 시도하고, 적용할 수 없으면 수치 적분을 시도한다. 예를 들어 ∫₀¹ exp(−x²) dx ≈ **0.746824**이다. |
+
+0.3.4에서 양의 상수 a에 대한 1/√(a²+u²), 1/(u²−a²), 1/(a²−u²)의 치환적분과 다항식(최대 12차) × ln(m·x+b)의 부분적분을 추가했다. 정적분은 구간 전체에서 피적분식이 유한해야 한다. 무한 구간·이상적분은 지원 범위 밖이며, 부정적분은 등록된 규칙으로 풀 수 있는 식을 다룬다. [공통 적분 검사](checks/Worksheet.Checks/CalculusChecks.cs) · [원시함수·구간 검사](checks/Worksheet.Checks/WorksheetCalculusTableChecks.cs)
+
 ## 후속 기능과 검토 요청
 
 | 번호 | 항목 | 현재 결정 |
@@ -63,7 +79,6 @@
 | 13 | SMath `.sm`·Mathcad Prime `.mcdx`로 내보내기 | 검토 후보. 형식별로 대상 프로그램에서 열고 고쳐 재계산하는 시험이 필요하다. #10은 별도로 확정된 읽기 요구다. |
 | 14 | 범위 변수·XY/XYZ 그래프, 벡터·행렬·CSV, 수치 근·미분, 결과 서식 | 웹·WPF 구현. 범위와 단위, 근의 잔차, 미분의 차원, 수치 서식의 왕복을 공통 검사에서 확인했다. 점·선 및 색상축은 [데이터 그래프 검사](checks/Worksheet.Checks/DataPlotChecks.cs)에서 확인한다. |
 | 15 | 대입 과정, 구간별 함수, 고급 계산·문서·외부 연동 | 웹·WPF에 대입 과정, 구간별 함수, 실수 방정식, 다변수 연립방정식, 제약 국소 최적화, 초기값 ODE를 구현했다. 문서 템플릿·계산지 참조·외부 프로그램 연동은 후속이다. [공통 입력 시험](checks/Worksheet.Checks/AdvancedWorksheetChecks.cs) |
-| 16 | 부정적분·정적분 | 웹·WPF에서 적분 변수와 두 경계를 입력하고 자동·해석·수치 방법을 선택한다. 치환·부분적분, 차원, 내부 특이점, 수치 폴백을 검사했다. [적분 검사](checks/Worksheet.Checks/CalculusChecks.cs) |
 | 17 | 라플라스 변환·푸리에 변환 | 스크래치패드 완성 후 구현. 계산지에 입력한 함수의 라플라스 변환 또는 푸리에 변환을 구한다. |
 | 29 | Excel·CSV 행렬 입력과 연산 | 두 앱의 오른쪽 격자에 표를 붙여넣고 행렬의 크기를 바꾼다. 겹치는 셀을 보존하고 새 셀은 0으로 채운다. 행렬·벡터 곱, 전치·내적, 단위를 검사했다. [행렬 검사](checks/Worksheet.Checks/MatrixChecks.cs) |
 
@@ -104,3 +119,4 @@
 | 2026-12-01 | 32 | 0.3.1에서 두 앱의 Examples 메뉴에 같은 계산지 일곱 개를 넣었다. 각 계산지의 입력 변경과 저장·복원, 웹에서 같은 예제를 다시 열었을 때의 초기값과 그래프 배치를 검사했다. [배포한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/62282040f01d0307a77f0110c32cd53ba28bef9e) |
 | 2026-12-01 | 33 | 0.3.2에서 단일 방정식 Solver의 입력과 해를 분리했다. 자동·Newton·구간 풀이의 선택 가능한 입력, 복수 실근, 실패 진단을 확인했다. 브라우저 확대율 50·100·150%와 인쇄/PDF에서 방정식과 해의 배치도 확인했다. [배포한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/a701f47fe9e3e069e8e664c510b93eb67fd0738f) |
 | 2026-12-01 | 34 | 0.3.2에 과거 worker 스크립트를 조합해 보고된 byte array 오류와 네 개의 미표시 그래프를 재현했다. 새 버전은 내용 해시와 무결성을 확인한 스크립트와 단일 JSON 응답을 사용한다. 공개 Pages에서 61점, 4점 XY·XYZ, 25점 곡선을 확인했다. [양쪽에서 검증된 버전](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/aaaa0d527c8895ad5e02968d01ce86a312548ff8) |
+| 2026-12-01 | 16 | 기본 적분을 후속 목록에서 구현 완료로 옮겼다. 해석 적분 규칙을 확장하고 일반 입력·역방향 구간·서로 가까운 두 극점·사용자 함수에 대한 검사를 추가했다. |

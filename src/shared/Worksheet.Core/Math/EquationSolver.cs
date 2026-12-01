@@ -76,6 +76,20 @@ public static class EquationSolver
         return Scan(Evaluate, lower, upper, token);
     }
 
+    // The same Sturm sequence used by the equation solver counts distinct poles
+    // even if two of them fall between consecutive quadrature samples.
+    internal static bool PolynomialHasRootOn(Expr expression, string variable, Scope scope,
+        double lower, double upper, CancellationToken token)
+    {
+        try
+        {
+            var coefficients = Polynomial(expression, variable, scope, token);
+            if (coefficients is not { Length: > 1 }) return false;
+            return new RootIntervals(coefficients, token).HasRootOn(Math.Min(lower, upper), Math.Max(lower, upper));
+        }
+        catch (MathError) { return false; } // Non-scalar coefficients or an unrepresentable global root bound.
+    }
+
     private static double[]? Invert(Expr expression, string variable, Scope scope, Func<double, double> evaluate,
         CancellationToken token)
     {
@@ -220,6 +234,13 @@ public static class EquationSolver
                 previous = v.Sign;
             }
             return changes;
+        }
+
+        public bool HasRootOn(double lower, double upper)
+        {
+            int low = Variation(lower, out bool lowerRoot);
+            int high = Variation(upper, out bool upperRoot);
+            return lowerRoot || upperRoot || low > high;
         }
 
         public bool Covers(double[] roots)

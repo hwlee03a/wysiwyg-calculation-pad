@@ -42,27 +42,37 @@ public static partial class WorksheetCalculus
                 var harmonic = Div(Call("sin", Mul(N(2), u)), N(4));
                 primitive = Add(Div(u, N(2)), wave.Text == "sin" ? Neg(harmonic) : harmonic);
             }
-            else if (kernel.Op == "/" && Is(kernel.A, "1"))
-            {
-                var denominator = kernel.B;
-                bool arcsine = denominator.Op == "call" && denominator.Text == "sqrt" && denominator.Args.Length == 1;
-                var sum = arcsine ? denominator.A : denominator;
-                if (sum.Op != (arcsine ? "-" : "+")) return null;
-                Expr constant = sum.A, square = sum.B;
-                if (!arcsine && Depends(constant)) (constant, square) = (square, constant);
-                if (Depends(constant) || Squared(square) is not { } argument) return null;
-                var c = new Evaluator(token).Value(constant, scope);
-                if (c.Dim != default || c.InformationPower != 0 || c.Value <= 0) return null;
-                u = argument;
-                var scale = Is(constant, "1") ? N(1) : Call("sqrt", constant);
-                primitive = Call(arcsine ? "asin" : "atan", Div(u, scale));
-                if (!arcsine) primitive = Div(primitive, scale);
-            }
+            else if (kernel.Op == "/" && Is(kernel.A, "1") && ReciprocalQuadratic(kernel.B) is { } rule)
+                (u, primitive) = rule;
             else return null;
 
             var derivative = Slope(u);
             if (derivative == null || Ratio(factor, derivative) is not { } ratio) return null;
             return Mul(ratio, primitive);
+        }
+
+        private (Expr Argument, Expr Primitive)? ReciprocalQuadratic(Expr denominator)
+        {
+            bool radical = denominator is { Op: "call", Text: "sqrt", Args.Length: 1 };
+            var sum = radical ? denominator.A : denominator;
+            if (sum.Op is not ("+" or "-")) return null;
+            bool squareFirst = Depends(sum.A);
+            var constant = squareFirst ? sum.B : sum.A;
+            if (Depends(constant) || Squared(squareFirst ? sum.A : sum.B) is not { } u) return null;
+            var c = new Evaluator(token).Value(constant, scope);
+            if (c.Dim != default || c.InformationPower != 0 || c.Value <= 0) return null;
+            var a = Is(constant, "1") ? N(1) : Call("sqrt", constant);
+            var scaled = Div(u, a);
+
+            if (sum.Op == "+")
+                return (u, radical ? Call("asinh", scaled) : Div(Call("atan", scaled), a));
+            if (radical) return squareFirst ? null : (u, Call("asin", scaled));
+
+            // Partial fractions on each connected interval excluding u = ±a.
+            var minus = Call("ln", Call("abs", Add(u, Neg(a))));
+            var plus = Call("ln", Call("abs", Add(u, a)));
+            var difference = squareFirst ? Expr.Bin("-", minus, plus) : Expr.Bin("-", plus, minus);
+            return (u, Div(difference, Mul(N(2), a)));
         }
 
         private static Expr? Squared(Expr n) =>
@@ -88,12 +98,31 @@ public static partial class WorksheetCalculus
             if (log is not { Op: "call", Text: "ln", Args.Length: 1 }) return null;
             Expr u = log.A;
             int n = 1;
-            if (!Same(power, u) && !(power.Op == "^" && Same(power.A, u) && Integer(power.B, out n))) return null;
             var derivative = Slope(u);
             if (derivative == null || Ratio(N(1), derivative) is not { } scale) return null;
-            if (n == -1) return Mul(scale, Div(Pow(log, 2), N(2)));
-            var k = N(n + 1);
-            return Mul(scale, Mul(Div(Pow(u, n + 1), k), Add(log, Neg(Div(N(1), k)))));
+            if (Same(power, u) || power.Op == "^" && Same(power.A, u) && Integer(power.B, out n))
+            {
+                if (n == -1) return Mul(scale, Div(Pow(log, 2), N(2)));
+                var k = N(n + 1);
+                return Mul(scale, Mul(Div(Pow(u, n + 1), k), Add(log, Neg(Div(N(1), k)))));
+            }
+
+            // For u = m*x + b, J_k = ∫ x^k/(x + b/m) dx
+            // satisfies J_0 = ln(u), J_k = x^k/k - (b/m)*J_(k-1).
+            if (Polynomial(u) is not { } affine || affine.Keys.Max() != 1 ||
+                Polynomial(power) is not { } terms || terms.Keys.Max() > 12) return null;
+            var shift = Mul(affine.GetValueOrDefault(0, N(0)), scale);
+            Expr quotient = log, result = N(0);
+            int maximum = terms.Keys.Max() + 1;
+            for (int k = 1; k <= maximum; k++)
+            {
+                Step();
+                var monomial = Pow(x, k);
+                quotient = Add(Div(monomial, N(k)), Neg(Mul(shift, quotient)));
+                if (terms.TryGetValue(k - 1, out var coefficient))
+                    result = Add(result, Mul(coefficient, Div(Add(Mul(monomial, log), Neg(quotient)), N(k))));
+            }
+            return result;
         }
     }
 }

@@ -64,7 +64,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
         }
     }
     internal static bool Elementary(string name, int count) => count == 1 && name is
-        "sin" or "cos" or "tan" or "asin" or "acos" or "atan" or "sinh" or "cosh" or "tanh" or "abs" or
+        "sin" or "cos" or "tan" or "asin" or "acos" or "atan" or "asinh" or "sinh" or "cosh" or "tanh" or "abs" or
         "exp" or "sqrt" or "ln" or "log" || count == 2 && name == "log";
 
     private static int BitOperand(Quantity q)
@@ -114,6 +114,7 @@ public sealed class Evaluator(CancellationToken cancel = default)
                 ("asin", 1) => Math.Asin(a[0]),
                 ("acos", 1) => Math.Acos(a[0]),
                 ("atan", 1) => Math.Atan(a[0]),
+                ("asinh", 1) => Math.Asinh(a[0]),
                 ("sinh", 1) => Math.Sinh(a[0]),
                 ("cosh", 1) => Math.Cosh(a[0]),
                 ("tanh", 1) => Math.Tanh(a[0]),

@@ -64,8 +64,11 @@ public static partial class WorksheetCalculus
         Sample(upper.Value);
         // An arbitrarily small pole can be invisible to a relative quadrature tolerance.
         // A sign change of a continuous denominator proves a zero by the intermediate value theorem.
-        foreach (var denominator in Denominators(integrand, scope))
+        foreach (var denominator in Denominators(integrand, scope, token))
         {
+            if (lower.Dim == default && lower.InformationPower == 0 &&
+                EquationSolver.PolynomialHasRootOn(denominator, variable, scope, lower.Value, upper.Value, token))
+                throw new MathError("The integrand has a singularity inside the integration interval.");
             double last = Evaluate(denominator, lower.Value).Value;
             for (int i = 1; i <= 16; i++)
             {
@@ -105,10 +108,18 @@ public static partial class WorksheetCalculus
         return new(value, unit.Dim, false, unit.InformationPower, unit.Preferred);
     }
 
-    private static IEnumerable<Expr> Denominators(Expr node, Scope scope)
+    private static IEnumerable<Expr> Denominators(Expr node, Scope scope, CancellationToken token)
     {
         // Branches and scoped inner expressions are evaluated only by their owning operation.
-        if (node.Op == "call" && (scope.Items.ContainsKey(node.Text) || AdvancedEvaluation.IsOperation(node.Text))) yield break;
+        if (node.Op == "call" && scope.Items.ContainsKey(node.Text))
+        {
+            Expr expanded;
+            try { expanded = SymbolicFunctions.Expand(node, scope, token); }
+            catch (MathError) { yield break; }
+            foreach (var nested in Denominators(expanded, scope, token)) yield return nested;
+            yield break;
+        }
+        if (node.Op == "call" && AdvancedEvaluation.IsOperation(node.Text)) yield break;
         Expr? denominator = node.Op switch
         {
             "/" or "frac" or "skew" => node.B,
@@ -123,7 +134,10 @@ public static partial class WorksheetCalculus
             if (Regular(denominator, scope)) yield return denominator;
         }
         foreach (var child in node.Args)
-            foreach (var nested in Denominators(child, scope)) yield return nested;
+        {
+            foreach (var nested in Denominators(child, scope, token)) yield return nested;
+            if (node.Op == "and") break; // The right operand may be skipped at its poles.
+        }
     }
 
     private static bool Regular(Expr node, Scope scope)

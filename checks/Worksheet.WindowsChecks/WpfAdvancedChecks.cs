@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -93,10 +94,42 @@ internal sealed partial class WpfEditorChecks
                 AdvancedVisuals<TextBox>(dialog).Single().Text = "3";
                 AdvancedVisuals<CheckBox>(dialog).Single().IsChecked = true;
             });
+            foreach (var (integrand, upper) in new[]
+            {
+                ("1/sqrt(1+x**2)", ""), ("1/(x**2-1)", "0.5"), ("x**3*ln(1+x)", "1")
+            })
+            {
+                check.Add();
+                check.AdvancedDialog("_Insert", "Integral settings…", "Insert expression", dialog =>
+                {
+                    var method = AdvancedVisuals<ComboBox>(dialog).Single();
+                    string call = upper.Length == 0 ? "primitive" : "exactint";
+                    method.SelectedItem = method.Items.OfType<AdvancedToolsForm.Method>().Single(m => m.Call == call);
+                    dialog.UpdateLayout();
+                    void Fill(string name, string value) => AdvancedVisuals<TextBox>(dialog)
+                        .Single(b => AutomationProperties.GetName(b) == name).Text = value;
+                    Fill("Integrand", integrand);
+                    if (upper.Length > 0)
+                    {
+                        Fill("Lower limit", "0");
+                        Fill("Upper limit", upper);
+                    }
+                });
+            }
+            var timer = Stopwatch.StartNew();
+            while (true)
+            {
+                check.Pump();
+                var labels = AdvancedVisuals<TextBlock>(check.Paper).Select(t => t.Text.Trim()).ToHashSet();
+                if (labels.Contains("+ C") && labels.Contains("≈ -0.549306") && labels.Contains("≈ 0.145833")) break;
+                Require(timer.Elapsed.TotalSeconds < 20,
+                    "Expected an indefinite primitive (+ C) and analytic results -0.549306 and 0.145833 on paper.");
+                Thread.Sleep(10);
+            }
             check.Click("_File", "Save");
             var sheet = SheetFile.Read(file);
             var rows = sheet.Ordered().ToArray();
-            Require(rows.Length == 2 && rows[0].Formula.Text == "integral" && rows[1].Formula.Text == "bracket",
+            Require(rows.Select(r => r.Formula.Text).SequenceEqual(new[] { "integral", "bracket", "primitive", "exactint", "exactint" }),
                 "Advanced menu output did not persist.");
             Require(Calculation.Run(sheet)[rows[0].Id].Display == "2", "The integrated expression must evaluate to 2.");
             Require(rows[1].ResultFormat == "Fixed" && rows[1].Digits == 3 && rows[1].ShowSubstitution,

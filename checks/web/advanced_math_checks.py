@@ -39,10 +39,21 @@ def workbench(page):
 
     form = setup("Integral settings")
     form.get_by_label("Method").select_option("primitive")
-    form.get_by_label("Integrand").fill("x")
+    form.get_by_label("Integrand").fill("1/sqrt(1+x**2)")
     primitive = commit(form).locator("output")
     expect(primitive).to_contain_text("+ C")
     expect(primitive.locator(".math-node").first).to_be_visible()
+
+    for integrand, upper, expected in (
+        ("1/(x**2-1)", "0.5", "≈ -0.549306"),
+        ("x**3*ln(1+x)", "1", "≈ 0.145833"),
+    ):
+        form = setup("Integral settings")
+        form.get_by_label("Method").select_option("exactint")
+        form.get_by_label("Integrand").fill(integrand)
+        form.get_by_label("Lower limit").fill("0")
+        form.get_by_label("Upper limit").fill(upper)
+        expect(commit(form).locator("output")).to_have_text(expected)
 
     form = setup("Piecewise")
     form.get_by_label("Function definition (optional)").fill("clip(x)")

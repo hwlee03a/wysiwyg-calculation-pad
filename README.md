@@ -11,7 +11,7 @@ An engineering worksheet for the browser and Windows. Write equations on the pag
 | Show a substitution or define a piecewise function | Define `load := 2 kN` and `area := 20 cm²`. Enter `load/area`, request `MPa` and enable **Show substitution** to see how the result reaches **1 MPa**. |
 | Solve an equation | `solve(x**4 - 5*x**2 + 4, x)` returns **−2, −1, 1, 2**. Automatic solving uses analytic rules where available. Choose **Newton** for a nearby root or **Graph (bracketed)** to search an interval. |
 | Solve a system, minimize an objective, integrate an ODE | Under **Insert**, enter the unknowns and their initial values. ODE results are a table with time in its first column. |
-| Integrate and differentiate | **Insert → Integral** places the integral and its editable differential on the page. **Integral settings** offers automatic, analytic, numerical and indefinite methods. `ndiff(x*x,x,3 m)` gives **6 m**. |
+| Integrate and differentiate | **Insert → Integral** places the integral and its editable differential on the page. **Integral settings** offers automatic, analytic, numerical and indefinite methods. For example, `primitive(1/sqrt(1+x**2),x)` yields **asinh(x) + C**. `ndiff(x*x,x,3 m)` gives **6 m**. |
 | Work with measured data | Paste a rectangular Excel range into the matrix grid or import a CSV. Plot X and Y from vectors or table columns, add Z for 3D and optionally map a fourth column to a color scale. |
 
 The solvers work in the finite real domain. An equation system or optimization can return different local solutions for different starting points. The manuals include method selection, output interpretation and recovery from convergence errors.

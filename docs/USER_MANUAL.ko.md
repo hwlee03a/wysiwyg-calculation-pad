@@ -123,8 +123,11 @@ trajectory := ode(vec(v,-x), t, vec(x,v), vec(1,0), 0, 3.141592653589793, 12)
 | `exactint(x**2,x,0,1)` | 해석적 정적분의 기본 General 표시는 **1/3**이다. `quad(x**2,x,0,1)`은 수치 근삿값을 구한다. |
 | `primitive(x*cos(x**2),x)` | 치환적분으로 ½ sin(x²) + C와 동치인 원시함수를 얻는다. |
 | `exactint(x*sin(x),x,0,π)` | 부분적분 결과는 π이며 화면에는 약 **3.14159**로 표시된다. |
+| `primitive(1/sqrt(1+x**2),x)` | 결과는 **asinh(x) + C**이다. asinh는 역쌍곡사인 함수다. |
+| `exactint(1/(x**2-1),x,2,3)` | 이 구간의 적분값은 ½ ln(3/2)로 약 **0.202733**이다. 구간을 0부터 2까지로 바꾸면 1에서 분모가 0이므로 셀에 오류가 표시된다. |
+| `exactint(x**3*ln(1+x),x,0,1)` | 부분적분으로 얻는 값은 7/48이며 화면에는 **≈ 0.145833**으로 표시된다. |
 | `integral(exp(-x**2),x,0,1)` | 자동 수치 적분으로 약 **0.746824**를 얻는다. |
 
 연립방정식이 지원되는 선형 형태이면 피벗 소거법으로 직접 풀고, 비선형이면 감쇠 Newton 방법으로 푼다. 최적화 셀은 변수 순서대로 최솟점의 좌표를 표시하고 그 점에서의 목적함숫값도 보여준다. 그래프의 **Color scale**에서는 **Viridis**, **Heat**, **CoolWarm** 중 하나를 고른다. 색상 막대는 색상 데이터의 최솟값과 최댓값을 표시한다. 다른 프로그램에서 계산된 행렬을 사용할 때는 **Export values (SI CSV)**를 선택한다. 각 칸에 SI 또는 정보 기본 단위의 숫자가 들어간다. 편집 격자의 **Export CSV**는 원소의 입력 수식을 보존한다.
 
-해석적 적분은 다항식과 지수식, 일차식 치환, 안쪽 함수의 도함수가 곱해진 식, 역삼각함수의 도함수 꼴, 삼각함수의 거듭제곱 및 반복 부분적분이 가능한 곱의 일부를 처리한다. 부정적분에 적용할 규칙이 없으면 셀에 진단을 표시한다. 수치 적분은 양 끝과 피적분값이 유한한 구간에서 수렴을 검사한다. [치환적분](https://openstax.org/books/calculus-volume-2/pages/1-5-substitution) · [부분적분](https://openstax.org/books/calculus-volume-2/pages/3-1-integration-by-parts) · [가우스 적분 참고값](https://dlmf.nist.gov/7.2#E1)
+해석적 적분은 다항식과 지수식, 일차식 치환, 안쪽 함수의 도함수가 곱해진 식, 역삼각함수의 도함수 꼴, 삼각함수의 거듭제곱 및 반복 부분적분이 가능한 곱의 일부를 처리한다. 다항식과 ln(a·x+b)의 곱은 다항식이 12차 이하이고 a가 0이 아니며 a·x+b가 양수인 구간에서 부분적분한다. 부정적분에 적용할 규칙이 없으면 셀에 진단을 표시한다. 수치 적분은 양 끝과 피적분값이 유한한 구간에서 수렴을 검사한다. [치환적분](https://openstax.org/books/calculus-volume-2/pages/1-5-substitution) · [부분적분](https://openstax.org/books/calculus-volume-2/pages/3-1-integration-by-parts) · [가우스 적분 참고값](https://dlmf.nist.gov/7.2#E1)

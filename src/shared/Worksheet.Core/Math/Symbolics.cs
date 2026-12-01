@@ -78,6 +78,7 @@ public static class Symbolics
                 {
                     "sin" => new("call", "cos", n.A),
                     "cos" => new("neg", "", new Expr("call", "sin", n.A)),
+                    "asinh" => B("/", N(1), new("call", "sqrt", B("+", N(1), B("^", n.A, N(2))))),
                     "exp" => n,
                     "ln" => B("/", N(1), n.A),
                     _ => throw new MathError("Derivative is unsupported for " + n.Text + ".")
