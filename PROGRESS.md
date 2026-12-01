@@ -2,7 +2,7 @@
 
 마지막 갱신 · 2026-12-01
 
-**0.3.4 웹·Windows 계산지.** [부정적분·정적분(16번)](#integration-16)의 해석 규칙을 확장했다. 공통 검사 37/37, Windows 편집·인쇄 검사, 공개 Pages에서 초기 로딩 후 네트워크를 끊은 Chrome 검사를 통과했다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46693213457/artifacts/15513515608) · [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md)
+**0.3.5 웹·Windows 계산지.** 단위가 붙은 값에 `**(3/2)` 같은 유리수 지수를 사용할 수 있다. 공통 검사 38/38, Windows 편집·인쇄 및 공개 Pages에서 초기 로딩 후 네트워크를 끊은 Chrome 검사를 통과했다. [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Windows 앱 ZIP](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46752537608/artifacts/15543691039) · [영문 매뉴얼](docs/USER_MANUAL.en.md) · [한국어 매뉴얼](docs/USER_MANUAL.ko.md)
 
 **남은 현장 인수**는 회사 PC에서 SDK·프린터 사용 가능 여부를 확인하고, 실제 사용하는 SMath 계산지와 SMath 기준 결과를 대조하는 것이다. 한글 IME 조합과 편집·그래프 제스처의 사용감도 실제 입력 장치로 확인할 항목이다.
 
@@ -10,7 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
-| 35 | 단위가 있는 값의 분수 거듭제곱과 결과 단위 환산 | 구현 · [Windows 검사](checks/Worksheet.WindowsChecks/WpfAdvancedChecks.cs) | 구현 · [브라우저 검사](checks/web/advanced_math_checks.py) | (4 m²)^(3/2) = 8 m³, (4 m)^(3/2) = 8000 cm^(3/2). 직사각형 이중적분을 길이 단위와 원래의 3/2 지수로 계산한다. |
+| 35 | 단위가 있는 값의 분수 거듭제곱과 결과 단위 환산 | [Windows 화면·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46752537608) | [공개 Pages 오프라인 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46752537597) | (4 m²)^(3/2) = 8 m³, (4 m)^(3/2) = 8000 cm^(3/2). 직사각형 이중적분을 길이 단위와 원래의 3/2 지수로 계산한다. |
 | [16](#integration-16) | 부정적분·정적분 | [Windows 실행 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46693213457) | [공개 Pages 오프라인 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46693213594) | 적분상수, 유한 구간의 세 계산 방법, 치환·부분적분, 분모의 극점 처리를 확인한다. |
 | 34 | 그래프 복원·진동 예제, 사이드바 폭·확대율 조절 | [실행·화면 조절·인쇄 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676559650) | [오프라인·공개 Pages 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676560042) | 세 예제의 XY·XYZ 곡선, 혼합 버전 재현, 로컬 복구, 쉼표 위치, 사용자 지정 배율과 기본값 복원을 검사한다. |
 | 33 | 방정식과 해를 분리한 Solver 표시 | [Windows 실행·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757199) | [공개 Pages 오프라인 Chrome 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757252) | 입력 수식과 해 사이에 여백과 화살표를 두고, 미지수·초깃값·구간을 따로 편집한다. |
@@ -82,7 +82,7 @@
 | u, v 각각 0~1 m, ell = dn = 1 m | ≈ 0.0416667 | 1/24 |
 | u는 −1~2 m, v는 −2~1 m, ell = 1.5 m, dn = −0.75 m | ≈ −0.0766667 | −0.07666674658318 |
 
-두 경우 모두 `integral`(자동)과 `quad`(수치)를 안팎에 각각 사용해 확인했다. 중첩 `exactint`는 이 식에서 미지원 진단을 낸다. ell ≠ 0이면 `a := abs(ell)`, `F(u,v) := atan(u*v/(a*sqrt(u**2+v**2+a**2)))`를 정의해 `dn/(4*π*a)*(F(u2,v2)-F(u1,v2)-F(u2,v1)+F(u1,v1))`로도 직접 계산할 수 있다.
+두 경우 모두 0.3.5에서 `**(3/2)`를 그대로 썼으며, `integral`(자동)과 `quad`(수치)로 같은 결과를 확인했다. 중첩 `exactint`는 이 식에서 미지원 진단을 낸다. ell ≠ 0이면 `a := abs(ell)`, `F(u,v) := atan(u*v/(a*sqrt(u**2+v**2+a**2)))`를 정의해 `dn/(4*π*a)*(F(u2,v2)-F(u1,v2)-F(u2,v1)+F(u1,v1))`로도 직접 계산할 수 있다.
 
 같은 피적분식의 **부정적분**도 0.3.4 웹에서 확인했다. `ell := 1`에서 `primitive(1/(u**2+v**2+ell**2)**(3/2),v)`와 그 식을 다시 u로 적분한 중첩 입력이 모두 `No supported analytic primitive for this integrand.`를 반환했다. 분모를 `sqrt(...)**3`으로 바꾸어도 같았다. 수학적으로 a = |ell| > 0, R = √(u²+v²+a²)일 때 첫 원시함수의 한 가지는 v/((u²+a²)R)이고, 두 번째는 atan(uv/(aR))/a이다. 차례로 미분해 원래 피적분식과 일치함을 확인했다.
 
@@ -148,4 +148,4 @@
 | 2026-12-01 | 16 | 0.3.4 웹 계산지에서 이중 부정적분의 동일 변수·혼합 변수 미지원, 결과에 안쪽 적분이 남는 사례, 첫 적분상수를 직접 포함한 두 단계 입력을 확인했다. |
 | 2026-12-01 | 16 | 직사각형 이중정적분에 길이 단위를 넣어 수치 결과를 네 꼭짓점의 해석식과 대조했다. |
 | 2026-12-01 | 16 | 직사각형 예제 피적분식의 단일·이중 부정적분 자동 도출 한계를 재현하고, 해석식의 도함수를 대조했다. |
-| 2026-12-01 | 16, 35 | 0.3.5에서 7개 SI 차원과 정보 단위의 지수를 기약분수로 보존한다. 분수 차원의 곱·약분·환산, 음수의 홀수근, 적분식과 .wmws 재계산을 [공통 검사](checks/Worksheet.Checks/UnitPowerChecks.cs)에 추가했다. |
+| 2026-12-01 | 16, 35 | 0.3.5에서 7개 SI 차원과 정보 단위의 지수를 기약분수로 보존한다. 분수 차원의 곱·약분·환산, 음수의 홀수근, 적분식과 .wmws 재계산을 [공통 검사](checks/Worksheet.Checks/UnitPowerChecks.cs)에 추가했다. [검증한 소스](https://github.com/hwlee03a/wysiwyg-calculation-pad/commit/ac11e2257c2d625d8366edde66f428cb5d488674) |
