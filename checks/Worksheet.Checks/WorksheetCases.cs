@@ -29,6 +29,41 @@ internal static class WorksheetCases
         Require(Calculate(MathRow("1 m + 2 s"))[0].Failed);
         Require(Catalog.Find("h").Count(u => u.Symbol == "h") == 2);
     }
+    public static void UnitAliases()
+    {
+        foreach (var (names, expected) in new[]
+        {
+            ("s sec secs second seconds", "1 s"), ("min mins minute minutes", "60 s"),
+            ("h hr hrs hour hours", "3600 s"), ("d day days", "86400 s"),
+            ("wk wks week weeks", "604800 s"), ("mo mos month months", "2 629 746 s"),
+            ("yr yrs year years", "31 556 952 s")
+        })
+        {
+            var spellings = names.Split(' ');
+            foreach (var name in spellings)
+            {
+                Require(Calculate(MathRow("1 " + name, "sec"))[0].Display == expected, name);
+                Require(UnitDisplay.Resolve(name).Id == spellings[0], name);
+                Require(Catalog.Find(name).First().Id == spellings[0], name);
+            }
+        }
+
+        foreach (var (source, target, expected) in new[]
+        {
+            ("1 yr", "months", "12 mo"), ("1 month", "days", "≈ 30.4369 d"),
+            ("2 hours + 30 minutes", "mins", "150 min"), ("7 days", "weeks", "1 wk"),
+            ("1 msec", "μs", "1000 µs"), ("1 foot", "inches", "12 in"),
+            ("2 lbs", "ounces", "32 oz"), ("1 litre", "milliliters", "1000 mL"),
+            ("60 miles/hour", "mph", "60 mph"), ("1 m/sec", "metres/hour", "3600 metres/hour")
+        })
+        {
+            var actual = Calculate(MathRow(source, target))[0].Display;
+            Require(actual == expected, $"{source} in {target}: {actual}");
+        }
+
+        var shadow = Calculate(MathRow("year := 7"), MathRow("year + 1", y: 1), MathRow("1 @year", "months", 2));
+        Require(shadow[1].Display == "8" && shadow[2].Display == "12 mo");
+    }
     public static void WorksheetOrder()
     {
         var rows = new[]{MathRow("a:=2"),MathRow("f(x):=a*x",y:10),MathRow("a:=5",y:20),

@@ -64,6 +64,12 @@ internal static class Program
         KeyEvent(box, Key.Escape, Keyboard.PreviewKeyDownEvent);
         if (box.Text != "$m") throw new Exception("Escape did not preserve the variable.");
         Console.WriteLine("PASS  Unit completion with Down/Tab and variable with Escape");
+        box.Text = "1 year + 1 month";
+        box.CaretIndex = box.Text.Length;
+        WaitFor(() => HasText("34 186 698 s"));
+        KeyEvent(box, Key.Tab, Keyboard.PreviewKeyDownEvent);
+        if (box.Text != "1 year + 1 @mo") throw new Exception("Month completion did not insert the unit: " + box.Text);
+        Console.WriteLine("PASS  Year and month entry, conversion to seconds and month completion");
         box.Text = "1 MPa";
         var note = toolbar.Children.OfType<Button>().Single(b => Equals(b.Content, "Note"));
         note.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));

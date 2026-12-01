@@ -48,6 +48,7 @@ var checks = new (string Name, Action Run)[]
     ("Invalid bounds and grid sizes are rejected before evaluation", SurfaceChecks.InvalidInputs),
     ("Cancellation interrupts evaluation and function errors reach the caller", SurfaceChecks.Interruption),
     ("Engineering catalog, unit completion and temperature roles", WorksheetCases.UnitsAndTemperatures),
+    ("Duration and engineering aliases in formulas, results and completion", WorksheetCases.UnitAliases),
     ("Ordered bindings, function capture and typed units", WorksheetCases.WorksheetOrder),
     ("Shared subtree editing preserves definitions, unit identity and the previous tree", WorksheetCases.EditExpression),
     ("Interactive operators, literal XOR and legacy powers round trip", InteractiveMathChecks.Operators),

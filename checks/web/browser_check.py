@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from smath_checks import grouped_import, worker_unit_warning
-from canvas_checks import cursor_arrows, group_selection, paper_result_units, type_on_paper
+from canvas_checks import calendar_time_units, cursor_arrows, group_selection, paper_result_units, type_on_paper
 from document_checks import check_annotation, import_pressure, rejected_files, reopen_saved, roundtrip, save_document
 from editor_checks import button, calculators, check_reopened_math, function_and_modes, names, scripts_and_bits, variants
 
@@ -71,6 +71,7 @@ def check(site_url, chromium):
         type_on_paper(page)
         cursor_arrows(page)
         paper_result_units(page)
+        calendar_time_units(page)
         group_selection(page)
         import_pressure(page)
         check_annotation(page)

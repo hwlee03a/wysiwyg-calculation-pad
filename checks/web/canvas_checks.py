@@ -123,6 +123,36 @@ def paper_result_units(page):
     assert save_document(page)["regions"][0]["unit"] == ""
 
 
+def calendar_time_units(page):
+    button(page, "New worksheet").click()
+    paper = page.locator(".paper")
+    paper.click(position={"x": 120, "y": 80})
+    expect(paper.get_by_role("textbox", name="Worksheet expression")).to_be_focused()
+    page.keyboard.type("1 year + 1 month")
+    row = math_rows(page).first
+    result = row.locator("output")
+    expect(result).to_have_text("34 186 698 s")
+
+    result.click()
+    unit = row.get_by_role("textbox", name="Worksheet result unit")
+    unit.fill("months")
+    row.get_by_role("option", name=re.compile(r"^mo · month · Unit")).click()
+    expect(result).to_have_text("13 mo")
+    reopen_saved(page, "time-units.wmws")
+    expect(result).to_have_text("13 mo")
+    expect(row.locator(".math-unit")).to_have_text(["yr", "mo"])
+
+    paper.click(position={"x": 120, "y": 180})
+    expect(paper.get_by_role("textbox", name="Worksheet expression")).to_be_focused()
+    page.keyboard.type("2 weeks")
+    week = math_rows(page).nth(1)
+    week.locator("output").click()
+    hours = week.get_by_role("textbox", name="Worksheet result unit")
+    hours.fill("hours")
+    hours.press("Enter")
+    expect(week.locator("output")).to_have_text("336 h")
+
+
 def group_selection(page):
     sample = b"""<worksheet><regions type="content">
         <region left="80" top="60" width="120"><text><p>Alpha</p></text></region>

@@ -1,41 +1,44 @@
 # ID	Symbol	English name	SI scale	SI exponents (m,kg,s,A,K,mol,cd)	Offset	Role	Search aliases	Bit exponent
-m	m	meter	1.0	1,0,0,0,0,0,0	0			0
-mm	mm	millimeter	0.001	1,0,0,0,0,0,0	0			0
-ms	ms	millisecond	0.001	0,0,1,0,0,0,0	0			0
-min	min	minute	60.0	0,0,1,0,0,0,0	0			0
-s	s	second	1.0	0,0,1,0,0,0,0	0			0
-h	h	hour	3600.0	0,0,1,0,0,0,0	0			0
-d	d	day	86400.0	0,0,1,0,0,0,0	0			0
-ns	ns	nanosecond	1e-09	0,0,1,0,0,0,0	0			0
-µs	µs	microsecond	1e-06	0,0,1,0,0,0,0	0		us	0
+m	m	meter	1.0	1,0,0,0,0,0,0	0		meter|meters|metre|metres	0
+mm	mm	millimeter	0.001	1,0,0,0,0,0,0	0		millimeter|millimeters|millimetre|millimetres	0
+ms	ms	millisecond	0.001	0,0,1,0,0,0,0	0		msec|millisecond|milliseconds	0
+min	min	minute	60.0	0,0,1,0,0,0,0	0		mins|minute|minutes	0
+s	s	second	1.0	0,0,1,0,0,0,0	0		sec|secs|second|seconds	0
+h	h	hour	3600.0	0,0,1,0,0,0,0	0		hr|hrs|hour|hours	0
+d	d	day	86400.0	0,0,1,0,0,0,0	0		day|days	0
+wk	wk	week	604800	0,0,1,0,0,0,0	0		wks|week|weeks	0
+mo	mo	month	2629746	0,0,1,0,0,0,0	0		mos|month|months	0
+yr	yr	year	31556952	0,0,1,0,0,0,0	0		yrs|year|years	0
+ns	ns	nanosecond	1e-09	0,0,1,0,0,0,0	0		nsec|nanosecond|nanoseconds	0
+µs	µs	microsecond	1e-06	0,0,1,0,0,0,0	0		us|μs|usec|µsec|μsec|microsecond|microseconds	0
 mol	mol	mole	1.0	0,0,0,0,0,1,0	0			0
 mmol	mmol	millimole	0.001	0,0,0,0,0,1,0	0			0
 kmol	kmol	kilomole	1000.0	0,0,0,0,0,1,0	0			0
-nm	nm	nanometer	1e-09	1,0,0,0,0,0,0	0			0
-µm	µm	micrometer	1e-06	1,0,0,0,0,0,0	0		um|μm	0
-cm	cm	centimeter	0.01	1,0,0,0,0,0,0	0			0
-km	km	kilometer	1000.0	1,0,0,0,0,0,0	0			0
-in	in	inch	0.0254	1,0,0,0,0,0,0	0			0
-ft	ft	foot	0.3048	1,0,0,0,0,0,0	0			0
-yd	yd	yard	0.9144	1,0,0,0,0,0,0	0			0
-mi	mi	mile	1609.344	1,0,0,0,0,0,0	0			0
+nm	nm	nanometer	1e-09	1,0,0,0,0,0,0	0		nanometer|nanometers|nanometre|nanometres	0
+µm	µm	micrometer	1e-06	1,0,0,0,0,0,0	0		um|μm|micrometer|micrometers|micrometre|micrometres	0
+cm	cm	centimeter	0.01	1,0,0,0,0,0,0	0		centimeter|centimeters|centimetre|centimetres	0
+km	km	kilometer	1000.0	1,0,0,0,0,0,0	0		kilometer|kilometers|kilometre|kilometres	0
+in	in	inch	0.0254	1,0,0,0,0,0,0	0		inch|inches	0
+ft	ft	foot	0.3048	1,0,0,0,0,0,0	0		foot|feet	0
+yd	yd	yard	0.9144	1,0,0,0,0,0,0	0		yard|yards	0
+mi	mi	mile	1609.344	1,0,0,0,0,0,0	0		mile|miles	0
 nmi	nmi	nautical mile	1852.0	1,0,0,0,0,0,0	0			0
 mil	mil	thousandth of an inch	2.54e-05	1,0,0,0,0,0,0	0			0
 Å	Å	angstrom	1e-10	1,0,0,0,0,0,0	0			0
 ha	ha	hectare	10000.0	2,0,0,0,0,0,0	0			0
 acre	acre	international acre	4046.8564224	2,0,0,0,0,0,0	0			0
-µL	µL	microliter	1e-09	3,0,0,0,0,0,0	0		uL	0
-mL	mL	milliliter	1e-06	3,0,0,0,0,0,0	0			0
-L	L	liter	0.001	3,0,0,0,0,0,0	0			0
+µL	µL	microliter	1e-09	3,0,0,0,0,0,0	0		uL|microliter|microliters|microlitre|microlitres	0
+mL	mL	milliliter	1e-06	3,0,0,0,0,0,0	0		milliliter|milliliters|millilitre|millilitres	0
+L	L	liter	0.001	3,0,0,0,0,0,0	0		liter|liters|litre|litres	0
 USgal	US gal	US liquid gallon	0.003785411784	3,0,0,0,0,0,0	0		gal	0
 impgal	imp gal	imperial gallon	0.00454609	3,0,0,0,0,0,0	0		gal	0
-µg	µg	microgram	1e-09	0,1,0,0,0,0,0	0		ug	0
-mg	mg	milligram	1e-06	0,1,0,0,0,0,0	0			0
-g	g	gram	0.001	0,1,0,0,0,0,0	0			0
-kg	kg	kilogram	1.0	0,1,0,0,0,0,0	0			0
+µg	µg	microgram	1e-09	0,1,0,0,0,0,0	0		ug|microgram|micrograms	0
+mg	mg	milligram	1e-06	0,1,0,0,0,0,0	0		milligram|milligrams	0
+g	g	gram	0.001	0,1,0,0,0,0,0	0		gram|grams	0
+kg	kg	kilogram	1.0	0,1,0,0,0,0,0	0		kilogram|kilograms	0
 t	t	metric tonne	1000.0	0,1,0,0,0,0,0	0			0
-oz	oz	ounce	0.028349523125	0,1,0,0,0,0,0	0			0
-lb	lb	pound	0.45359237	0,1,0,0,0,0,0	0			0
+oz	oz	ounce	0.028349523125	0,1,0,0,0,0,0	0		ounce|ounces	0
+lb	lb	pound	0.45359237	0,1,0,0,0,0,0	0		lbs|pound|pounds	0
 slug	slug	slug	14.5939029372	0,1,0,0,0,0,0	0			0
 shortTon	shortTon	US short ton	907.18474	0,1,0,0,0,0,0	0		ton	0
 longTon	longTon	UK long ton	1016.0469088	0,1,0,0,0,0,0	0		ton	0
@@ -59,7 +62,7 @@ arcmin	arcmin	arcminute	0.0002908882086657216	0,0,0,0,0,0,0	0			0
 arcsec	arcsec	arcsecond	4.84813681109536e-06	0,0,0,0,0,0,0	0			0
 rev	rev	revolution	6.283185307179586	0,0,0,0,0,0,0	0			0
 mph	mph	mile per hour	0.44704	1,0,-1,0,0,0,0	0			0
-kn	kn	knot	0.5144444444444445	1,0,-1,0,0,0,0	0			0
+kn	kn	knot	0.5144444444444445	1,0,-1,0,0,0,0	0		kt|kts|knot|knots	0
 Gal	Gal	galileo	0.01	1,0,-2,0,0,0,0	0			0
 Hz	Hz	hertz	1.0	0,0,-1,0,0,0,0	0			0
 kHz	kHz	kilohertz	1000.0	0,0,-1,0,0,0,0	0			0
@@ -124,7 +127,7 @@ K	K	kelvin	1	0,0,0,0,1,0,0	0	absolute		0
 Δ°F	Δ°F	temperature interval in degree Fahrenheit	0.5555555555555556	0,0,0,0,1,0,0	0			0
 °R	°R	degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0	absolute		0
 Δ°R	Δ°R	temperature interval in degree Rankine	0.5555555555555556	0,0,0,0,1,0,0	0			0
-A	A	ampere	1.0	0,0,0,1,0,0,0	0			0
+A	A	ampere	1.0	0,0,0,1,0,0,0	0		amp|amps|ampere|amperes	0
 mA	mA	milliampere	0.001	0,0,0,1,0,0,0	0			0
 µA	µA	microampere	1e-06	0,0,0,1,0,0,0	0		uA	0
 kA	kA	kiloampere	1000.0	0,0,0,1,0,0,0	0			0
