@@ -1,6 +1,8 @@
 # WYSIWYG Calculation Pad
 
 A Windows engineering scratchpad for placing equations, notes and 3D surfaces on a worksheet. Calculations run locally. Definitions are evaluated from top to bottom, then left to right at the same height.
+Note1: Still under construction... trying to move on web version...
+Note2:If you build on this project, I’d appreciate a link back to the original repository.
 
 ## Run on Windows
 
