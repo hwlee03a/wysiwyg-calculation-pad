@@ -2,7 +2,7 @@
 
 An engineering worksheet for the browser and Windows. Write equations on the page, define quantities with units, and plot measured data or computed solutions. Both editors use the same C# engine on your device. The browser app runs on GitHub Pages and performs calculations and file operations locally.
 
-**[Open Calculation Pad](https://hwlee03a.github.io/wysiwyg-calculation-pad/)** · **[User manual (English)](docs/USER_MANUAL.en.md)** · **[사용자 매뉴얼 (한국어)](docs/USER_MANUAL.ko.md)** · **[Windows app ZIP · 0.3.2](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46672757199/artifacts/15502330412)**
+**[Open Calculation Pad](https://hwlee03a.github.io/wysiwyg-calculation-pad/)** · **[User manual (English)](docs/USER_MANUAL.en.md)** · **[사용자 매뉴얼 (한국어)](docs/USER_MANUAL.ko.md)** · **[Windows app ZIP · 0.3.3](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46676559650/artifacts/15503196284)**
 
 ## What you can calculate
 
