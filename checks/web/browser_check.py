@@ -41,7 +41,10 @@ class ProjectSite(SimpleHTTPRequestHandler):
 def check(site_url, chromium):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
-        plot_worker_recovery(browser, site_url)
+        # Inject startup delays and bridge failures on the local build. Exercise the
+        # public Pages origin with Chrome's normal caching, redirects and asset requests.
+        if urlsplit(site_url).hostname == "127.0.0.1":
+            plot_worker_recovery(browser, site_url)
         context = browser.new_context(service_workers="block")
         page = context.new_page()
         requests = []
@@ -53,9 +56,17 @@ def check(site_url, chromium):
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" and
                 "Unhandled exception rendering component" in msg.text else None)
 
-        page.goto(site_url)
+        failed_resources = []
+        page.on("requestfailed", lambda req: failed_resources.append((req.url, req.failure)))
+        page.on("response", lambda res: failed_resources.append((res.url, res.status)) if res.status >= 400 else None)
+        response = page.goto(site_url)
         result = page.locator('.sheet-region[data-kind="Math"] output').first
-        expect(result).to_have_text("1 MPa", timeout=60_000)
+        try:
+            expect(result).to_have_text("1 MPa", timeout=60_000)
+        except AssertionError:
+            print("Worksheet startup:", page.url, response.status if response else None,
+                  page.locator("body").inner_text()[:500], failed_resources[:8], errors[:4], flush=True)
+            raise
         page.wait_for_function("window.worksheetWorker?.ready === true", timeout=60_000)
         page.wait_for_load_state("networkidle")
         for method, url in requests:
