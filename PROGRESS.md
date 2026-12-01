@@ -11,11 +11,11 @@
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
 | 19 | 공통 코어와 호스트 분리 | 새 경로에서 Release 빌드 | 단일 식 계산 구현 · 브라우저 검사 통과 | 두 앱이 같은 코어·단위표·수식 편집 규칙을 참조한다. 공통 검사 13/13, [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46623779683). [브라우저 검사](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46624054719)에서 저장소 하위 경로로 앱을 열어 오프라인 계산, 차원·구문 오류와 복구를 확인했다. |
-| 22 | **수식 편집 1순위** · 첨자 3종 삽입·선언 변수 | 계획 · 높은 우선순위 | 계획 · 높은 우선순위 | 키 안내가 있는 메뉴 또는 키보드로 거듭제곱·이름용 아래첨자·이름용 위아래첨자(양쪽 공란 허용)를 삽입한다. 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
-| 23 | **수식 편집 1순위** · 기준선 XOR와 비트 연산 표시 | 계획 · 높은 우선순위 | 계획 · 높은 우선순위 | 5³ = 125, `5^3` = 6. 비트 연산을 포함한 식에 왼쪽 위 `BIT_OPERATION` 태그·필수 테두리·옅은 노란 내부 배경을 표시한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#bit-operation) |
-| 24 | Insert의 괄호·분수 및 가변 분수선 | 기존 두 분수·두 괄호 확장 예정 | 편집기 구현 예정 | 소·대·중괄호 및 좌/우형·사선형·상하형 분수를 선택한다. 상하형 선이 긴 분자·분모를 따라 늘고 줄어야 한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#brackets-and-fractions) |
-| 20 | 문서 호환과 웹 스크래치패드 | 기존 편집·파일 기능 유지 | 예정 | 다음 작업은 스트림 I/O와 양방향 .wmws 왕복이다. 이어서 자유 배치·슬롯 편집·자동완성·실행 취소를 Pressure.sm으로 비교한다. |
-| 21 | 표면·인쇄·GitHub Pages | 기존 그래프·인쇄 유지 | [단일 식 데모 공개](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · 표면·인쇄 예정 | main의 브라우저 검사를 통과한 정적 파일을 Pages에 배포한다. 이후 표면 값·시점·페이지 경계의 호환성을 검사한다. |
+| 22 | **수식 편집 1순위** · 첨자 3종 삽입·선언 변수 | 구현 예정 | 구현 · 브라우저 검사 | 키 안내가 있는 메뉴 또는 키보드로 거듭제곱·이름용 아래첨자·이름용 위아래첨자(양쪽 공란 허용)를 삽입한다. 여러 글자·아래첨자 변수의 갈색 이탤릭과 ↑/↓·Tab/Enter 자동완성, 변수의 제곱·세제곱을 확인한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#scripted-variables) |
+| 23 | **수식 편집 1순위** · 기준선 XOR와 비트 연산 표시 | 구현 예정 | 구현 · 브라우저 검사 | 5³ = 125, `5^3` = 6. 비트 연산을 포함한 식에 왼쪽 위 `BIT_OPERATION` 태그·필수 테두리·옅은 노란 내부 배경을 표시한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#bit-operation) |
+| 24 | Insert의 괄호·분수 및 가변 분수선 | 기존 두 분수·두 괄호 확장 예정 | 구현 · 브라우저 검사 | 소·대·중괄호 및 좌/우형·사선형·상하형 분수를 선택한다. 상하형 선이 긴 분자·분모를 따라 늘고 줄어야 한다. [공통 인수 기준](DETAILED_IMPLEMENTATION_SPEC.md#brackets-and-fractions) |
+| 20 | 문서 호환과 웹 스크래치패드 | 기존 편집·파일 기능 유지 | 구현 · 로컬 파일 왕복 검사 | 다중 영역, 위치 기반 재계산, SMath 압력 예제 편집, 실행 취소와 .wmws 재열기를 검사한다. |
+| 21 | 표면·인쇄·GitHub Pages | 기존 그래프·인쇄 유지 | [웹 계산지](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · 표면·페이지 인쇄 구현 | main의 브라우저 검사를 통과한 정적 파일을 Pages에 배포한다. 이후 표면 값·시점·페이지 경계의 호환성을 검사한다. |
 
 [웹 구현 계획과 변수별 인터페이스](docs/WEB_IMPLEMENTATION_PLAN.md) · [Windows 검사](.github/workflows/windows.yml) · [브라우저 검사](.github/workflows/web.yml)
 
@@ -78,3 +78,4 @@
 | 2026-12-01 | 22 | 위첨자·이름용 아래첨자, 선언 변수 강조·자동완성, 선언 변수의 거듭제곱을 두 앱의 수식 편집 첫 작업으로 계획했다. |
 | 2026-12-01 | 22–23 | 첨자 3종의 마우스 삽입과 입력키 표시, 이름용 위아래첨자의 빈 칸을 명세했다. 새 수식의 기준선 캐럿을 XOR로 정하고 거듭제곱과 구별하는 표시·호환성 시험을 추가했다. |
 | 2026-12-01 | 24 | Insert에 괄호 및 분수 모양 선택을 추가하고, 상하형 분수선의 자동 측정·편집 시 갱신을 두 앱의 인수 기준에 반영했다. |
+| 2026-12-01 | 20–24 | 브라우저 다중 영역 편집, 공통 수식 명령, 로컬 파일, worker 표면 계산과 페이지별 인쇄를 연결했다. [웹 검사](checks/web/browser_check.py) · [코어 회귀 검사](checks/Worksheet.Checks/InteractiveMathChecks.cs) |

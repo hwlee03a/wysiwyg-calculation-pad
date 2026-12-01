@@ -1,43 +1,113 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 @using Worksheet.Core
+@using System.Globalization
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
-<main>
-    <h1>Calculation Pad</h1>
-    <p>Enter an expression with units. Calculations run in this browser.</p>
-    <form @onsubmit="Calculate" @onsubmit:preventDefault>
-        <label for="expression">Expression</label>
-        <input id="expression" spellcheck="false" autocomplete="off" @bind="expression" @bind:event="oninput" />
-        <label for="unit">Result unit <small>(optional)</small></label>
-        <input id="unit" spellcheck="false" autocomplete="off" @bind="unit" @bind:event="oninput" />
-        <button type="submit">Calculate</button>
-    </form>
-    <section aria-labelledby="result-heading">
-        <h2 id="result-heading">Result</h2>
-        <output aria-live="polite" class="@(answer.Failed ? "error" : "")">@answer.Display</output>
+<header class="masthead">
+    <span class="brand-mark" aria-hidden="true">ƒ</span><h1>Calculation Pad</h1>
+    <span class="local-label">Local worksheet</span>
+</header>
+<div class="command-bar" role="toolbar" aria-label="Worksheet commands">
+    <button @onclick="NewDocument">New worksheet</button>
+    <WorksheetFiles Document="sheet" Opened="OpenDocument" />
+    <span class="separator"></span>
+    <button aria-label="Add math" @onclick='() => Add("Math")'><b>+</b> Math</button>
+    <button aria-label="Add note" @onclick='() => Add("Note")'><b>+</b> Note</button>
+    <button aria-label="Add surface" @onclick='() => Add("Surface")'><b>+</b> Surface</button>
+    <span class="separator"></span>
+    <button disabled="@(undo.Count == 0)" @onclick="Undo">Undo</button>
+    <button disabled="@(redo.Count == 0)" @onclick="Redo">Redo</button>
+    <button @onclick="Print">Print</button>
+</div>
+<main class="workspace">
+    <section class="workbench" aria-label="Worksheet">
+        <div class="bench-head"><h2>Worksheet</h2>
+            <label>Zoom <select aria-label="Zoom" @bind="zoom">
+                @foreach (var z in new[] { 50, 75, 100, 125, 150 }) { <option value="@z">@z%</option> }
+            </select></label>
+        </div>
+        <div class="sheet-scroll">
+            <div class="paper" data-width="@N(sheet.Page.WidthMm)" data-height="@N(sheet.Page.HeightMm)" data-margin="@N(sheet.Page.MarginMm)" @ref="paper" style="@PaperStyle">
+                @foreach (var item in sheet.Regions)
+                {
+
+                    var answer = answers.GetValueOrDefault(item.Id);
+                    <div @key="item.Id" class="sheet-region @(item.Id == selected ? "active" : "") @(item.Kind == "Math" && item.Formula.HasBitOperation ? "worksheet-bit" : "")"
+                         data-region="@item.Id" data-kind="@item.Kind" style="@Position(item)" @onclick="() => Select(item.Id)">
+                        <button class="move-handle" aria-label="@($"Move {item.Kind} region")" title="Drag to move" tabindex="-1">⠿</button>
+                        @if (item.Kind == "Math")
+                        {
+                            @if (item.Formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
+                            <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
+                            @if (answer is { Display.Length: > 0 })
+                            {
+                                <span class="equals">=</span><output class="@(answer.Failed ? "error" : "")">@answer.Display</output>
+                            }
+                        }
+                        else if (item.Kind == "Note")
+                        {
+                            <span class="note-content">@(item.Text.Length == 0 ? "Note" : item.Text)</span>
+                        }
+                        else if (item.Kind == "Surface")
+                        {
+                            <SurfacePanel Region="item" Answer="answer" RegionChanged="UpdateRegion" />
+                        }
+                        else if (item.Kind == "Picture")
+                        {
+                            <img alt="Imported worksheet figure" src="@("data:image/png;base64," + item.Text)" />
+                        }
+                        else { <span class="error">@item.Text</span> }
+                    </div>
+                }
+            </div>
+        </div>
     </section>
+    <aside class="inspector" aria-label="Region editor">
+        @if (Current is { } region)
+        {
+            <div class="inspector-title"><h2>@(region.Kind == "Math" ? "Expression" : region.Kind)</h2></div>
+            @if (region.Kind is "Math" or "Surface")
+            {
+                <MathEditor @ref="editor" @key="region.Id" Region="region" Sheet="sheet" FormulaChanged="value => UpdateFormula(region.Id, value)" />
+            }
+            @if (region.Kind == "Math")
+            {
+                <UnitEditor Value="@region.Unit" ValueChanged="value => UpdateRegion(region with { Unit = value })" />
+                <label>Mode <select value="@region.Mode" @onchange="e => UpdateRegion(region with { Mode = Text(e) })">
+                    @foreach (var mode in new[] { "Numeric", "Simplify", "Expand", "Factor", "Differentiate" }) { <option>@mode</option> }
+                </select></label>
+                @if (region.Mode == "Differentiate")
+                {
+                    <label>Variable <input value="@region.Variable" @onchange="e => UpdateRegion(region with { Variable = Text(e) })" /></label>
+                }
+            }
+            else if (region.Kind == "Note")
+            {
+                <label>Note text <textarea value="@region.Text" @oninput="e => UpdateRegion(region with { Text = Text(e) })"></textarea></label>
+            }
+            else if (region.Kind == "Surface")
+            {
+                <SurfacePanel Region="region" Answer="answers.GetValueOrDefault(region.Id)" Selected="true" SettingsOnly="true" RegionChanged="UpdateRegion" />
+            }
+            <details class="geometry"><summary>Position</summary><div class="field-pair">
+                <label>X position <input type="number" min="0" value="@N(region.X)" @onchange="e => MoveField(region, e, true)" /></label>
+                <label>Y position <input type="number" min="0" value="@N(region.Y)" @onchange="e => MoveField(region, e, false)" /></label>
+            </div></details>
+            <div class="region-actions">
+                <button @onclick="CopyRegion">Copy</button><button disabled="@(copied == null)" @onclick="PasteRegion">Paste</button>
+                <button class="delete" @onclick="DeleteRegion">Delete region</button>
+            </div>
+        }
+        else { <h2>Region editor</h2><p>Select a region or add an expression to begin.</p> }
+        <details class="page-settings"><summary>Page setup</summary>
+            @foreach (var field in new[] { "Width", "Height", "Margin" })
+            {
+                <label>@field (mm) <input type="number" step="any" value="@N(field == "Width" ? sheet.Page.WidthMm : field == "Height" ? sheet.Page.HeightMm : sheet.Page.MarginMm)" @onchange="e => SetPage(field, e)" /></label>
+            }
+        </details>
+        <p role="status" class="status">@status</p>
+    </aside>
 </main>
-
-@code {
-    private string expression = "2 kN / (20 cm²)";
-    private string unit = "MPa";
-    private Answer answer = new();
-
-    protected override void OnInitialized() => Calculate();
-
-    private void Calculate()
-    {
-        try
-        {
-            var region = new Region { Unit = unit.Trim() };
-            var sheet = Sheet.Blank() with { Regions = [region] };
-            var formula = ExpressionEdit.Bind(sheet, region, [], FormulaParser.Parse(expression));
-            sheet = sheet.Replace(region with { Formula = formula });
-            answer = Calculation.Run(sheet)[region.Id];
-        }
-        catch (MathError error)
-        {
-            answer = new(error.Message, Failed: true);
-        }
-    }
-}

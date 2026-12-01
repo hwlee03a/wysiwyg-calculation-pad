@@ -1,0 +1,20 @@
+@using Microsoft.AspNetCore.Components
+@using Worksheet.Core
+@if (ScriptedName.TryParse(Name, out var name))
+{
+    <span class="math-name"><span>@name.Base</span><span class="name-scripts">
+        @if (name.Upper is not null)
+        {
+            <span class="name-upper" data-script="upper" @onclick="() => Pick.InvokeAsync(true)" @onclick:stopPropagation="Pick.HasDelegate">@name.Upper</span>
+        }
+        <span class="name-lower" data-script="lower" @onclick="() => Pick.InvokeAsync(false)" @onclick:stopPropagation="Pick.HasDelegate">@name.Lower</span>
+    </span><span>@name.Tail</span></span>
+}
+else
+{
+    @Name
+}
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public EventCallback<bool> Pick { get; set; }
+}

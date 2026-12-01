@@ -1,6 +1,6 @@
 # WYSIWYG Calculation Pad
 
-An engineering scratchpad with a Windows worksheet editor and an early browser calculator. Both run the same C# engine on your device. The Windows editor places equations, notes and 3D surfaces on a worksheet. Definitions are evaluated from top to bottom, then left to right at the same height.
+An engineering scratchpad with Windows and browser worksheet editors. Both run the same C# engine on your device. Place equations, notes and interactive 3D surfaces on a worksheet. Definitions are evaluated from top to bottom, then left to right at the same height.
 Note1: Still under construction... trying to move on web version...
 Note2:If you build on this project, I’d appreciate a link back to the original repository.
 
@@ -29,12 +29,16 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 |---|---|---|
 | [Worksheet.Core](src/shared/Worksheet.Core) | Worksheet model, expression editing, numeric and symbolic evaluation, units, surface sampling and file formats | .NET 10 |
 | [Worksheet.Wpf](src/windows/Worksheet.Wpf) | Windows editor, file dialogs, 3D viewport and printing | Worksheet.Core |
-| [Worksheet.Web](src/web/Worksheet.Web) | Standalone Blazor WebAssembly app. The current screen evaluates one expression with a requested result unit | Worksheet.Core |
+| [Worksheet.Web](src/web/Worksheet.Web) | Standalone Blazor WebAssembly worksheet editor, local file import/export, surface viewport and paginated printing | Worksheet.Core |
 | [Checks](checks) | Shared engine, Windows UI/print and published browser checks | Respective project |
 
 ## Try the browser calculator
 
-[Open the browser calculator](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Enter an expression and choose a result unit. The calculation runs on your device.
+[Open the browser calculator](https://hwlee03a.github.io/wysiwyg-calculation-pad/). Choose **Open Pressure example**, click the **20** in the area definition and replace it with **40**. The pressure changes from **1 MPa** to **0.5 MPa**. Use **Undo** to restore it.
+
+- Choose **Add math**, **Add note**, or **Add surface**, or double-click blank paper for a math region. Drag a region by its left handle. Click a subexpression on the paper to edit that slot in the side panel.
+- In **Insert**, choose a power, scripted variable name, bracket pair or fraction style. A literal `5^3` is bitwise XOR (6). For a mathematical power (125), type **5 → ^ → Space → 3**. Existing worksheet powers reopen as powers. XOR takes signed 32-bit dimensionless integers.
+- Use **Open worksheet** for local `.wmws`, `.sm` and `.smz` files, **Save .wmws** to download an editable copy, and **Print** for paginated printing or PDF. Use **Save .wmws** before closing the tab. Calculations and file contents stay on your device.
 
 The [web workflow](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/web.yml) tests and publishes the browser app on web changes to `main`, then tests the public URL. You can also select **Run workflow** on `main` to publish the current build.
 

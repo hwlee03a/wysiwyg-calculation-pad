@@ -1,0 +1,192 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@using Worksheet.Core.Graphing
+@using System.Runtime.InteropServices
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@if (!SettingsOnly)
+{
+    <div class="surface-panel" style="@PanelSize">
+        <canvas @ref="canvas" hidden="@(mesh is null)" aria-label="3D surface. Drag to rotate, Shift-drag to pan, scroll to zoom, or double-click to fit. Keyboard: arrow keys rotate, Shift and arrow keys pan, plus and minus zoom, Home fits."
+                title="Drag to rotate · Shift-drag to pan · Scroll to zoom · Double-click to fit" tabindex="0"></canvas>
+        @if (mesh is not null)
+        {
+            <div class="surface-axes">@foreach (var label in labels) { <span>@label</span> }</div>
+        }
+        else
+        {
+            <span class="surface-message" role="status">@(Answer?.Display is { Length: > 0 } message ? message : "Calculating surface…")</span>
+        }
+    </div>
+}
+@if (Selected || SettingsOnly)
+{
+    <details class="surface-settings no-print" @onclick:stopPropagation @onpointerdown:stopPropagation @onkeydown:stopPropagation>
+        <summary>Surface settings</summary>
+        <form @onsubmit="ApplySettings" @onsubmit:preventDefault>
+            <div class="surface-fields">
+                <span></span><span>Min</span><span>Max</span><span>Unit</span><span>Display</span>
+                @for (var i = 0; i < 3; i++)
+                {
+                    var axis = i;
+                    var name = "XYZ"[axis];
+                    <strong>@name</strong>
+                    @if (axis < 2)
+                    {
+                        <input aria-label="@($"{name} minimum")" required @bind="minimum[axis]" />
+                        <input aria-label="@($"{name} maximum")" required @bind="maximum[axis]" />
+                    }
+                    else { <span></span><span></span> }
+                    <input aria-label="@($"{name} sample unit")" required @bind="unit[axis]" />
+                    <input aria-label="@($"{name} display unit")" @bind="display[axis]" />
+                }
+            </div>
+            <label>Samples per axis <input type="number" min="2" max="256" required @bind="samples" /></label>
+            <button type="submit">Apply settings</button>
+            @if (error.Length > 0) { <div role="alert">@error</div> }
+        </form>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public Region Region { get; set; } = default!;
+    [Parameter] public Answer? Answer { get; set; }
+    [Parameter] public bool SettingsOnly { get; set; }
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public EventCallback<Region> RegionChanged { get; set; }
+
+    private ElementReference canvas;
+    private DotNetObjectReference<SurfacePanel>? receiver;
+    private SurfaceSettings? loaded;
+    private Guid loadedRegion;
+    private SurfaceMesh? mesh;
+    private CameraState? sentCamera;
+    private bool dirtyMesh;
+    private string[] minimum = [], maximum = [], unit = [], display = [], labels = [];
+    private double[] low = [], high = [];
+    private int samples;
+    private string error = "";
+    private string PanelSize => FormattableString.Invariant($"width:{(Region.Width > 80 ? Region.Width : 390)}px;height:{(Region.Height > 80 ? Region.Height : 255)}px");
+
+    protected override void OnParametersSet()
+    {
+        var settings = Region.Surface;
+        bool settingsChanged = loaded != settings || loadedRegion != Region.Id;
+        if (settingsChanged)
+        {
+            loaded = settings;
+            loadedRegion = Region.Id;
+            minimum = [settings.XMin, settings.YMin];
+            maximum = [settings.XMax, settings.YMax];
+            unit = [settings.XUnit, settings.YUnit, settings.ZUnit];
+            display = [settings.XDisplay, settings.YDisplay, settings.ZDisplay];
+            samples = settings.Samples;
+            error = "";
+        }
+        if (SettingsOnly) return;
+        bool meshChanged = mesh != Answer?.Mesh;
+        mesh = Answer?.Mesh;
+        if (meshChanged)
+        {
+            dirtyMesh = true;
+            if (mesh is not null)
+            {
+                low = [double.PositiveInfinity, double.PositiveInfinity, double.PositiveInfinity];
+                high = [double.NegativeInfinity, double.NegativeInfinity, double.NegativeInfinity];
+                foreach (var point in mesh.Vertices)
+                {
+                    Accumulate(0, point.X);
+                    Accumulate(1, point.Y);
+                    Accumulate(2, point.Z);
+                }
+            }
+        }
+        if (mesh is not null && (meshChanged || settingsChanged))
+        {
+            var sources = new[] { settings.XUnit, settings.YUnit, settings.ZUnit };
+            var targets = new[] { settings.XDisplay, settings.YDisplay, settings.ZDisplay };
+            labels = Enumerable.Range(0, 3).Select(i =>
+                FormattableString.Invariant($"{("XYZ"[i])}  {UnitDisplay.AxisValue(low[i], sources[i], targets[i]):G4} … {UnitDisplay.AxisValue(high[i], sources[i], targets[i]):G4} {(targets[i].Length == 0 ? sources[i] : targets[i])}")).ToArray();
+        }
+    }
+
+    private void Accumulate(int axis, double value)
+    {
+        low[axis] = Math.Min(low[axis], value);
+        high[axis] = Math.Max(high[axis], value);
+    }
+
+    private float Normalize(int axis, double value)
+    {
+        if (low[axis] == high[axis]) return 0;
+        double span = high[axis] - low[axis];
+        double fraction = double.IsFinite(span) ? (value - low[axis]) / span :
+            (.5 * value - .5 * low[axis]) / (.5 * high[axis] - .5 * low[axis]);
+        return (float)(2 * fraction - 1);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (SettingsOnly) return;
+        if (firstRender)
+        {
+            receiver = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("worksheetSurface.attach", canvas, receiver);
+        }
+        if (dirtyMesh)
+        {
+            dirtyMesh = false;
+            var vertices = new float[(mesh?.Vertices.Count ?? 0) * 3];
+            var indices = new int[mesh?.TriangleIndices.Count ?? 0];
+            if (mesh is not null)
+            {
+                int next = 0;
+                foreach (var point in mesh.Vertices)
+                {
+                    vertices[next++] = Normalize(0, point.X);
+                    vertices[next++] = Normalize(1, point.Y);
+                    vertices[next++] = Normalize(2, point.Z) * .72f;
+                }
+                for (var i = 0; i < indices.Length; i++) indices[i] = mesh.TriangleIndices[i];
+            }
+            await JS.InvokeVoidAsync("worksheetSurface.setMesh", canvas,
+                MemoryMarshal.AsBytes(vertices.AsSpan()).ToArray(), MemoryMarshal.AsBytes(indices.AsSpan()).ToArray());
+        }
+        if (sentCamera != Region.Camera)
+        {
+            var c = sentCamera = Region.Camera;
+            await JS.InvokeVoidAsync("worksheetSurface.setCamera", canvas, c.Yaw, c.Pitch, c.Width, c.PanX, c.PanY);
+        }
+    }
+
+    [JSInvokable]
+    public Task CommitCamera(double yaw, double pitch, double width, double panX, double panY) =>
+        RegionChanged.InvokeAsync(Region with { Camera = new(yaw, pitch, width, panX, panY) });
+
+    private async Task ApplySettings()
+    {
+        try
+        {
+            var s = new SurfaceSettings(minimum[0].Trim(), maximum[0].Trim(), minimum[1].Trim(), maximum[1].Trim(),
+                unit[0].Trim(), unit[1].Trim(), unit[2].Trim(), samples, display[0].Trim(), display[1].Trim(), display[2].Trim());
+            for (int i = 0; i < 3; i++)
+            {
+                UnitDisplay.Resolve(unit[i].Trim());
+                UnitDisplay.AxisValue(0, unit[i].Trim(), display[i].Trim());
+            }
+            error = "";
+            await RegionChanged.InvokeAsync(Region with { Surface = s });
+        }
+        catch (Exception ex) when (ex is MathError or OverflowException) { error = ex.Message; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (receiver is null) return;
+        try { await JS.InvokeVoidAsync("worksheetSurface.detach", canvas); }
+        finally { receiver.Dispose(); }
+    }
+}

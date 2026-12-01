@@ -1,0 +1,84 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@inject IJSRuntime JS
+
+<div class="worksheet-files" role="group" aria-label="Worksheet files">
+    <label for="open-worksheet">Open worksheet</label>
+    <InputFile id="open-worksheet" accept=".wmws,.sm,.smz" OnChange="OpenFile" disabled="@busy" />
+    <button type="button" disabled="@busy" @onclick="OpenExample">Open Pressure example</button>
+    <button type="button" disabled="@busy" @onclick="Save">Save .wmws</button>
+    <span role="status" class="@(failed ? "error" : null)">@status</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Sheet Document { get; set; } = default!;
+    [Parameter, EditorRequired] public EventCallback<Sheet> Opened { get; set; }
+    private string filename = "Worksheet.wmws";
+    private Guid namedDocument;
+    private bool busy, failed;
+    private string status = "";
+
+    private async Task OpenFile(InputFileChangeEventArgs change)
+    {
+        if (change.FileCount == 0) return;
+        await Run(async () =>
+        {
+            var file = change.File;
+            string extension = Path.GetExtension(file.Name);
+            int limit = SheetFile.SizeLimit(extension);
+            if (file.Size > limit) throw new InvalidDataException("Worksheet exceeds the supported file size.");
+            using var input = file.OpenReadStream(limit);
+            using var copy = new MemoryStream((int)file.Size);
+            var buffer = new byte[81920];
+            int count;
+            while ((count = await input.ReadAsync(buffer)) > 0)
+            {
+                if (copy.Length + count > limit) throw new InvalidDataException("Worksheet exceeds the supported file size.");
+                copy.Write(buffer, 0, count);
+            }
+            if (copy.Length != file.Size) throw new InvalidDataException("Incomplete worksheet file.");
+            await Adopt(SheetFile.Read(copy, extension), file.Name);
+        });
+    }
+
+    private Task OpenExample() => Run(async () =>
+    {
+        using var input = typeof(WorksheetFiles).Assembly.GetManifestResourceStream("Examples.Pressure.sm")
+            ?? throw new IOException("The Pressure example is unavailable.");
+        await Adopt(SheetFile.Read(input, ".sm"), "Pressure.sm");
+    });
+
+    private async Task Adopt(Sheet loaded, string sourceName)
+    {
+        await Opened.InvokeAsync(loaded);
+        namedDocument = loaded.DocumentId;
+        filename = Path.ChangeExtension(sourceName, ".wmws");
+        status = $"Opened {sourceName}.";
+    }
+
+    private Task Save() => Run(async () =>
+    {
+        using var output = new MemoryStream();
+        SheetFile.Write(Document, output);
+        string name = Document.DocumentId == namedDocument ? filename : "Worksheet.wmws";
+        await JS.InvokeVoidAsync("downloadWorksheet", name, output.ToArray());
+        status = $"Downloaded {name}.";
+    });
+
+    private async Task Run(Func<Task> action)
+    {
+        if (busy) return;
+        busy = true;
+        failed = false;
+        try { await action(); }
+        catch (Exception ex)
+        {
+            failed = true;
+            status = ex.Message;
+        }
+        finally { busy = false; }
+    }
+}

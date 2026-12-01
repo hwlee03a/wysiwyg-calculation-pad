@@ -1,6 +1,8 @@
 """Exercise the published WASM app at the same depth as the GitHub Pages site."""
 
 import argparse
+import json
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -8,6 +10,9 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+from document_checks import import_pressure, open_bytes, rejected_files, roundtrip, save_document
+from editor_checks import button, calculators, check_reopened_math, names, scripts_and_bits, variants
 
 
 PROJECT_PATH = "/wysiwyg-calculation-pad/"
@@ -38,8 +43,9 @@ def check(site_url, chromium):
         page.on("pageerror", lambda error: errors.append(str(error)))
 
         page.goto(site_url)
-        result = page.locator("output")
+        result = page.locator('.sheet-region[data-kind="Math"] output').first
         expect(result).to_have_text("1 MPa", timeout=60_000)
+        page.wait_for_function("window.worksheetWorker?.ready === true", timeout=60_000)
         page.wait_for_load_state("networkidle")
         for method, url in requests:
             if urlsplit(url).scheme in {"http", "https"}:
@@ -47,22 +53,45 @@ def check(site_url, chromium):
 
         requests.clear()
         context.set_offline(True)
-        expression = page.get_by_label("Expression")
-        button = page.get_by_role("button", name="Calculate")
-        expression.fill("2 kN / (40 cm²)")
-        button.click()
-        expect(result).to_have_text("0.5 MPa")
-        expression.fill("1 m + 2 s")
-        button.click()
-        expect(result).to_contain_text("Incompatible dimensions")
-        expression.fill("(")
-        button.click()
-        expect(result).to_contain_text("Expected")
-        expression.fill("32 °F")
-        page.get_by_label("Result unit").fill("°C")
-        expression.press("Enter")
-        expect(result).to_have_text("0 °C")
-        assert not requests, requests
+        calculators(page)
+        scripts_and_bits(page)
+        variants(page)
+        edited = save_document(page)
+        open_bytes(page, "notations.wmws", json.dumps(edited).encode())
+        expect(page.locator(".worksheet-files [role=status]")).to_have_text("Opened notations.wmws.")
+        check_reopened_math(page)
+        names(page)
+        import_pressure(page)
+        saved = roundtrip(page)
+
+        rejected_files(page, saved)
+
+        canvas = page.locator('canvas[aria-label^="3D surface"]').first
+        expect(canvas).to_have_attribute("data-surface-ready", "true")
+        expect(canvas).to_have_attribute("data-triangles", "8192")
+        assert page.evaluate("window.worksheetWorker.completed > 0")
+        canvas.scroll_into_view_if_needed()
+        rect = canvas.bounding_box()
+        x, y = rect["x"] + rect["width"] / 2, rect["y"] + rect["height"] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 40, y + 20, steps=4)
+        page.mouse.up()
+        changed = save_document(page)
+        original = next(r for r in saved["regions"] if r["kind"] == "Surface")
+        moved = next(r for r in changed["regions"] if r["id"] == original["id"])
+        assert original["camera"]["yaw"] != moved["camera"]["yaw"]
+        page.evaluate("window.print = () => { window.testPrinted = true; }")
+        button(page, "Print").click()
+        page.wait_for_function("window.testPrinted === true")
+        page.emulate_media(media="print")
+        sheets = page.locator(".print-sheet")
+        expect(sheets).to_have_count(2)
+        expect(sheets.first.locator('[data-kind="Surface"] img')).to_be_visible()
+        expect(sheets.last).to_contain_text("현장 메모")
+        pdf = page.pdf(prefer_css_page_size=True, print_background=True)
+        assert pdf.startswith(b"%PDF-") and len(re.findall(rb"/Type\s*/Page\b", pdf)) == 2
+        assert not [(m, u) for m, u in requests if urlsplit(u).scheme in ("http", "https")], requests
         assert not sockets, sockets
         assert not errors, errors
         browser.close()
@@ -75,7 +104,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.target.startswith("https://"):
         check(args.target.rstrip("/") + "/", args.chromium)
-        print("PASS  Live Pages site, offline calculations, errors and recovery")
+        print("PASS  Live Pages site, offline worksheet editing, file compatibility, surface and print")
         raise SystemExit(0)
     wwwroot = Path(args.target)
     if not (wwwroot / "index.html").is_file():
@@ -89,4 +118,4 @@ if __name__ == "__main__":
         finally:
             server.shutdown()
             worker.join()
-    print("PASS  Published app at project path, offline calculations, errors and recovery")
+    print("PASS  Published app at project path, offline worksheet editing, file compatibility, surface and print")

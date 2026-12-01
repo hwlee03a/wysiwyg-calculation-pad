@@ -1,0 +1,279 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@implements IDisposable
+@inject IJSRuntime JS
+
+<div class="math-editor">
+    <div class="math-toolbar">
+        <details class="insert-menu"><summary>Insert</summary>
+            <div class="insert-items">
+                @Command("^", "Power", "^ → Space")
+                @Command("sub", "Subscript (variable name)", "_ → Space")
+                @Command("scripts", "Superscript and subscript (variable name)", "^ → _ → Space")
+                <details><summary>Brackets</summary>
+                    @Command("round", "Parentheses", "( )")
+                    @Command("square", "Square brackets", "[ ]")
+                    @Command("brace", "Braces", "{ }")
+                </details>
+                <details><summary>Fraction</summary>
+                    @Command("/", "Inline", "a/b · /")
+                    @Command("skew", "Skewed", "ᵃ⁄ᵦ · ///")
+                    @Command("frac", "Stacked", "a over b · //")
+                </details>
+            </div>
+        </details>
+        @if (path.Length > 0 || script is not null)
+        {
+            <button type="button" class="math-parent" @onclick="Parent">Select parent</button>
+            <button type="button" class="math-parent" @onclick="() => SelectPath([])">Whole expression</button>
+        }
+    </div>
+    <div class="math-preview @(formula.HasBitOperation ? "bit-operation" : "")">
+        @if (formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
+        <MathNode Node="formula" Sheet="Sheet" Region="Region" Selection="path" SelectedPathChanged="SelectPath" SelectedScriptChanged="SelectScript" />
+    </div>
+    <label>Expression<input disabled="@(module is null)" @ref="input" aria-label="Expression" value="@draft" spellcheck="false" autocomplete="off" /></label>
+    @if (error.Length > 0) { <span class="math-error" role="status">@error</span> }
+    @if (choices.Length > 0)
+    {
+        <div class="math-choices" role="listbox" aria-label="Matching names">
+        @for (int i = 0; i < choices.Length; i++)
+        {
+            int index = i;
+            var choice = choices[i];
+            <button type="button" role="option" aria-selected="@(index == active ? "true" : "false")" @onmousedown:preventDefault @onclick="() => Choose(index)">
+                @if (choice.Unit is { } unit) { <strong class="math-unit">@unit.Symbol</strong><small>@unit.Name · @(unit.Constant ? "Constant" : "Unit") · @UnitDetails(unit)</small> }
+                else { <span class="math-variable"><MathName Name="@choice.Name" /></span><small>Variable</small> }
+            </button>
+        }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Sheet Sheet { get; set; } = null!;
+    [Parameter, EditorRequired] public Region Region { get; set; } = null!;
+    [Parameter] public EventCallback<Expr> FormulaChanged { get; set; }
+
+    ElementReference input;
+    bool disposed;
+    IJSInProcessObjectReference? module;
+    DotNetObjectReference<MathEditor>? self;
+    Expr formula = new("hole", "?");
+    Expr? observed;
+    string draft = "", error = "";
+    int[] path = [];
+    bool? script;
+    int tokenStart, tokenLength, active;
+    EditorChoice[] choices = [];
+    (int Start, int Length)? focus;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(observed, Region.Formula)) return;
+        observed = Region.Formula;
+        formula = observed;
+        path = [];
+        script = null;
+        draft = Editable(formula);
+        error = "";
+        choices = [];
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            self = DotNetObjectReference.Create(this);
+            var imported = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./math-editor.js");
+            if (disposed) { imported.Dispose(); return; }
+            module = imported;
+            module.InvokeVoid("connect", input, self);
+            StateHasChanged();
+            return;
+        }
+        if (focus is { } requested && module is not null)
+        {
+            focus = null;
+            module.InvokeVoid("position", input, draft, requested.Start, requested.Length);
+        }
+    }
+    public void Dispose() { disposed = true; self?.Dispose(); module?.Dispose(); }
+    static string UnitDetails(Unit u) => (u.Constant ? u.Scale.ToString("G7", System.Globalization.CultureInfo.InvariantCulture) + " " : "") + Catalog.DimensionText(u.Dim);
+    RenderFragment Command(string code, string label, string keys) => @<button type="button" @onmousedown:preventDefault @onclick="() => Menu(code)"><span>@label</span><kbd>@keys</kbd></button>;
+    static string Editable(Expr node) => node.Op == "hole" ? "" : node.Source();
+
+    public void SelectPath(int[] selected)
+    {
+        path = selected;
+        script = null;
+        SetDraft(Editable(ExpressionEdit.At(formula, path)), selectAll: true);
+    }
+    public void SelectScript(MathScriptSelection selected)
+    {
+        var node = ExpressionEdit.At(formula, selected.Path);
+        if (!ScriptedName.TryParse(node.Text, out var name)) { SelectPath(selected.Path); return; }
+        path = selected.Path;
+        script = selected.Upper;
+        SetDraft((selected.Upper ? name.Upper : name.Lower) ?? "", selectAll: true);
+    }
+    void SetDraft(string value, bool selectAll)
+    {
+        draft = value;
+        choices = [];
+        error = "";
+        focus = selectAll ? (0, value.Length) : (value.Length, 0);
+        StateHasChanged();
+    }
+    void Parent()
+    {
+        SelectPath(script is null && path.Length > 0 ? path[..^1] : path);
+    }
+    void Baseline()
+    {
+        if (script is null && path.Length > 0) path = path[..^1];
+        script = null;
+        SetDraft(Editable(ExpressionEdit.At(formula, path)), selectAll: false);
+    }
+
+    void Publish(Expr value)
+    {
+        if (ExpressionEdit.At(formula, path) == value) return;
+        formula = ExpressionEdit.Replace(formula, path, value);
+        observed = formula;
+        _ = FormulaChanged.InvokeAsync(formula);
+    }
+
+    bool Apply(string text)
+    {
+        draft = text;
+        error = "";
+        try
+        {
+            if (script is { } upper)
+            {
+                var node = ExpressionEdit.At(formula, path);
+                if (!ScriptedName.TryParse(node.Text, out var name)) throw new MathError("Select a variable name.");
+                name = upper ? name with { Upper = text } : name with { Lower = text };
+                if (!ScriptedName.TryParse(name.Key, out _)) throw new MathError("Use letters, digits or underscores in a name script.");
+                Publish(node with { Text = name.Key });
+            }
+            else
+            {
+                var parsed = text.Trim().Length == 0 ? new Expr("hole", "?") : FormulaParser.ParseInteractive(text);
+                Publish(ExpressionEdit.Bind(Sheet, Region, path, parsed));
+            }
+            return true;
+        }
+        catch (MathError ex)
+        {
+            error = ex.Message;
+            if (script is null) Publish(new Expr("hole", "?"));
+            return false;
+        }
+    }
+    [JSInvokable] public void Typed(string text, int caret)
+    {
+        Apply(text);
+        var token = EditorChoice.Token(text, caret);
+        (tokenStart, tokenLength) = (token.Start, token.Length);
+        choices = script is not null || token.Prefix.Length == 0 ? [] :
+            ExpressionEdit.VisibleVariables(Sheet, Region, token.Prefix).Select(n => new EditorChoice(n, null))
+            .Concat(Catalog.Find(token.Prefix).Select(u => new EditorChoice(u.Id, u))).ToArray();
+        active = 0;
+        StateHasChanged();
+    }
+    [JSInvokable] public void Dismiss() { choices = []; StateHasChanged(); }
+    void Choose(int index)
+    {
+        var choice = choices[index];
+        ReplaceToken((choice.Unit is null ? "$" : "@") + choice.Name);
+    }
+    void ReplaceToken(string replacement)
+    {
+        var value = draft.Remove(tokenStart, tokenLength).Insert(tokenStart, replacement);
+        choices = [];
+        Apply(value);
+        focus = (tokenStart + replacement.Length, 0);
+        StateHasChanged();
+    }
+    [JSInvokable] public bool Key(string key, string text, int start, int end)
+    {
+        if (key == " " && start == end && script is null)
+        {
+            string before = text[..start];
+            var (count, cmd) = before.EndsWith("^_", StringComparison.Ordinal) ? (2, "scripts") :
+                before.EndsWith('^') ? (1, "^") : before.EndsWith('_') ? (1, "sub") : (0, "");
+            if (count > 0) { Insert(text.Remove(start-count, count), start-count, 0, cmd); return true; }
+        }
+        if (choices.Length > 0)
+        {
+            switch (key)
+            {
+                case "Tab": case "Enter": Choose(active); return true;
+                case "ArrowDown": active = (active + 1) % choices.Length; StateHasChanged(); return true;
+                case "ArrowUp": active = (active - 1 + choices.Length) % choices.Length; StateHasChanged(); return true;
+                case "Escape": ReplaceToken("$" + text.Substring(tokenStart, tokenLength).TrimStart('@', '$')); return true;
+            }
+        }
+        if (key == "ArrowRight" && start == end && end == text.Length && (path.Length > 0 || script is not null))
+        { Baseline(); return true; }
+        if (key is "ArrowDown" or "ArrowUp")
+        {
+            bool down = key == "ArrowDown";
+            if (script is not null && ScriptedName.TryParse(ExpressionEdit.At(formula, path).Text, out var name)
+                && (down && script == true || !down && script == false && name.Upper is not null))
+            { SelectScript(new(path, !down)); return true; }
+            if (path.Length > 0)
+            {
+                var parent = ExpressionEdit.At(formula, path[..^1]);
+                int index = down ? 1 : 0;
+                if (parent.Op is "frac" or "/" or "skew" && path[^1] != index)
+                { SelectPath([..path[..^1], index]); return true; }
+            }
+        }
+        return false;
+    }
+    void Menu(string command)
+    {
+        int[] range = module?.Invoke<int[]>("range", input) ?? [0, draft.Length];
+        module?.InvokeVoid("closeMenu", input);
+        Insert(draft, range[0], range[1] - range[0], command);
+    }
+    void Insert(string source, int start, int length, string command)
+    {
+        try
+        {
+            if (script is not null) { Baseline(); source = draft; start = 0; length = draft.Length; }
+            var selection = ExpressionEdit.Insert(source, start, length, command);
+            // Resolve the core command's source selection to a structural path.
+            // A marker exists only in this transient parse, never in the worksheet.
+            string marker = "EditorSlot" + Guid.NewGuid().ToString("N");
+            var marked = selection.Source.Remove(selection.Start, selection.Length).Insert(selection.Start, marker);
+            var probe = FormulaParser.ParseInteractive(marked);
+            var parentPath = path;
+            if (!Apply(selection.Source)) { StateHasChanged(); return; }
+            choices = [];
+            if (FindSlot(probe, marker, parentPath) is { } found)
+            {
+                if (found.Script is { } upper) SelectScript(new(found.Path, upper));
+                else SelectPath(found.Path);
+            }
+            else { focus = (selection.Start, selection.Length); StateHasChanged(); }
+        }
+        catch (MathError ex) { error = ex.Message; StateHasChanged(); }
+    }
+    static (int[] Path, bool? Script)? FindSlot(Expr node, string marker, int[] at)
+    {
+        if (node.Text == marker) return (at, null);
+        if (ScriptedName.TryParse(node.Text, out var name))
+        {
+            if (name.Upper == marker) return (at, true);
+            if (name.Lower == marker) return (at, false);
+        }
+        for (int i = 0; i < node.Args.Length; i++)
+            if (FindSlot(node.Args[i], marker, [..at, i]) is { } found) return found;
+        return null;
+    }
+}

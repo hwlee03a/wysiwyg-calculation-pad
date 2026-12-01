@@ -1,0 +1,76 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Worksheet.Core
+@implements IDisposable
+@inject IJSRuntime JS
+<div class="unit-editor">
+    <label>Result unit<input disabled="@(module is null)" @ref="input" aria-label="Result unit" value="@Value" autocomplete="off" spellcheck="false" placeholder="Automatic" /></label>
+    @if (choices.Length > 0)
+    {
+        <div class="math-choices" role="listbox" aria-label="Result units">
+        @for (int i = 0; i < choices.Length; i++)
+        {
+            int index = i;
+            <button type="button" role="option" aria-selected="@(index == active ? "true" : "false")" @onmousedown:preventDefault @onclick="() => Choose(index)">@choices[i]</button>
+        }
+        </div>
+    }
+</div>
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    ElementReference input;
+    bool disposed;
+    IJSInProcessObjectReference? module;
+    DotNetObjectReference<UnitEditor>? self;
+    Unit[] choices = [];
+    int active, tokenStart, tokenLength;
+    string current = "";
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        self = DotNetObjectReference.Create(this);
+        var imported = await JS.InvokeAsync<IJSInProcessObjectReference>("import", "./math-editor.js");
+        if (disposed) { imported.Dispose(); return; }
+        module = imported;
+        module.InvokeVoid("connect", input, self);
+        StateHasChanged();
+    }
+    [JSInvokable] public void Typed(string text, int caret)
+    {
+        current = text;
+        var token = EditorChoice.Token(text, caret);
+        if (caret == text.Length && text.Length > 0 && Catalog.Find(text).Any())
+            token = (0, text.Length, text);
+        (tokenStart, tokenLength) = (token.Start, token.Length);
+        choices = token.Prefix.Length == 0 ? [] : Catalog.Find(token.Prefix).Where(u => !u.Constant).ToArray();
+        active = 0;
+        _ = ValueChanged.InvokeAsync(text);
+        StateHasChanged();
+    }
+    [JSInvokable] public void Dismiss() { choices = []; StateHasChanged(); }
+    [JSInvokable] public bool Key(string key, string text, int start, int end)
+    {
+        if (choices.Length == 0) return false;
+        switch (key) {
+            case "ArrowDown": active = (active + 1) % choices.Length; break;
+            case "ArrowUp": active = (active - 1 + choices.Length) % choices.Length; break;
+            case "Enter": case "Tab": Choose(active); break;
+            case "Escape": choices = []; break;
+            default: return false;
+        }
+        StateHasChanged();
+        return true;
+    }
+    void Choose(int index)
+    {
+        var unit = choices[index];
+        var replacement = Catalog.Lookup(unit.Symbol)?.Id == unit.Id ? unit.Symbol : unit.Id;
+        string text = current.Remove(tokenStart, tokenLength).Insert(tokenStart, replacement);
+        choices = [];
+        _ = ValueChanged.InvokeAsync(text);
+        module?.InvokeVoid("position", input, text, tokenStart + replacement.Length, 0);
+    }
+    public void Dispose() { disposed = true; self?.Dispose(); module?.Dispose(); }
+}

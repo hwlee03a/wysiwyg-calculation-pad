@@ -1,0 +1,82 @@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Worksheet.Core
+
+<span class="math-node @(Selection is not null && Selection.SequenceEqual(Path) ? "chosen" : "")" data-path="@string.Join(".", Path)" data-op="@Node.Op" @onclick="() => SelectedPathChanged.InvokeAsync(Path)" @onclick:stopPropagation="SelectedPathChanged.HasDelegate">
+@if (Rank < Minimum)
+{
+    <MathFence>@Body</MathFence>
+}
+else
+{
+    @Body
+}
+</span>
+@code {
+    [Parameter, EditorRequired] public Expr Node { get; set; } = null!;
+    [Parameter] public Sheet? Sheet { get; set; }
+    [Parameter] public Region? Region { get; set; }
+    [Parameter] public int[] Path { get; set; } = [];
+    [Parameter] public int[]? Selection { get; set; }
+    [Parameter] public EventCallback<int[]> SelectedPathChanged { get; set; }
+    [Parameter] public EventCallback<MathScriptSelection> SelectedScriptChanged { get; set; }
+    [Parameter] public int Minimum { get; set; }
+    [Parameter] public IReadOnlySet<string>? Declarations { get; set; }
+
+    IReadOnlySet<string> declared = new HashSet<string>();
+    protected override void OnParametersSet()
+    {
+        declared = Declarations ?? (Sheet is not null && Region is not null
+            ? ExpressionEdit.VisibleVariables(Sheet, Region).ToHashSet() : new HashSet<string>());
+    }
+    int Rank => Node.Op switch { ":=" => 1, "xor" => 2, "+" or "-" => 3, "*" or "/" => 4, "neg" => 5, "^" => 6, _ => 10 };
+    bool IsDeclared => declared.Contains(Node.Text) || (Region?.Formula.Op == ":=" && Path.SequenceEqual(new[] { 0 }));
+    Task Script(bool upper) => SelectedScriptChanged.HasDelegate
+        ? SelectedScriptChanged.InvokeAsync(new MathScriptSelection(Path, upper)) : SelectedPathChanged.InvokeAsync(Path);
+
+    RenderFragment Part(int i, int precedence = 0) => @<MathNode Node="@Node.Args[i]" Path="@((int[])[.. Path, i])"
+        Selection="Selection" Minimum="precedence" Region="Region" Declarations="declared"
+        SelectedPathChanged="SelectedPathChanged" SelectedScriptChanged="SelectedScriptChanged" />;
+
+    RenderFragment Body => @<text>
+    @switch (Node.Op)
+    {
+        case "number": <span>@Node.Text</span> break;
+        case "hole": <span class="math-hole" aria-label="Empty slot">□</span> break;
+        case "unit":
+            var unit = Catalog.Lookup(Node.Text);
+            <strong class="math-unit" title="@unit">@((unit?.Symbol) ?? Node.Text)</strong>
+            break;
+        case "name": case "variable":
+            <span class="@(IsDeclared ? "math-variable" : "")"><MathName Name="@Node.Text" Pick="Script" /></span>
+            break;
+        case "round": case "square": case "brace": <MathFence Shape="@Node.Op">@Part(0)</MathFence> break;
+        case "^": <span class="math-power">@Part(0, 7)<sup>@Part(1)</sup></span> break;
+        case "frac": <span class="math-stacked"><span class="numerator">@Part(0)</span><span class="fraction-bar"></span><span class="denominator">@Part(1)</span></span> break;
+        case "skew": <span class="math-skew"><span>@Part(0, 5)</span><span>⁄</span><span>@Part(1, 5)</span></span> break;
+        case "neg": <span>−</span>@Part(0, 5) break;
+        case "call":
+            @if (Node.Text == "sqrt" && Node.Args.Length == 1)
+            {
+                <span>√</span><span class="radicand">@Part(0)</span>
+            }
+            else
+            {
+                var log = Node.Text == "log" && Node.Args.Length == 2;
+                <span>@Node.Text</span>
+                @if (log) { <sub>@Part(1)</sub> }
+                <MathFence>@for (int i = 0; i < (log ? 1 : Node.Args.Length); i++)
+                    {
+                        if (i > 0) { <span>, </span> }
+                        @Part(i)
+                    }</MathFence>
+            }
+            break;
+        default:
+            @Part(0, Rank)
+            <span class="math-operator">@(Node.Op switch { "*" => "·", "-" => "−", "xor" => "^", _ => Node.Op })</span>
+            @Part(1, Rank + 1)
+            break;
+    }
+    </text>;
+}
