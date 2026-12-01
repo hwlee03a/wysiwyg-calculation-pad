@@ -260,3 +260,21 @@ def function_and_modes(page):
     assert_result(page, 4, "(x − 1)(x + 1)")
     mode.select_option("Differentiate")
     assert_result(page, 4, "2x")
+    expect(math_rows(page).nth(4).get_by_text("→", exact=True)).to_be_visible()
+
+    button(page, "Add math").click()
+    field = expression(page)
+    field.fill("81")
+    field.press("ControlOrMeta+a")
+    menu(page, "Square root")
+    row = math_rows(page).last
+    expect(row.locator(".radicand")).to_have_text("81")
+    expect(row.locator("output")).to_have_text("9")
+
+    button(page, "Add math").click()
+    field.fill("8")
+    field.press("ControlOrMeta+a")
+    menu(page, "Logarithm with base")
+    field.press_sequentially("2")
+    expect(row.locator("sub")).to_have_text("2")
+    expect(row.locator("output")).to_have_text("3")

@@ -32,6 +32,7 @@ button:disabled { opacity: .45; cursor: default; }
 .sheet-region img { max-width: 100%; }
 .move-handle { position: absolute; left: -20px; top: 0; background: transparent; border: 0; color: #436559; padding: 0; width: 19px; min-height: 28px; cursor: grab; touch-action: none; opacity: 0; }
 .sheet-region:hover .move-handle, .sheet-region.active .move-handle { opacity: 1; }
+.math-line { display: flex; align-items: center; gap: .35rem; }
 output, .equals { font: 1.13rem "Cambria Math", Cambria, Georgia, serif; }
 .error { color: #9e342a; font: .9rem system-ui, sans-serif; }
 .note-content { white-space: pre-wrap; overflow-wrap:anywhere; }

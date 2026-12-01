@@ -76,6 +76,13 @@ public static partial class ExpressionEdit
             int slot = text.IndexOf(upper ? "^{" : "_{", StringComparison.Ordinal) + 2;
             return Result(text, slot, (upper ? name.Upper! : name.Lower).Length);
         }
+        if (command == "sqrt")
+            return Result($"sqrt({operand})", 5, operand.Length);
+        if (command == "log")
+        {
+            string call = $"log({operand}, ?)";
+            return operand == "?" ? Result(call, 4, 1) : Result(call, call.Length - 2, 1);
+        }
         if (command is "round" or "square" or "brace")
         {
             var (open, close) = command switch { "round" => ("(", ")"), "square" => ("[", "]"), _ => ("{", "}") };

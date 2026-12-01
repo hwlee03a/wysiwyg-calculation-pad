@@ -97,8 +97,11 @@ internal sealed class WpfEditorChecks(MainWindow window)
         Press(Editor, Key.Enter);
 
         var bits = Add();
-        Type(bits, "5^3");
+        Type(bits, "5");
         Press(bits, Key.Enter);
+        Type(Paper, "^");
+        Type(Editor, "3");
+        Press(Editor, Key.Enter);
 
         var name = Add();
         Type(name, "mass");

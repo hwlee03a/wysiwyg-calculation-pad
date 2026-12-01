@@ -93,6 +93,17 @@ def import_pressure(page):
     expect(page.get_by_text("1 MPa", exact=True)).to_be_visible()
 
 
+def check_annotation(page):
+    annotated = b"""<worksheet><regions type="content"><region left="24" top="48">
+      <math><input><e type="operand">12</e></input>
+      <description lang="eng"><p>Measured at the inlet.</p></description></math>
+    </region></regions></worksheet>"""
+    open_bytes(page, "annotation.sm", annotated)
+    row = page.locator('.sheet-region[data-kind="Math"]')
+    expect(row.locator("output")).to_have_text("12")
+    expect(row.get_by_text("Measured at the inlet.", exact=True)).to_be_visible()
+
+
 def roundtrip(page):
     legacy = legacy_document()
     open_bytes(page, "legacy.wmws", json.dumps(legacy).encode())

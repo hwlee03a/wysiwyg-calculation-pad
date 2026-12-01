@@ -41,11 +41,16 @@
                         @if (item.Kind == "Math")
                         {
                             @if (item.Formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
-                            <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
-                            @if (answer is { Display.Length: > 0 })
-                            {
-                                <span class="equals">=</span><output class="@(answer.Failed ? "error" : "")">@answer.Display</output>
-                            }
+                            <div class="math-region-body">
+                                <div class="math-line">
+                                    <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
+                                    @if (answer is { Display.Length: > 0 })
+                                    {
+                                        <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span><output class="@(answer.Failed ? "error" : "")">@answer.Display</output>
+                                    }
+                                </div>
+                                @if (item.Text.Length > 0) { <div class="note-content">@item.Text</div> }
+                            </div>
                         }
                         else if (item.Kind == "Note")
                         {
