@@ -59,7 +59,14 @@ public static class Calculation
                     scope = scope.Set(defining, binding);
                     defining = null; // A display error must not invalidate the binding.
                 }
-                var answer = matrix != null ? new Answer(matrix.Format(r.Unit, r.ResultFormat, r.Digits), Matrix: matrix) : Display(scalar!.Value, r);
+                Answer answer;
+                if (matrix == null) answer = Display(scalar!.Value, r);
+                else
+                {
+                    var display = SolverNotation.MethodFor(n) != null && !previous.Items.ContainsKey(n.Text)
+                        ? SolverNotation.FormatRoots(r, matrix) : matrix.Format(r.Unit, r.ResultFormat, r.Digits);
+                    answer = new(display, Matrix: matrix);
+                }
                 if (matrix != null && expression.Op == "call" && expression.Text == "minimize" && !previous.Items.ContainsKey("minimize"))
                 {
                     var minimum = AdvancedEvaluation.ObjectiveAt(expression, matrix, previous, token);

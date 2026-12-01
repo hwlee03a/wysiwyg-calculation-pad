@@ -63,6 +63,8 @@ def workbench(page):
     form.get_by_label("Residual or equation").fill("x*x+1")
     form.get_by_label("Initial guess").fill("0")
     failure = commit(form)
+    expect(failure.locator(".solver-input-label")).to_have_text("Solve equation")
+    expect(failure.locator(".solver-arrow, .solver-output-label, output")).to_have_count(0)
     expect(failure.locator(".cell-diagnostics")).to_be_visible()
     expect(page.locator(".solver-hint")).to_contain_text("initial guess")
     insert("Equation solver")
@@ -73,6 +75,8 @@ def workbench(page):
     form.get_by_label("Lower bound").fill("1")
     form.get_by_label("Upper bound").fill("5")
     solved = commit(form)
+    expect(solved.locator(".solver-arrow")).to_have_text("→")
+    expect(solved.locator(".solver-output-label")).to_have_text("Solution")
     expect(solved.locator("output")).to_contain_text("3")
     expect(solved.locator(".cell-diagnostics")).to_have_count(0)
 

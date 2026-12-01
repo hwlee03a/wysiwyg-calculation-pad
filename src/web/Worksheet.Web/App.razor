@@ -39,6 +39,7 @@
 
                     var answer = answers.GetValueOrDefault(item.Id);
                     var display = CellDisplay.For(item, answer);
+                    var solver = SolverNotation.For(item, sheet);
                     @if (item.Kind == "Area" && !item.Collapsed)
                     {
                         <div aria-hidden="true" class="area-end" style="left:@(N(item.X))px;top:@(N(Layout.DisplayY(item.Y + item.Height)))px"></div>
@@ -57,11 +58,17 @@
                             }
                             @if (item.Formula.HasBitOperation) { <span class="bit-tag">BIT_OPERATION</span> }
                             <div class="math-region-body">
-                                <div class="math-line">
-                                    <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
+                                <div class="math-line @(solver != null ? "solver-line" : "")">
+                                    @if (solver != null) { <span class="solver-input-label">Solve equation</span> }
+                                    <MathNode Solver="solver" Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
                                     @if (display.Result.Length > 0)
                                     {
-                                        <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span>
+                                        @if (solver != null)
+                                        {
+                                            <span class="solver-arrow" aria-hidden="true">→</span>
+                                            <span class="solver-output-label">Solution</span>
+                                        }
+                                        else { <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span> }
                                         @if (answer?.Value is not null)
                                         {
                                             <NumericResult Display="@display.Result" Unit="@item.Unit" Selected="@(selected == item.Id)"

@@ -52,7 +52,7 @@ Choose **Examples** in the toolbar to open a worksheet. The same seven worksheet
 |---|---|
 | [Pressure under load](examples/Pressure.sm) | Double the area from 20 to 40 cm². Pressure falls from 1 to 0.5 MPa. |
 | [Unit conversions](examples/UnitConversions.wmws) | Raise the pump rate from 2 to 3 L/s. The 180 L tank fills in 1 minute. |
-| [Equation solving](examples/EquationSolving.wmws) | Change the target area from 9 to 16. Compare both algebraic roots with the positive root from Newton and bracketed searches. |
+| [Equation solving](examples/EquationSolving.wmws) | Change the target area from 9 to 16. Read the equation on the left and its solutions after the arrow. Compare both algebraic roots with the positive root from Newton and bracketed searches. |
 | [Integration and differentiation](examples/Calculus.wmws) | Change elapsed time from 2 to 3 s. Both integrals give 27 m of travel and the derivative gives 18 m/s². |
 | [Piecewise functions](examples/PiecewiseFunctions.wmws) | Give the tension-only spring a negative extension. Its force drops to zero. |
 | [Matrices and data plots](examples/MatrixDataPlots.wmws) | Edit the last survey temperature from 40 to 80. The mean rises to 35 and the XYZ plot updates its color scale. |

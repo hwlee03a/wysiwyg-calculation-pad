@@ -30,6 +30,7 @@ internal static class AdvancedWorksheetChecks
         Add("balance(z) := z*z - coef");
         Add("coef := 16");
         var namedRoots = Add("solve(balance(t),t)");
+        var shownSteps = Add("solve(t*t=coef,t)", substitution:true, format:"Fixed", digits:2);
         var guess = Add("newton(exp(x)+1,x,0)");
         var fallback = Add("bracket(cos(x)-x,x,0,1)");
         var sys = Add("system(vec(x+y==3,x-y==1),vec(x,y),vec(0,0))");
@@ -45,6 +46,8 @@ internal static class AdvancedWorksheetChecks
         var fmt = Add("2/3=", format:"Fixed", digits:3);
         var eng = Add("999999.99", format:"Engineering", digits:2);
         var last = Add("3+4=");
+        Add("solve(a,b) := vec(a,b)");
+        var custom = Add("solve(7,3)");
         using var stream = new MemoryStream();
         SheetFile.Write(sheet, stream);
         var result = Calculation.Run(SheetFile.Read(stream, ".wmws"));
@@ -55,6 +58,10 @@ internal static class AdvancedWorksheetChecks
         Near(outside,20); Near(inside,1); Near(guard,0);
         Near(lazy,7); Near(clip,12); Require(A(mismatch).Failed);
         Require(A(eq).Matrix is { Rows: 4 } roots && roots.Cells.Select(q => Math.Round(q.Value, 8)).SequenceEqual([-2d,-1,1,2]));
+        Require(A(eq).Display == "{ -2, -1, 1, 2 }" && SolverNotation.For(eq, sheet) is { ShowEqualsZero: false });
+        Require(SolverNotation.For(namedRoots, sheet) is { Method: "Automatic", ShowEqualsZero: true });
+        Require(A(shownSteps).Display.Contains("16") && A(shownSteps).Display.EndsWith("{ -4.00, 4.00 }"));
+        Require(SolverNotation.For(custom, sheet) == null && A(custom).Display.StartsWith("[ 7 ]"));
         Require(A(namedRoots).Matrix is { Rows: 2 } both && both.Cells.Select(q => q.Value).SequenceEqual([-3d, 3]));
         Require(A(guess).Failed && A(guess).Display.Contains("Graph")); Near(fallback,.7390851332);
         Require(A(sys).Matrix is { Rows: 2 } pair && Math.Abs(pair[0,0].Value-2) < 1e-7 && Math.Abs(pair[1,0].Value-1) < 1e-7);

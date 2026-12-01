@@ -88,6 +88,8 @@ Select a math cell and open **Insert**. Choose a tool, fill in its fields, then 
 | **Constrained minimization** | Objective `x*x+y*y`, variables `x, y`, initial point `0, 0`, bounds `-5, -5` and `5, 5`, inequality `x+y-2`. | Minimizing point approximately **(1, 1)**. Inequalities mean expression ≥ 0 and equality residuals mean expression = 0. Leave unused constraint lists blank. This is a local search. |
 | **ODE** | Derivatives `v, -x`, time variable `t`, state variables `x, v`, initial values `1, 0`, start `0`, end `3.141592653589793`, steps `12`. | A table of 13 rows with columns **t, x, v**. The last state is approximately **(−1, 0)**. Steps sets output intervals. Integration adapts its internal step size. |
 
+On the paper, **Solve equation** shows the equation with the unknown and method underneath. A residual such as `x*x-9` is shown equal to zero. Follow the arrow to **Solution**. Several real roots appear together in braces. Click the starting guess or either end of the interval to edit it. [View the three solver layouts](images/equation-solver.png)
+
 Large matrix results show a preview. To inspect the oscillator’s final state, enter the following definition in a math cell. In a cell below it, `at(trajectory,13,2)` gives approximately −1 and `at(trajectory,13,3)` approximately 0. You can also select `trajectory` as a **Matrix columns** plot source with X column 1 and Y column 2.
 
 ```text

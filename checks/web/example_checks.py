@@ -6,6 +6,7 @@ from playwright.sync_api import expect
 
 from document_checks import save_document
 from editor_checks import expression
+from solver_checks import solver_example
 
 
 FILES = (
@@ -38,8 +39,7 @@ def example_gallery(page):
             answer(r"120 L/min")
             answer(r"1\.5 min")
         elif filename == "EquationSolving.wmws":
-            answer(r"[−-]3\b")
-            answer(r"^(?:≈\s*)?3$")
+            solver_example(page)
         elif filename == "Calculus.wmws":
             answer(r"8 m$")
             answer(r"12 m/s²")

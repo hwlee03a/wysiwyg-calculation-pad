@@ -26,6 +26,42 @@ internal static class MathView
         foreach (var c in children) panel.Children.Add(c);
         return panel;
     }
+    private static TextBlock SolverLabel(string text, bool heading = false) => new()
+    {
+        Text = text, FontFamily = new FontFamily("Segoe UI"), FontSize = heading ? 12 : 13,
+        FontWeight = heading ? FontWeights.SemiBold : FontWeights.Normal,
+        Foreground = new SolidColorBrush(Color.FromRgb(67, 90, 81)), VerticalAlignment = VerticalAlignment.Center
+    };
+
+    internal static Grid SolverLine(FrameworkElement formula, FrameworkElement? solution)
+    {
+        var grid = new Grid();
+        grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        grid.RowDefinitions.Add(new() { Height = GridLength.Auto });
+        for (int i = 0; i < 3; i++) grid.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
+        grid.ColumnDefinitions[0].MinWidth = 192;
+        void Place(FrameworkElement element, int row, int column)
+        {
+            Grid.SetRow(element, row);
+            Grid.SetColumn(element, column);
+            element.VerticalAlignment = VerticalAlignment.Top;
+            grid.Children.Add(element);
+        }
+        var inputLabel = SolverLabel("Solve equation", heading: true);
+        inputLabel.Margin = new Thickness(0, 0, 0, 3);
+        Place(inputLabel, 0, 0);
+        Place(formula, 1, 0);
+        if (solution != null)
+        {
+            Place(SolverLabel("Solution", heading: true), 0, 2);
+            var arrow = Label("→", 24);
+            arrow.Margin = new Thickness(16, 0, 16, 0);
+            Place(arrow, 1, 1);
+            Place(solution, 1, 2);
+        }
+        return grid;
+    }
+
     private static FrameworkElement Fence(string open, FrameworkElement body, string close, double size)
     {
         var grid = new Grid();
@@ -103,7 +139,7 @@ internal static class MathView
     }
 
     internal static FrameworkElement Render(Expr root, Action<int[], bool>? pick = null, int[]? selection = null,
-        IReadOnlySet<string>? declarations = null, Action<int[], bool>? pickScript = null)
+        IReadOnlySet<string>? declarations = null, Action<int[], bool>? pickScript = null, SolverNotation? solver = null)
     {
         FrameworkElement Draw(Expr n, int[] path, double size, int parent = 0, string holeText = "□")
         {
@@ -149,6 +185,33 @@ internal static class MathView
                     power.VerticalAlignment = VerticalAlignment.Top;
                     var basis = Part(0, precedence: 7); basis.Margin = new Thickness(0, size * .4, 0, 0);
                     result = Row(basis, power); break;
+                case "call" when solver != null && path.Length == 0:
+                    var equation = Row(Part(0));
+                    if (solver.ShowEqualsZero) equation.Children.Add(Label(" = 0", size));
+                    var settings = Row(SolverLabel("for "), Part(1, 15));
+                    var method = new Border
+                    {
+                        Child = SolverLabel(solver.Method), BorderBrush = Brushes.DarkGray,
+                        BorderThickness = new Thickness(1, 0, 0, 0), Padding = new Thickness(10, 0, 0, 0),
+                        Margin = new Thickness(10, 0, 0, 0)
+                    };
+                    settings.Children.Add(method);
+                    if (n.Args.Length >= 3)
+                    {
+                        var qualifier = SolverLabel(n.Args.Length == 3 ? "start " : "in [");
+                        qualifier.Margin = new Thickness(10, 0, 0, 0);
+                        settings.Children.Add(qualifier);
+                        settings.Children.Add(Part(2, 15));
+                        if (n.Args.Length == 4)
+                        {
+                            settings.Children.Add(Label(", ", 15));
+                            settings.Children.Add(Part(3, 15));
+                            settings.Children.Add(Label("]", 15));
+                        }
+                    }
+                    settings.Margin = new Thickness(0, 4, 0, 0);
+                    result = new StackPanel { Children = { equation, settings } };
+                    break;
                 case "call" when (n.Text is "integral" or "quad" or "exactint") && n.Args.Length == 4 || n.Text == "primitive" && n.Args.Length == 2:
                     var bounds = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                     if (n.Args.Length == 4) bounds.Children.Add(Part(3, size * .68));

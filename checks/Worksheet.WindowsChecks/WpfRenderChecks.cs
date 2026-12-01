@@ -38,6 +38,7 @@ internal static class WpfRenderChecks
         CheckBitRegion();
         CheckImportedDisplay();
         CheckWarningLayout();
+        CheckSolverFailureAndNestedCall();
         CheckAreaControls();
         CheckDataPlot();
         Console.WriteLine("PASS  WPF bound names and script hit targets, fraction and fence metrics, persistent bit-operation chrome");
@@ -343,6 +344,23 @@ internal static class WpfRenderChecks
         }
         finally { File.Delete(file); }
         Console.WriteLine("PASS  WPF nested Area controls, live hidden definitions, native persistence and print visibility");
+    }
+
+    private static void CheckSolverFailureAndNestedCall()
+    {
+        var failed = new Region { Formula = FormulaParser.ParseInteractive("newton(x*x+1,x,0)") };
+        var nested = new Region { Y = 100, Formula = FormulaParser.ParseInteractive("1+newton(x-3,x,2)") };
+        var sheet = Sheet.Blank() with { Regions = [failed, nested] };
+        var answers = Calculation.Run(sheet);
+        string[] Labels(Region row) => Visuals<TextBlock>(Layout(RegionContent.Build(row, answers[row.Id], sheet: sheet)))
+            .Select(t => t.Text.Trim()).ToArray();
+        var failure = Labels(failed);
+        Require(answers[failed.Id].Failed && failure.Contains(answers[failed.Id].Display) &&
+            failure.Contains("Solve equation") && !failure.Contains("→") && !failure.Contains("Solution"),
+            "A failed solver must show its diagnosis without a solution arrow or caption.");
+        var value = Labels(nested);
+        Require(value.Contains("newton") && value.Contains("=") && value.Contains("4") && !value.Contains("Solve equation"),
+            "Nested solver calls should use ordinary mathematical notation and a numeric equals sign.");
     }
 
     private static void CheckWarningLayout()

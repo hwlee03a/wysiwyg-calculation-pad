@@ -36,6 +36,7 @@ internal sealed partial class WpfEditorChecks
                     throw new InvalidOperationException($"Opening {entry.Title} did not display its note, result or plots.");
                 Thread.Sleep(10);
             }
+            if (entry.FileName == "EquationSolving.wmws") ui.CheckSolverExample();
         }
         window.Close();
         Console.WriteLine("PASS  WPF Examples menu, rendered results and plots");

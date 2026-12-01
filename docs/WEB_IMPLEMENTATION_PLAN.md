@@ -87,3 +87,7 @@ App은 문서와 실행 취소 기록을 소유한다. MathEditor는 수식과 �
 ## 0.3.1 예제 계산지
 
 두 호스트는 `WorksheetExamples.All`의 순서와 `WorksheetExample.Title`로 Examples 메뉴를 구성한다. `WorksheetExample.FileName`은 공통 어셈블리에 포함된 원본을 식별한다. `WorksheetExamples.Open(example)`은 그 파일을 읽어 문서와 셀에 새 ID를 부여하고 영역 소속 관계를 보존한 `Sheet`를 반환한다. 두 호스트 모두 일반 파일과 같은 경로로 표시·재계산하며, 브라우저는 앱을 연 뒤 네트워크를 끊어도 모든 예제를 열 수 있다.
+
+## 0.3.2 단일 방정식 표시
+
+숫자 모드에서 셀 전체가 내장 `solve`, `newton`, `bracket` 호출이면 두 호스트는 `SolverNotation.For(region, sheet)`의 방법명과 잔차식 여부로 입력 열을 그린다. 식과 설정의 클릭 경로는 원래 `Args` 인덱스를 사용한다. 성공한 해는 **Solution** 열의 `Answer.Display`에 표시하며, 복수 실근의 전체 수치 벡터는 `Answer.Matrix`에 보관한다.

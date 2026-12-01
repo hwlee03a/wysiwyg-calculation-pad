@@ -59,26 +59,25 @@ internal static class RegionContent
         if (r.Kind == "DataPlot")
             return answer?.Plot is { } plot ? new DataPlotView(r, plot, camera) : Text(answer?.Display ?? "Calculating plot…", answer?.Failed == true);
         if (r.Kind == "Surface" && answer?.Mesh is { } mesh) return new SurfaceView(r, mesh, camera);
+        var solver = SolverNotation.For(r, sheet);
         var formula = MathView.Render(r.Formula, select, path,
-            sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript);
-        var row = MathView.Row(formula);
+            sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript, solver);
+        FrameworkElement? result = null;
         if (display.Result.Length > 0)
         {
-            row.Children.Add(MathView.Label(r.Mode == "Numeric" ? "  =  " : "  →  "));
             var value = Text(display.Result);
+            if (solver != null) value.MaxWidth = 384;
             value.FontFamily = new FontFamily("Cambria Math"); value.FontSize = 19;
             if(editUnit!=null && r.Mode=="Numeric")
             {
                 value.ToolTip="Double-click to change the result unit";
                 value.MouseLeftButtonDown+=(_,e)=>{if(e.ClickCount>=2){e.Handled=true;editUnit();}};
             }
-            if (answer?.Primitive is { } primitive)
-            {
-                row.Children.Add(MathView.Render(primitive));
-                row.Children.Add(MathView.Label(" + C"));
-            }
-            else row.Children.Add(value);
+            result = answer?.Primitive is { } primitive
+                ? MathView.Row(MathView.Render(primitive), MathView.Label(" + C")) : value;
         }
+        FrameworkElement row = solver != null ? MathView.SolverLine(formula, result)
+            : result == null ? formula : MathView.Row(formula, MathView.Label(r.Mode == "Numeric" ? "  =  " : "  →  "), result);
         bool bit = r.Formula.HasBitOperation;
         if (!bit && !display.HasWarning && r.Text.Length == 0) return row;
 

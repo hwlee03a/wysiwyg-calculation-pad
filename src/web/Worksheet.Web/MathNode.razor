@@ -21,6 +21,7 @@ else
     [Parameter] public EventCallback<int[]> SelectedPathChanged { get; set; }
     [Parameter] public EventCallback<MathScriptSelection> SelectedScriptChanged { get; set; }
     [Parameter] public int Minimum { get; set; }
+    [Parameter] public SolverNotation? Solver { get; set; }
     [Parameter] public string HoleText { get; set; } = "□";
     [Parameter] public IReadOnlySet<string>? Declarations { get; set; }
 
@@ -57,7 +58,18 @@ else
         case "skew": <span class="math-skew"><span>@Part(0, 5)</span><span>⁄</span><span>@Part(1, 5)</span></span> break;
         case "neg": <span>−</span>@Part(0, 5) break;
         case "call":
-            @if ((Node.Text is "integral" or "quad" or "exactint") && Node.Args.Length == 4 || Node.Text == "primitive" && Node.Args.Length == 2)
+            @if (Solver is not null)
+            {
+                <span class="solver-input">
+                    <span class="solver-equation">@Part(0)@if (Solver.ShowEqualsZero) { <span class="math-operator">=</span><span>0</span> }</span>
+                    <span class="solver-settings">
+                        <span>for @Part(1)</span><span class="solver-method">@Solver.Method</span>
+                        @if (Node.Args.Length == 3) { <span>start @Part(2)</span> }
+                        else if (Node.Args.Length == 4) { <span>in <span class="solver-interval">[@Part(2)<span class="argument-separator">,</span>@Part(3)]</span></span> }
+                    </span>
+                </span>
+            }
+            else if ((Node.Text is "integral" or "quad" or "exactint") && Node.Args.Length == 4 || Node.Text == "primitive" && Node.Args.Length == 2)
             {
                 <span class="integral-expression" style="display:inline-flex;align-items:center;gap:.16em">
                     <span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1">
@@ -109,7 +121,7 @@ else
                 @if (log) { <sub>@Part(1)</sub> }
                 <MathFence>@for (int i = 0; i < (log ? 1 : Node.Args.Length); i++)
                     {
-                        if (i > 0) { <span>, </span> }
+                        if (i > 0) { <span class="argument-separator">,</span> }
                         @Part(i)
                     }</MathFence>
             }
