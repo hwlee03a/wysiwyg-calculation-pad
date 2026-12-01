@@ -32,6 +32,10 @@ The build produces `src/windows/Worksheet.Wpf/bin/Release/net10.0-windows/Worksh
 | [Worksheet.Web](src/web/Worksheet.Web) | Standalone Blazor WebAssembly app. The current screen evaluates one expression with a requested result unit | Worksheet.Core |
 | [Checks](checks) | Shared engine, Windows UI/print and published browser checks | Respective project |
 
+## Try the browser calculator
+
+The single-expression demo runs in your browser. In the [web workflow](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/workflows/web.yml), open a successful deployment and follow the **github-pages** environment link. To enable deployment for this repository, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow publishes the tested `wwwroot` on web changes to `main`. You can also select **Run workflow** on `main` to publish the current build.
+
 ## Build the browser calculator
 
 From the same source root, use the .NET 10 SDK. The web project has a separate NuGet configuration for the WebAssembly build dependencies.
@@ -47,7 +51,7 @@ Serve the generated `out/web/wwwroot` directory with a static HTTP server. For a
 python -m http.server 8000 --bind 127.0.0.1 --directory out/web/wwwroot
 ```
 
-Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm². The server delivers the app files. Expressions, units and answers stay in browser memory. The [web implementation plan](docs/WEB_IMPLEMENTATION_PLAN.md) specifies the interfaces, worksheet editor milestones, WPF compatibility checks and future GitHub Pages deployment.
+Open `http://127.0.0.1:8000/` and try changing the example area from 20 to 40 cm². The server delivers the app files. Expressions, units and answers stay in browser memory. The [web implementation plan](docs/WEB_IMPLEMENTATION_PLAN.md) specifies the interfaces, worksheet editor milestones, WPF compatibility checks and release checks.
 
 ## Try a calculation in the Windows editor
 

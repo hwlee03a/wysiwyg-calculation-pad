@@ -1,4 +1,4 @@
-name: Browser worksheet acceptance
+name: Browser worksheet and GitHub Pages
 on:
   push:
     branches: [main]
@@ -6,6 +6,9 @@ on:
   pull_request:
     paths: ['src/shared/**', 'src/web/**', 'checks/web/**', 'Directory.Build.props', 'global.json', 'NuGet.Config', '.github/workflows/web.yml']
   workflow_dispatch:
+concurrency:
+  group: worksheet-web-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -27,3 +30,24 @@ jobs:
           python -m playwright install --with-deps --only-shell chromium
       - name: Test the published site with the network disconnected after startup
         run: python checks/web/browser_check.py "$RUNNER_TEMP/web/wwwroot"
+      - name: Upload tested site to GitHub Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/web/wwwroot
+
+  deploy:
+    needs: browser
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy tested site
+        id: deployment
+        uses: actions/deploy-pages@v5
