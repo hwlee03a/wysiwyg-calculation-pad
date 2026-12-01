@@ -78,7 +78,8 @@ internal static class SMathImportChecks
         string definition = Operand("reach") + Operand("3") + Unit("m") + Op("*") + Op(":");
         string use = Operand("reach") + Operand("2") + Op("*");
         var sheet = Import(MathRegion(definition, Contract(Unit("unlistedLength"))), MathRegion(use),
-            MathRegion(Operand("reach") + Operand("9") + "<e type='operator' args='1'>unreadable</e>" + Op(":")), MathRegion(use));
+            MathRegion(Operand("reach") + Operand("9") + "<e type='operator' args='1'>unreadable</e>" + Op(":"),
+                "<description lang='eng'><p>Keep this explanation.</p></description>"), MathRegion(use));
         foreach (var doc in new[] { sheet, Reopen(sheet) })
         {
             var rows = doc.Regions;
@@ -93,6 +94,7 @@ internal static class SMathImportChecks
             Require(corrected.ImportDisplay is { UnitWarning: null, RequestedUnit: null, UnitExpression: null });
             Require(Calculation.Run(doc.Replace(corrected))[fallback.Id].Display == "300 cm");
             Require(rows[2].Kind == "Unsupported" && answers[rows[2].Id].Failed);
+            Require(rows[2].UnsupportedDescription == "Keep this explanation.");
             var blocked = answers[rows[3].Id];
             Require(blocked.Failed && blocked.Display.Contains("unreadable", StringComparison.Ordinal));
         }

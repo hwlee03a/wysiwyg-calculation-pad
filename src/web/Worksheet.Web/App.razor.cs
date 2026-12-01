@@ -33,7 +33,8 @@ public partial class App
 
     private string PaperStyle => $"width:{N(Math.Max(sheet.Page.Width, PaperRegions.Select(r => r.X + Math.Max(r.Width, 120)).DefaultIfEmpty().Max()))}px;min-height:{N(Math.Max(sheet.Page.Height, PaperRegions.Select(r => r.Y + EstimatedHeight(r) + 48).DefaultIfEmpty().Max()))}px;zoom:{N(zoom / 100d)}";
     private static double EstimatedHeight(Region r) => Math.Max(r.Height, r.Kind == "Surface" ? 275 : 40);
-    private static string Position(Region r) => $"left:{N(r.X)}px;top:{N(r.Y)}px;" +
+    private string Position(Region r, bool hasWarning) => $"left:{N(r.X)}px;top:{N(r.Y)}px;" +
+        (hasWarning ? $"--warning-max-width:{N(CellDisplay.WarningTextWidth(r, sheet))}px;" : "") +
         (r.Kind is "Note" or "Picture" && r.Width > 0 ? $"width:{N(r.Width)}px;" : "");
 
     protected override void OnInitialized()

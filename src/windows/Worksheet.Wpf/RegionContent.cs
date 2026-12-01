@@ -9,6 +9,9 @@ namespace Worksheet.Wpf;
 
 internal static class RegionContent
 {
+    private static readonly Brush WarningBackground = new SolidColorBrush(Color.FromRgb(248, 242, 236));
+    private static readonly Brush WarningInk = new SolidColorBrush(Color.FromRgb(105, 74, 54));
+
     internal static TextBlock Text(string value, bool error = false) => new()
     {
         Text = value,
@@ -34,16 +37,23 @@ internal static class RegionContent
             catch (Exception ex) when (ex is FormatException or IOException or NotSupportedException or ArgumentException)
             { return Text("Unable to display the imported picture.", true); }
         }
-        if (r.Kind == "Unsupported") return Text(r.Text, true);
+        var display = CellDisplay.For(r, answer);
+        double warningWidth = display.HasWarning ? CellDisplay.WarningTextWidth(r, sheet) : 0;
+        if (r.Kind == "Unsupported")
+        {
+            var unsupported = new StackPanel();
+            AddDescription(unsupported, r.UnsupportedDescription, warningWidth);
+            return WithDiagnostics(unsupported, display, warningWidth);
+        }
         if (r.Kind == "Surface" && answer?.Mesh is { } mesh) return new SurfaceView(r, mesh, camera);
         var formula = MathView.Render(r.Formula, select, path,
             sheet == null ? null : ExpressionEdit.VisibleVariables(sheet, r).ToHashSet(StringComparer.Ordinal), pickScript);
         var row = MathView.Row(formula);
-        if (answer is { Display.Length: > 0 } && r.ShouldShowResult(answer))
+        if (display.Result.Length > 0)
         {
             row.Children.Add(MathView.Label(r.Mode == "Numeric" ? "  =  " : "  →  "));
-            var value = Text(answer.Display, answer.Failed);
-            if (!answer.Failed) { value.FontFamily = new FontFamily("Cambria Math"); value.FontSize = 19; }
+            var value = Text(display.Result);
+            value.FontFamily = new FontFamily("Cambria Math"); value.FontSize = 19;
             if(editUnit!=null && r.Mode=="Numeric")
             {
                 value.ToolTip="Double-click to change the result unit";
@@ -52,27 +62,51 @@ internal static class RegionContent
             row.Children.Add(value);
         }
         bool bit = r.Formula.HasBitOperation;
-        var warning = r.ImportDisplay?.UnitWarning ?? answer?.Warning;
-        if (!bit && string.IsNullOrEmpty(warning) && r.Text.Length == 0) return row;
+        if (!bit && !display.HasWarning && r.Text.Length == 0) return row;
 
         var panel = new StackPanel();
+        FrameworkElement content = panel;
         if (bit)
-            panel.Children.Add(new TextBlock { Text = "BIT_OPERATION", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brushes.SaddleBrown });
-        panel.Children.Add(row);
-        if (!string.IsNullOrEmpty(warning))
         {
-            var notice = Text($"Requested unit “{r.ImportDisplay?.RequestedUnit}”. {warning}");
-            notice.FontSize = 13;
-            notice.Foreground = Brushes.SaddleBrown;
-            notice.MaxWidth = 576;
+            panel.Children.Add(new TextBlock { Text = "BIT_OPERATION", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = Brushes.SaddleBrown });
+            content = new Border
+            {
+                BorderBrush = Brushes.DarkGoldenrod, BorderThickness = new Thickness(1),
+                Background = Brushes.LightYellow, Padding = new Thickness(4, 2, 4, 2), Child = panel
+            };
+        }
+        panel.Children.Add(row);
+        if (!display.HasWarning)
+        {
+            AddDescription(panel, r.Text, 680);
+            return content;
+        }
+        var cell = bit ? new StackPanel { Children = { content } } : panel;
+        AddDescription(cell, r.Text, warningWidth);
+        return WithDiagnostics(cell, display, warningWidth);
+    }
+
+    private static void AddDescription(StackPanel panel, string text, double maxWidth)
+    {
+        if (text.Length == 0) return;
+        var description = Text(text);
+        description.MaxWidth = maxWidth;
+        description.HorizontalAlignment = HorizontalAlignment.Left;
+        panel.Children.Add(description);
+    }
+
+    private static Border WithDiagnostics(StackPanel panel, CellDisplay display, double maxWidth)
+    {
+        foreach (var message in new[] { display.Error, display.UnitWarning })
+        {
+            if (string.IsNullOrEmpty(message)) continue;
+            var notice = Text(message);
+            notice.FontSize = 12;
+            notice.Foreground = WarningInk;
+            notice.HorizontalAlignment = HorizontalAlignment.Left;
+            notice.MaxWidth = Math.Min(256, maxWidth);
             panel.Children.Add(notice);
         }
-        if (r.Text.Length != 0) panel.Children.Add(Text(r.Text));
-        if (!bit) return panel;
-        return new Border
-        {
-            BorderBrush = Brushes.DarkGoldenrod, BorderThickness = new Thickness(1),
-            Background = Brushes.LightYellow, Padding = new Thickness(4, 2, 4, 2), Child = panel
-        };
+        return new Border { Background = WarningBackground, Padding = new Thickness(3), Child = panel };
     }
 }

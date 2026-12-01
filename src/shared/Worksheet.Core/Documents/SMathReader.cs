@@ -87,6 +87,19 @@ public static class SMathReader
                 _ => ""
             }))));
     }
+    // Older native files also retain the complete SMath region, including its author's description.
+    internal static string SavedDescription(string xml)
+    {
+        if (!xml.Contains("description", StringComparison.Ordinal)) return "";
+        try
+        {
+            using var input = new StringReader(xml);
+            using var reader = XmlReader.Create(input, new() { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = Limit });
+            var region = XElement.Load(reader);
+            return Child(region, "math") is { } math ? Paragraphs(English(math, "description")) : "";
+        }
+        catch (XmlException) { return ""; }
+    }
     private static SMathDisplay ReadFormat(XElement? settings, XElement? math, SMathDisplay? defaults = null)
     {
         string? Setting(string local, string global) =>
@@ -126,6 +139,7 @@ public static class SMathReader
                 return r with
                 {
                     Kind = "Unsupported", Text = ex.Message, Formula = FailedDefinition(input, r.Formula),
+                    UnsupportedDescription = Paragraphs(English(math, "description")),
                     ImportDisplay = display
                 };
             }

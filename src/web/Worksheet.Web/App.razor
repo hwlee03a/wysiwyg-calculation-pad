@@ -35,10 +35,11 @@
                 {
 
                     var answer = answers.GetValueOrDefault(item.Id);
-                    <div @key="item.Id" class="@(item == insertion ? "paper-insertion-region" : "sheet-region") @(IsSelected(item.Id) ? "active" : "") @(item.Kind == "Math" && item.Formula.HasBitOperation ? "worksheet-bit" : "")"
-                         data-region="@(item == insertion ? null : item.Id.ToString())" data-kind="@item.Kind" style="@Position(item)" @onclick="() => Select(item.Id)">
+                    var display = CellDisplay.For(item, answer);
+                    <div @key="item.Id" class="@(item == insertion ? "paper-insertion-region" : "sheet-region") @(IsSelected(item.Id) ? "active" : "") @(display.HasWarning ? "cell-warning" : "") @(item.Kind == "Math" && item.Formula.HasBitOperation ? "worksheet-bit" : "")"
+                         data-region="@(item == insertion ? null : item.Id.ToString())" data-kind="@item.Kind" style="@Position(item, display.HasWarning)" @onclick="() => Select(item.Id)">
                         <button class="move-handle" aria-label="@($"Move {item.Kind} region")" title="Drag to move" tabindex="-1">⠿</button>
-                        @if (item.Kind == "Math")
+                        @if (item.Kind == "Math" || (item.Kind == "Surface" && display.HasWarning))
                         {
                             @if (paperEditor == item.Id)
                             {
@@ -51,21 +52,17 @@
                             <div class="math-region-body">
                                 <div class="math-line">
                                     <MathNode Node="item.Formula" Sheet="sheet" Region="item" SelectedPathChanged="path => Pick(item.Id, path)" SelectedScriptChanged="slot => PickScript(item.Id, slot)" />
-                                    @if (answer is { Display.Length: > 0 } && item.ShouldShowResult(answer))
+                                    @if (display.Result.Length > 0)
                                     {
                                         <span class="equals">@(item.Mode == "Numeric" ? "=" : "→")</span>
-                                        @if (answer.Value is not null)
+                                        @if (answer?.Value is not null)
                                         {
-                                            <NumericResult Answer="answer" Unit="@item.Unit" Selected="@(selected == item.Id)"
+                                            <NumericResult Display="@display.Result" Unit="@item.Unit" Selected="@(selected == item.Id)"
                                                 Activated="() => OpenResultUnit(item.Id)" UnitChanged="value => ChangeResultUnit(item.Id, value)" />
                                         }
-                                        else { <output class="@(answer.Failed ? "error" : "")">@answer.Display</output> }
+                                        else { <output>@display.Result</output> }
                                     }
                                 </div>
-                                @if (item.ImportDisplay is { } imported && (imported.UnitWarning ?? answer?.Warning) is { Length: > 0 } warning)
-                                {
-                                    <div class="import-unit-warning">Requested unit “@imported.RequestedUnit”. @warning</div>
-                                }
                                 @if (item.Text.Length > 0) { <div class="note-content">@item.Text</div> }
                             </div>
                         }
@@ -81,7 +78,14 @@
                         {
                             <img alt="Imported worksheet figure" src="@("data:image/png;base64," + item.Text)" />
                         }
-                        else { <span class="error">@item.Text</span> }
+                        else if (item.UnsupportedDescription.Length > 0) { <div class="note-content">@item.UnsupportedDescription</div> }
+                        @if (display.HasWarning)
+                        {
+                            <div class="cell-diagnostics" role="status">
+                                @if (display.Error != null) { <div>@display.Error</div> }
+                                @if (display.UnitWarning != null) { <div class="import-unit-warning">@display.UnitWarning</div> }
+                            </div>
+                        }
                     </div>
                 }
             </div>

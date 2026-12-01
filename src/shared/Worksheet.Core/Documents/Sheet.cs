@@ -34,6 +34,7 @@ public sealed record Region
     public string Mode { get; init; } = "Numeric";
     public string Variable { get; init; } = "x";
     public string? ImportedXml { get; init; }
+    [JsonIgnore] public string UnsupportedDescription { get; internal init; } = "";
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SMathDisplay? ImportDisplay { get; init; }
 
@@ -108,6 +109,12 @@ public static class SheetFile
             return SMathReader.Read(input, extension);
         var sheet = JsonSerializer.Deserialize(input, SheetJsonContext.Default.Sheet) ?? throw new InvalidDataException("Empty worksheet.");
         Validate(sheet);
+        for (int i = 0; i < sheet.Regions.Length; i++)
+        {
+            var region = sheet.Regions[i];
+            if (region.Kind == "Unsupported" && region.ImportedXml != null)
+                sheet.Regions[i] = region with { UnsupportedDescription = SMathReader.SavedDescription(region.ImportedXml) };
+        }
         return sheet;
     }
 

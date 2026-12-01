@@ -36,6 +36,7 @@ internal static class WpfRenderChecks
         CheckFractionsAndFences();
         CheckBitRegion();
         CheckImportedDisplay();
+        CheckWarningLayout();
         Console.WriteLine("PASS  WPF bound names and script hit targets, fraction and fence metrics, persistent bit-operation chrome");
     }
 
@@ -193,6 +194,30 @@ internal static class WpfRenderChecks
         }
         finally { File.Delete(file); }
         Console.WriteLine("PASS  WPF grouped SMath units, hidden definition, warning, live edit, native round trip and print");
+    }
+
+    private static void CheckWarningLayout()
+    {
+        var region = new Region { X = 32, Y = 60, Text = "Sensor reading", Formula = new("variable", "pending") };
+        var note = new Region { Kind = "Note", X = 172, Y = 60, Text = "Check inlet" };
+        var sheet = Sheet.Blank() with { Regions = [region, note] };
+        var answer = Calculation.Run(sheet)[region.Id];
+        var visual = Layout(RegionContent.Build(region, answer, sheet: sheet));
+        var tint = Color.FromRgb(248, 242, 236);
+        Require(visual is Border { Background: SolidColorBrush brush } && brush.Color == tint, "Missing warning background.");
+        var labels = Visuals<TextBlock>(visual).ToArray();
+        var annotation = labels.Single(t => t.Text == region.Text);
+        var warning = labels.Single(t => t.Text == answer.Display);
+        var bottom = annotation.TranslatePoint(new Point(0, annotation.ActualHeight), visual);
+        var top = warning.TranslatePoint(new Point(), visual);
+        Require(!labels.Any(t => t.Text.Trim() == "=") && top.Y >= bottom.Y && Math.Abs(top.X - bottom.X) < 1,
+            "The warning must be below the annotation and align with its left edge.");
+        Require(region.X + 10 + visual.DesiredSize.Width <= note.X, "The warning card covers the adjacent note.");
+
+        var corrected = region with { Formula = Expr.Num("12") };
+        var healthy = Layout(RegionContent.Build(corrected, Calculation.Run(sheet.Replace(corrected))[region.Id]));
+        Require(!Visuals<Border>(healthy).Any(b => b.Background is SolidColorBrush bg && bg.Color == tint)
+            && Visuals<TextBlock>(healthy).Any(t => t.Text == "Sensor reading"), "The corrected cell lost its annotation or retained warning styling.");
     }
 
     private static void CheckBitRegion()

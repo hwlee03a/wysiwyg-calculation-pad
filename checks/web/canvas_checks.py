@@ -86,7 +86,7 @@ def paper_result_units(page):
     expect(paper.get_by_role("textbox", name="Worksheet expression")).to_be_focused()
     page.keyboard.type("1 m")
     row = math_rows(page).first
-    result = row.locator("output")
+    result = row.locator(".math-line output")
     expect(result).to_have_text("1 m")
     field = row.get_by_role("textbox", name="Worksheet result unit")
 
@@ -107,11 +107,13 @@ def paper_result_units(page):
     expect(field).to_have_value("cm")
     field.fill("notAUnit")
     field.press("Enter")
-    expect(result).to_have_class(re.compile("error"))
+    expect(row.locator(".math-line output")).to_have_text("1 m")
+    expect(row.locator(".cell-diagnostics")).to_contain_text("notAUnit")
     result.click()
     field.fill("cm")
     row.get_by_role("option").first.click()
     expect(result).to_have_text("100 cm")
+    expect(row.locator(".cell-diagnostics")).to_have_count(0)
     result.click()
     field.fill("mm")
     field.press("Escape")

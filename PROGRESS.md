@@ -10,6 +10,7 @@
 
 | 번호 | 작업 | WPF | 웹 | 확인한 범위와 다음 기준 |
 |---|---|---|---|---|
+| 30 | 셀 왼쪽 아래에 경고 표시 | Release 빌드 · Windows 실행 검사 대기 | 오프라인 Chromium 화면·인쇄 검사 통과 | 매우 옅은 갈색 셀에 수식, 작성자 설명, 경고 순으로 표시한다. 결과 단위만 잘못된 경우 계산값을 기본 단위로 보여주며 다시 클릭해 고칠 수 있다. |
 | 28 | 연·월·주와 단위 입력 별칭 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541770) | [배포·공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46649541875) | 공통 검사 22/22 통과. 수식·결과 단위·자동완성에서 시간과 공학 단위 별칭을 처리한다. [단위표와 환산 기준](ENGINEERING_UNITS.md) |
 | 27 | SMath의 암묵적 단항 괄호와 결과 단위 | [Windows 편집·인쇄 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496523) | 원본 재현 및 [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46645496517) | 본문과 출력 단위의 괄호 처리, 단위 오류 분리, 표시·왕복 검증. [호환성 계획](docs/SMATH_IMPORT_PLAN.md) |
 | 26 | 빈 용지 커서 방향키 이동 · 용지에서 결과 단위 편집 | 기존 결과 단위 편집 | [공개 주소 검사 통과](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46642972652) | 방향키 네 개로 위치를 옮긴 뒤 수식을 입력한다. 계산 결과를 선택해 단위를 바꾸고 저장·복원한다. |
@@ -91,3 +92,4 @@
 | 2026-12-01 | 10, 27 | SMath 1.3 원본의 수식 5개와 메모 1개를 복원했다. 원본을 로컬에서 웹 앱으로 열어 두 결과를 대조하고, 선행 값 편집·저장·재열기를 확인했다. 공통 검사와 두 호스트의 회귀 검사는 [합성 문서](checks/fixtures/grouped-units.sm)를 사용한다. |
 | 2026-12-01 | 28 | 공유 단위표에 고정 길이의 연·월·주, 복수형과 공학 단위 별칭을 추가했다. Chromium에서 1년과 1개월의 합, 월 단위 변경, 저장·재열기를 확인했다. |
 | 2026-12-01 | 14, 29 | 행·열 벡터의 방향, Excel 범위 붙여넣기, 오른쪽 격자 편집, 크기 변경·실행 취소, 행렬 연산의 두 호스트 인수 기준을 정했다. |
+| 2026-12-01 | 30 | 미정의 변수, 차원 오류, SMath 가져오기 경고를 설명 아래로 옮겼다. 폭이 좁은 셀과 오른쪽에 메모가 붙은 셀, 오류 수정, 인쇄 시의 배경·배치를 검사한다. [웹 검사](checks/web/smath_checks.py) · [Windows 검사](checks/Worksheet.WindowsChecks/WpfRenderChecks.cs) |

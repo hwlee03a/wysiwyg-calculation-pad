@@ -48,7 +48,7 @@ def calculators(page):
     replace(page, "2 kN / (40 cm²)")
     expect(result).to_have_text("0.5 MPa")
     replace(page, "1 m + 2 s")
-    expect(result).to_contain_text("Incompatible dimensions")
+    expect(math_rows(page).first.locator(".cell-diagnostics")).to_contain_text("Incompatible dimensions")
     replace(page, "(")
     expect(page.get_by_text(re.compile("Expected"), exact=False).first).to_be_visible()
     enter(page.get_by_role("textbox", name="Result unit"), "°C")
