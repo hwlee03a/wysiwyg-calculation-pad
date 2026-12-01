@@ -4,7 +4,7 @@ An engineering scratchpad with Windows and browser worksheet editors. Both run t
 Note1: Still under construction... trying to move on web version...
 Note2:If you build on this project, I’d appreciate a link back to the original repository.
 
-[Open the web worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Download the Windows app ZIP for 0.2.0](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46635305985/artifacts/15481556175)
+[Open the web worksheet](https://hwlee03a.github.io/wysiwyg-calculation-pad/) · [Download the Windows app ZIP for 0.2.1](https://github.com/hwlee03a/wysiwyg-calculation-pad/actions/runs/46640173451/artifacts/15484132851)
 
 ## Run on Windows
 
